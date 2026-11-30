@@ -17,6 +17,10 @@ Bộ cài đặt tổng hợp 1-click cho Windows 11 (giữ **Secure Boot ON** 1
    - Tối ưu `GameUserSettings.ini` / `Engine.ini` + P/E-core governor tạo sẵn shortcut `AUTO_FIX_PUBG_FPS.bat` ngoài Desktop.
 
 ## Cài đặt 1-Click
+```powershell
+git clone https://github.com/GanZnosuy/win11-anime-sonoma-setup.git
+cd win11-anime-sonoma-setup
+```
 1. Chuột phải **`SETUP_ALL_IN_ONE.bat`** → **Run as administrator**.
 2. Có thể truyền cờ tùy chọn qua PowerShell:
    ```powershell
@@ -29,3 +33,7 @@ Bộ cài đặt tổng hợp 1-click cho Windows 11 (giữ **Secure Boot ON** 1
 
 ## Khôi phục gốc
 Chuột phải **`UNINSTALL_ROLLBACK_ADMIN.bat`** → **Run as administrator** để trả lại `Winlogon\Userinit`, boot spinner và LockScreen mặc định của Windows.
+
+## Mã nguồn mở (MIT)
+- Dựa trên nền `antigravity-custom-theme-mod` (upstream `furinamikuvn`) và tích hợp các Windhawk mods của cộng đồng Windhawk.
+- Phát hành dưới giấy phép [MIT](LICENSE).
