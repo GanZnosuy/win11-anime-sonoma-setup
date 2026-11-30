@@ -3,17 +3,21 @@
 param(
     [ValidateSet("Menu", "All", "Pubg", "Valo", "Restore")]
     [string]$Mode = "Menu",
-    [switch]$NoLaunch
+    [switch]$NoLaunch,
+    [switch]$Silent
 )
 
 $ErrorActionPreference = "Continue"
 
-function Ensure-Admin {
+function Test-IsAdmin {
     $identity = [Security.Principal.WindowsIdentity]::GetCurrent()
     $principal = New-Object Security.Principal.WindowsPrincipal($identity)
-    if ($principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
-        return
-    }
+    return $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
+}
+
+function Ensure-Admin {
+    if (Test-IsAdmin) { return $true }
+    if ($Silent) { return $false }
     $argsList = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$PSCommandPath`"", "-Mode", $Mode)
     if ($NoLaunch) { $argsList += "-NoLaunch" }
     Start-Process powershell.exe -Verb RunAs -ArgumentList $argsList
@@ -134,10 +138,10 @@ function Restore-WorkMode {
     Write-Host "[OK] Da tat Governor, tra full CPU cores & Power Plan Balanced." -ForegroundColor Green
 }
 
-Ensure-Admin
+$isElevated = Ensure-Admin
 $pyPair = Find-PythonPair
 
-if ($Mode -eq "Menu") {
+if ($Mode -eq "Menu" -and -not $Silent) {
     Write-Host "==========================================================" -ForegroundColor Cyan
     Write-Host "  TOI UU PC & TANG FPS ALL-IN-ONE (SECURE BOOT SAFE)" -ForegroundColor Cyan
     Write-Host "==========================================================" -ForegroundColor Cyan
@@ -158,18 +162,18 @@ if ($Mode -eq "Menu") {
 $memBefore = (Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory).AvailableMBytes
 switch ($Mode) {
     "All" {
-        Apply-KernelAndSystemBoost
+        if ($isElevated) { Apply-KernelAndSystemBoost }
         Apply-PubgPack -PyPair $pyPair
         Start-Governor -PyPair $pyPair
     }
     "Pubg" {
-        Apply-KernelAndSystemBoost
+        if ($isElevated) { Apply-KernelAndSystemBoost }
         Apply-PubgPack -PyPair $pyPair
         Start-Governor -PyPair $pyPair
         if (-not $NoLaunch) { Start-Process "steam://rungameid/578080" }
     }
     "Valo" {
-        Apply-KernelAndSystemBoost
+        if ($isElevated) { Apply-KernelAndSystemBoost }
         Start-Governor -PyPair $pyPair
         if (-not $NoLaunch) {
             $riot = "C:\Riot Games\Riot Client\RiotClientServices.exe"
@@ -187,4 +191,4 @@ $memAfter = (Get-CimInstance Win32_PerfFormattedData_PerfOS_Memory).AvailableMBy
 Write-Host ""
 Write-Host "Available RAM: $memBefore MB -> $memAfter MB" -ForegroundColor Cyan
 Write-Host "HOAN TAT ($Mode)!" -ForegroundColor Green
-pause
+if (-not $Silent) { pause }

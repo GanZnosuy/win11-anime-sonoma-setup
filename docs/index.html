@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Tối Ưu PC Toàn Diện — FPS Boost · Windhawk · Sonoma Anime Suite</title>
-  <meta name="description" content="Bộ Tối Ưu PC Toàn Diện cho Windows 11: 1-File Tăng FPS (PUBG + Valorant + SignalRGB + Kernel), Windhawk 23 Mods, Sonoma Boot 24fps &amp; Antigravity Effects." />
-  <meta property="og:title" content="Tối Ưu PC Toàn Diện · Win11 FPS &amp; Anime Suite" />
-  <meta property="og:description" content="1-File FPS &amp; Kernel Optimizer · E-Core Governor · Windhawk 23 Mods · Sonoma Live Boot · Antigravity Sketch Reveal &amp; Voice Pack" />
+  <title>Win11 Anime Sonoma + Windhawk &amp; Antigravity Effects (Ultra-Low RAM)</title>
+  <meta name="description" content="Tuỳ biến Windows 11 Anime Sonoma + Windhawk 23 Mods (25.9 MB RAM) + Antigravity Theme Studio + Voice Pack + Game Mode chạy ngầm không terminal." />
+  <meta property="og:title" content="Win11 Anime Sonoma + Windhawk &amp; Antigravity Suite" />
+  <meta property="og:description" content="24fps Live Boot · Windhawk 25.9 MB RAM · Antigravity Sketch Reveal &amp; Voice Pack · Silent Game Boost" />
   <meta property="og:image" content="images/hero-banner.png" />
   <style>
     :root {
@@ -225,16 +225,16 @@
   <header>
     <div class="wrap nav">
       <a class="brand" href="#top">
-        <span class="brand-dot">PC</span>
-        <span>Tối Ưu PC Toàn Diện</span>
+        <span class="brand-dot">W11</span>
+        <span>Anime Sonoma + Windhawk</span>
       </a>
       <nav class="nav-links">
-        <a href="#fps-optimizer">1-File FPS Boost</a>
+        <a href="#ram-benchmark">Siêu Nhẹ RAM</a>
         <a href="#showcase">Minh hoạ</a>
         <a href="#antigravity-effects">Hiệu ứng Antigravity</a>
-        <a href="#voices">Giọng nói &amp; Assets</a>
-        <a href="#windhawk">23 Windhawk Mods</a>
-        <a href="#setup">Cài đặt</a>
+        <a href="#voices">Giọng nói MP3</a>
+        <a href="#windhawk">23 Mods</a>
+        <a href="#fps-optimizer">1-File FPS</a>
       </nav>
       <a class="btn btn-primary" href="https://github.com/GanZnosuy/win11-anime-sonoma-setup" target="_blank" rel="noopener">GitHub Repo</a>
     </div>
@@ -243,52 +243,83 @@
   <main id="top" class="wrap">
     <section class="hero">
       <div class="badges">
-        <span class="pill cyan">TỐI ƯU PC TOÀN DIỆN · WINDOWS 11</span>
-        <span class="pill green">1-FILE FPS BOOST (VANGUARD &amp; BATTLEYE SAFE)</span>
-        <span class="pill pink">SONOMA BOOT + ANTIGRAVITY VOICE PACK</span>
-        <span class="pill">WINDHAWK v1.7.3 (23 MODS)</span>
+        <span class="pill cyan">WINDOWS 11 ANIME SONOMA SUITE</span>
+        <span class="pill green">WINDHAWK 23 MODS: CHỈ 25.9 MB RAM</span>
+        <span class="pill pink">SKETCH REVEAL · VOICE MP3 · SECURE BOOT ON</span>
+        <span class="pill">CHƠI GAME NGẦM KHÔNG TERMINAL</span>
       </div>
-      <h1>Tối Ưu PC Toàn Diện — FPS Gaming, Windhawk &amp; Sonoma Anime</h1>
+      <h1>Biến hình Windows 11 &amp; Antigravity phong cách Sonoma Anime siêu nhẹ</h1>
       <p class="lead">
-        Gộp toàn bộ tối ưu hệ thống &amp; game vào <strong>1 file duy nhất (<code>TOI_UU_PC_FPS.bat</code>)</strong>: Kernel MMCSS, tắt Nagle TCP, dọn Standby RAM &amp; GPU cache, E-Core Governor cho PUBG/Valorant, đi kèm trọn bộ <strong>23 Windhawk mods</strong>, màn chào <strong>24fps</strong> và hiệu ứng <strong>Antigravity Theme Studio</strong>.
+        Tuỳ biến toàn diện giao diện Anime mà gần như không tốn tài nguyên: <strong>Windhawk 23 mods chỉ 25.9 MB RAM</strong>, màn chào <strong>24fps Pure Win32</strong> tự thoát về <strong>0 MB</strong>, hiệu ứng <strong>Antigravity Sketch Reveal + Voice MP3</strong>, kèm <strong>1-File FPS Boost</strong> tự kích hoạt ngầm không hiện cửa sổ terminal.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="https://github.com/GanZnosuy/win11-anime-sonoma-setup/archive/refs/heads/main.zip">Tải trọn bộ Tối Ưu PC (.zip)</a>
-        <a class="btn" href="#fps-optimizer">Xem bộ gộp 1-File FPS</a>
+        <a class="btn btn-primary" href="https://github.com/GanZnosuy/win11-anime-sonoma-setup/archive/refs/heads/main.zip">Tải gói cài đặt (.zip)</a>
+        <a class="btn" href="#ram-benchmark">Xem mức RAM thực tế</a>
         <a class="btn" href="#voices">Nghe &amp; tải Voice MP3</a>
       </div>
       <div class="hero-frame">
-        <img src="images/hero-banner.png" alt="Tối Ưu PC Toàn Diện Hero Banner" />
+        <img src="images/hero-banner.png" alt="Win11 Anime Sonoma + Windhawk Hero Banner" />
+      </div>
+    </section>
+
+    <section id="ram-benchmark">
+      <div class="sec-head">
+        <div>
+          <h2>Ngốn Cực Ít RAM — Đo thực tế trên Windows 11 (2560×1440)</h2>
+          <p>Viết bằng Rust / Pure Win32 &amp; Node gốc không bloat: đẹp như macOS + anime nhưng nhẹ hơn cả 1 tab trình duyệt.</p>
+        </div>
+      </div>
+      <div class="features">
+        <div class="fcard">
+          <div class="k">25.9 MB Working Set · 4.5 MB Private</div>
+          <h3>Windhawk v1.7.3 (23 Mods)</h3>
+          <p>Toàn bộ Luminosity Dock, Start Menu, Notification, Settings Styler &amp; Windows Animations hook native C++ — chỉ tốn <code>25.9 MB</code> tổng cộng.</p>
+        </div>
+        <div class="fcard">
+          <div class="k">95.9 MB Lúc Boot → 0 MB Trên Desktop</div>
+          <h3>Sonoma Boot Welcome (Win32)</h3>
+          <p>Chạy qua <code>Winlogon\Userinit</code> bằng Rust + Win32 API. Vào Desktop là giải phóng sạch <code>0 MB</code> RAM &amp; tự kill FFmpeg pipe ngay lập tức.</p>
+        </div>
+        <div class="fcard">
+          <div class="k">66.8 MB Working Set · Zero Deps</div>
+          <h3>Antigravity Theme Daemon</h3>
+          <p>Tiêm theme qua CDP không cần <code>node_modules</code>, dùng <code>syncPrebakedGlass</code> &amp; tắt giải mã video khi sang ảnh tĩnh để giữ RAM cực thấp.</p>
+        </div>
+        <div class="fcard">
+          <div class="k">28.7 MB RAM · Zero Terminal Window</div>
+          <h3>Silent Game Mode [2]</h3>
+          <p>Bấm <code>[2] Chơi game</code> là chạy ngầm hoàn toàn (<code>CREATE_NO_WINDOW</code>), không bật terminal đen; tự tắt Governor về <code>0 MB</code> khi chọn <code>[1] Làm việc</code>.</p>
+        </div>
       </div>
     </section>
 
     <section id="fps-optimizer">
       <div class="sec-head">
         <div>
-          <h2>Gộp 1-File Tối Ưu PC &amp; Tăng FPS (<code>TOI_UU_PC_FPS.bat</code>)</h2>
-          <p>Một menu duy nhất thay thế toàn bộ các file lẻ cho PUBG, Valorant, SignalRGB, Power Plan &amp; dọn RAM.</p>
+          <h2>Tích hợp 1-File Tăng FPS (<code>TOI_UU_PC_FPS.bat</code>)</h2>
+          <p>Chế độ <code>[2] Chơi game</code> trên màn chào Sonoma tự chạy ngầm không hiện terminal; ngoài ra có 1 file gộp trên Desktop khi cần chỉnh tay.</p>
         </div>
       </div>
       <div class="features">
         <div class="fcard">
-          <div class="k">Option [1] · All-in-One</div>
-          <h3>Kernel + TCP + Bloat Kill</h3>
-          <p>Bật MMCSS Gaming (<code>GPU Priority=8</code>), IFEO High CPU/IO cho <code>TslGame.exe</code> &amp; <code>VALORANT</code>, tắt TCP Nagle delay, tắt dịch vụ rác &amp; <code>SignalRgb.Service</code>, dọn <code>DXCache</code>.</p>
+          <div class="k">Tự động khi bấm [2] Chơi game</div>
+          <h3>Chạy Ngầm Không Terminal</h3>
+          <p>Kích hoạt qua Scheduled Task nâng quyền (<code>Antigravity_Game_Boost</code>) hoặc PowerShell <code>-Silent -WindowStyle Hidden</code> — zero cửa sổ cmd đen, zero UAC popup.</p>
         </div>
         <div class="fcard">
-          <div class="k">Option [2] · PUBG Anti-Stutter</div>
-          <h3>Patch INI + Tắt MPO / FSO</h3>
-          <p>Tự sao lưu <code>.pre_autofix_backup</code> trước khi patch <code>GameUserSettings.ini</code> (tắt Replay/KillCam, giữ 100% scale, tắt MPO <code>OverlayTestMode=5</code>) và mở PUBG.</p>
+          <div class="k">Kernel + TCP + SignalRGB Kill</div>
+          <h3>MMCSS Gaming &amp; IFEO Priority</h3>
+          <p>Bật <code>GPU Priority=8</code>, tắt Nagle TCP, tắt <code>SysMain</code> / <code>DiagTrack</code> / <code>SignalRgb.Service</code>, dọn <code>NVIDIA DXCache</code> mà vẫn giữ Secure Boot ON.</p>
         </div>
         <div class="fcard">
-          <div class="k">Option [3] · Hybrid CPU Governor</div>
-          <h3>E-Core Isolate + 0.5ms Timer</h3>
-          <p>Khoá timer hệ thống <code>0.5ms</code>, ép Discord/Chrome/OBS/TikTok Live sang E-Cores, dọn Standby RAM khi còn dưới 6 GB mà không đụng anti-cheat.</p>
+          <div class="k">PUBG + Valorant Safe</div>
+          <h3>Patch INI &amp; E-Core Governor</h3>
+          <p>Tự patch <code>GameUserSettings.ini</code> (backup <code>.pre_autofix_backup</code>), ép Chrome/Discord/OBS sang E-Cores, dọn Standby RAM dưới 6 GB.</p>
         </div>
         <div class="fcard">
-          <div class="k">Option [4] · Work Restore</div>
-          <h3>Trả full CPU &amp; Power Plan</h3>
-          <p>Tắt Governor <code>0.5ms</code>, trả các app về full luồng CPU &amp; Power Plan Balanced an toàn — giữ nguyên Startup và phiên Antigravity/Chrome.</p>
+          <div class="k">Option [4] · Trả lại mặc định</div>
+          <h3>Khôi phục Chế độ Làm Việc</h3>
+          <p>Tắt Governor <code>0.5ms</code>, trả các app về full luồng CPU &amp; Power Plan Balanced an toàn — không chạm Startup hay phiên Chrome/Antigravity.</p>
         </div>
       </div>
     </section>
@@ -518,7 +549,7 @@
     </section>
 
     <footer>
-      <div>Tối Ưu PC Toàn Diện · Win11 FPS + Windhawk + Sonoma Anime · MIT License</div>
+      <div>Win11 Anime Sonoma + Windhawk + Antigravity Suite · Ultra-Low RAM · MIT License</div>
       <div><a href="https://github.com/GanZnosuy/win11-anime-sonoma-setup" target="_blank" rel="noopener">github.com/GanZnosuy/win11-anime-sonoma-setup</a></div>
     </footer>
   </main>

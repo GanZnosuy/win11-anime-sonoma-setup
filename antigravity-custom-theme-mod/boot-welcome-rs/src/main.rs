@@ -1583,17 +1583,24 @@ fn is_process_running(exe_name: &str) -> bool {
 }
 
 fn launch_work_mode() {
+    let gov_py = boot_dir().join("pc_optimizer").join("pc_game_governor.py");
+    if gov_py.exists() {
+        let _ = Command::new("pythonw.exe")
+            .args([gov_py.to_string_lossy().as_ref(), "--restore"])
+            .creation_flags(CREATE_NO_WINDOW)
+            .spawn();
+    }
     kill_pid_file(r"c:\Users\vuong\OneDrive\Desktop\CAIDATHETTHONG\pc_valo_tiktok_optimizer\governor.pid");
     let _ = Command::new("wscript.exe")
         .arg(r"c:\Users\vuong\OneDrive\Desktop\CAIDATHETTHONG\freecode\antigravity-custom-theme-mod\antigravity_launcher.vbs")
-        .creation_flags(DETACHED_PROCESS)
+        .creation_flags(CREATE_NO_WINDOW)
         .spawn();
 
     let autoedu_vbs = Path::new(r"c:\Users\vuong\OneDrive\Desktop\CAIDATHETTHONG\start_autoedu_monitor.vbs");
     if autoedu_vbs.exists() {
         let _ = Command::new("wscript.exe")
             .arg(autoedu_vbs)
-            .creation_flags(DETACHED_PROCESS)
+            .creation_flags(CREATE_NO_WINDOW)
             .spawn();
     }
 
@@ -1609,12 +1616,43 @@ fn launch_game_mode() {
     kill_pid_file(r"c:\Users\vuong\OneDrive\Desktop\CAIDATHETTHONG\logs\autoedu_worker.pid");
     kill_pid_file(r"c:\Users\vuong\OneDrive\Desktop\CAIDATHETTHONG\freecode\antigravity-custom-theme-mod\daemon.pid");
 
-    let bat = Path::new(r"c:\Users\vuong\OneDrive\Desktop\CAIDATHETTHONG\CHIEN_VALO_STREAM_250FPS.bat");
-    if bat.exists() {
-        let _ = Command::new("cmd.exe")
-            .args(["/c", "start", "", &bat.to_string_lossy()])
-            .creation_flags(DETACHED_PROCESS)
-            .spawn();
+    // Silent zero-terminal activation: run pre-registered elevated task if present, else fallback silent PowerShell
+    let task_ok = Command::new("schtasks.exe")
+        .args(["/Run", "/TN", "Antigravity_Game_Boost"])
+        .creation_flags(CREATE_NO_WINDOW)
+        .status()
+        .map(|s| s.success())
+        .unwrap_or(false);
+
+    if !task_ok {
+        let opt_ps1 = boot_dir().join("pc_optimizer").join("pc_optimizer.ps1");
+        if opt_ps1.exists() {
+            let _ = Command::new("powershell.exe")
+                .args([
+                    "-NoProfile",
+                    "-NonInteractive",
+                    "-WindowStyle",
+                    "Hidden",
+                    "-ExecutionPolicy",
+                    "Bypass",
+                    "-File",
+                    opt_ps1.to_string_lossy().as_ref(),
+                    "-Mode",
+                    "All",
+                    "-Silent",
+                    "-NoLaunch",
+                ])
+                .creation_flags(CREATE_NO_WINDOW)
+                .spawn();
+        } else {
+            let gov_py = boot_dir().join("pc_optimizer").join("pc_game_governor.py");
+            if gov_py.exists() {
+                let _ = Command::new("pythonw.exe")
+                    .args([gov_py.to_string_lossy().as_ref(), "--daemon"])
+                    .creation_flags(CREATE_NO_WINDOW)
+                    .spawn();
+            }
+        }
     }
 
     let riot = Path::new(r"C:\Riot Games\Riot Client\RiotClientServices.exe");

@@ -208,20 +208,33 @@ def governor_pass():
     }
 
 
+def get_ancestor_pids():
+    anc = {os.getpid()}
+    try:
+        for parent in psutil.Process(os.getpid()).parents():
+            anc.add(parent.pid)
+    except Exception:
+        pass
+    return anc
+
+
 def stop_running_governor():
+    skip_pids = get_ancestor_pids()
     if os.path.exists(PID_FILE):
         try:
             old_pid = int(open(PID_FILE, "r", encoding="utf-8").read().strip())
-            if old_pid != os.getpid() and psutil.pid_exists(old_pid):
+            if old_pid not in skip_pids and psutil.pid_exists(old_pid):
                 p = psutil.Process(old_pid)
                 if "python" in p.name().lower():
                     p.terminate()
                     p.wait(timeout=2)
         except Exception:
             pass
-    for p in psutil.process_iter(["pid", "cmdline"]):
+    for p in psutil.process_iter(["pid", "name", "cmdline"]):
         try:
-            if p.info["pid"] != os.getpid():
+            pid = p.info["pid"]
+            pname = (p.info["name"] or "").lower()
+            if pid not in skip_pids and "python" in pname:
                 cmd = " ".join(p.info["cmdline"] or []).lower()
                 if "pc_game_governor.py" in cmd:
                     p.terminate()

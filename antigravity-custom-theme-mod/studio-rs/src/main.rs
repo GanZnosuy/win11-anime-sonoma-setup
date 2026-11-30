@@ -968,7 +968,14 @@ fn launch_work_mode(repo_root: &Path) {
         const CREATE_NO_WINDOW: u32 = 0x08000000;
         let caidat_root = Path::new(r"c:\Users\vuong\OneDrive\Desktop\CAIDATHETTHONG");
 
-        // 1. Stop Valorant governor daemon only (never call restore_work_mode.py)
+        // 1. Stop Valorant/PC governor daemon silently
+        let gov_py = boot_dir_path().join("pc_optimizer").join("pc_game_governor.py");
+        if gov_py.exists() {
+            let _ = std::process::Command::new("pythonw.exe")
+                .args([gov_py.to_string_lossy().as_ref(), "--restore"])
+                .creation_flags(CREATE_NO_WINDOW)
+                .spawn();
+        }
         stop_pid_file(&caidat_root.join(r"pc_valo_tiktok_optimizer\governor.pid"));
 
         // 2. Start Antigravity (Theme Daemon + Studio + CDP 9222)
@@ -1018,14 +1025,35 @@ fn launch_game_mode(repo_root: &Path) {
         stop_pid_file(&caidat_root.join(r"logs\autoedu_worker.pid"));
         stop_pid_file(&repo_root.join("daemon.pid"));
 
-        // 2. Run Valorant 250+ FPS + OBS boost script
-        let boost_bat = caidat_root.join("CHIEN_VALO_STREAM_250FPS.bat");
-        if boost_bat.exists() {
-            let _ = std::process::Command::new("cmd.exe")
-                .args(["/c", "start", "", &boost_bat.to_string_lossy()])
-                .current_dir(caidat_root)
-                .creation_flags(CREATE_NO_WINDOW)
-                .spawn();
+        // 2. Activate PC & Game Boost completely silently (zero terminal window)
+        let task_ok = std::process::Command::new("schtasks.exe")
+            .args(["/Run", "/TN", "Antigravity_Game_Boost"])
+            .creation_flags(CREATE_NO_WINDOW)
+            .status()
+            .map(|s| s.success())
+            .unwrap_or(false);
+
+        if !task_ok {
+            let opt_ps1 = boot_dir_path().join("pc_optimizer").join("pc_optimizer.ps1");
+            if opt_ps1.exists() {
+                let _ = std::process::Command::new("powershell.exe")
+                    .args([
+                        "-NoProfile",
+                        "-NonInteractive",
+                        "-WindowStyle",
+                        "Hidden",
+                        "-ExecutionPolicy",
+                        "Bypass",
+                        "-File",
+                        opt_ps1.to_string_lossy().as_ref(),
+                        "-Mode",
+                        "All",
+                        "-Silent",
+                        "-NoLaunch",
+                    ])
+                    .creation_flags(CREATE_NO_WINDOW)
+                    .spawn();
+            }
         }
 
         // 3. Launch Riot Client / Valorant

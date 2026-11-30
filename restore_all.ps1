@@ -41,6 +41,7 @@ if (Test-Path -LiteralPath $startupLnk) {
     Remove-Item -LiteralPath $startupLnk -Force
     Write-Host "[OK] Da xoa Startup shortcut AntigravityCustomTheme.lnk" -ForegroundColor Green
 }
+Unregister-ScheduledTask -TaskName "Antigravity_Game_Boost" -Confirm:$false -ErrorAction SilentlyContinue
 
 Write-Host ""
 Write-Host "Windhawk van duoc giu nguyen (co the tat/go trong Settings -> Apps neu muon)." -ForegroundColor Cyan

@@ -251,6 +251,13 @@ if (-not $SkipPubg) {
         Copy-Item -Path "$optSrc\*" -Destination $optDst -Recurse -Force
         Copy-Item -LiteralPath (Join-Path $BundleRoot "TOI_UU_PC_FPS.bat") -Destination (Join-Path $DesktopDir "TOI_UU_PC_FPS.bat") -Force
 
+        # Register silent elevated on-demand task so Sonoma [2] Choi game runs hidden with zero UAC/terminal popup
+        $optPs1 = Join-Path $optDst "pc_optimizer.ps1"
+        $taskAction = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -NonInteractive -WindowStyle Hidden -ExecutionPolicy Bypass -File `"$optPs1`" -Mode All -Silent -NoLaunch"
+        $taskPrincipal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Highest
+        $taskSettings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit (New-TimeSpan -Minutes 5)
+        Register-ScheduledTask -TaskName "Antigravity_Game_Boost" -Action $taskAction -Principal $taskPrincipal -Settings $taskSettings -Force | Out-Null
+
         $pyCmd = Get-Command python -ErrorAction SilentlyContinue
         $pubgCfg = Join-Path $env:LOCALAPPDATA "TslGame\Saved\Config\WindowsNoEditor\GameUserSettings.ini"
         if ($pyCmd -and (Test-Path -LiteralPath $pubgCfg)) {
