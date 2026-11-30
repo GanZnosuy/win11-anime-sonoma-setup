@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Welcome Master</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #090a12; color: #fff;
+      font-family: 'Quicksand', 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+      user-select: none;
+    }
+    .wrap {
+      position: relative; width: 100%; height: 100%;
+      border: 2px solid rgba(192, 132, 252, 0.72);
+      box-shadow: inset 0 0 60px rgba(192, 132, 252, 0.25);
+      overflow: hidden;
+      animation: fadeIn 0.28s ease-out;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: scale(0.985); } to { opacity: 1; transform: scale(1); } }
+    video, img {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    }
+    .scrim {
+      position: absolute; inset: 0;
+      background: radial-gradient(circle at 50% 38%, rgba(10, 8, 22, 0.20) 0%, rgba(10, 8, 22, 0.68) 65%, rgba(6, 5, 16, 0.94) 100%);
+    }
+    .hint {
+      position: absolute; top: 24px; right: 28px; z-index: 10;
+      font-size: 13px; font-weight: 600; color: rgba(255, 255, 255, 0.85);
+      background: rgba(12, 14, 24, 0.55); border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 8px 16px; border-radius: 9999px; cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .hint:hover { background: rgba(192, 132, 252, 0.28); border-color: rgba(192, 132, 252, 0.7); }
+    .hud {
+      position: absolute; inset: 0; z-index: 5;
+      padding: clamp(28px, 5vw, 68px);
+      display: flex; flex-direction: column; justify-content: flex-end; gap: 14px;
+      max-width: 1120px;
+    }
+    .badge {
+      align-self: flex-start;
+      background: linear-gradient(135deg, rgba(192, 132, 252, 0.95), rgba(56, 189, 248, 0.95));
+      color: #090a12; font-weight: 700; font-size: clamp(11px, 1vw, 14px); letter-spacing: 0.1em;
+      padding: 6px 16px; border-radius: 9999px;
+    }
+    h1 {
+      font-size: clamp(32px, 3.8vw, 54px); font-weight: 700; line-height: 1.18;
+      text-shadow: 0 4px 24px rgba(0, 0, 0, 0.88), 0 0 32px rgba(192, 132, 252, 0.55);
+    }
+    .sub { font-size: clamp(16px, 1.45vw, 22px); color: #e2e8f0; text-shadow: 0 2px 14px rgba(0, 0, 0, 0.92); }
+    .modes {
+      display: grid; grid-template-columns: repeat(2, minmax(260px, 1fr)); gap: 18px;
+      margin-top: 10px; max-width: 860px;
+    }
+    @media (max-width: 680px) { .modes { grid-template-columns: 1fr; } }
+    .mode-card {
+      text-align: left; cursor: pointer; color: #fff; font-family: inherit;
+      background: rgba(14, 16, 30, 0.72);
+      border: 1.5px solid rgba(192, 132, 252, 0.38);
+      border-radius: 16px; padding: 18px 22px;
+      display: flex; flex-direction: column; gap: 8px;
+      transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+    .mode-card:hover:not(:disabled) {
+      transform: translateY(-3px);
+      background: rgba(24, 26, 48, 0.86);
+      border-color: #c084fc;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(192, 132, 252, 0.35);
+    }
+    .mode-card.game:hover:not(:disabled) {
+      border-color: #fb7185;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55), 0 0 24px rgba(251, 113, 133, 0.35);
+    }
+    .mode-card:disabled { opacity: 0.6; cursor: wait; }
+    .mode-top { display: flex; align-items: center; gap: 10px; }
+    .key-tag {
+      background: rgba(192, 132, 252, 0.25); border: 1px solid rgba(192, 132, 252, 0.65);
+      color: #f3e8ff; font-weight: 700; font-size: 13px; padding: 3px 10px; border-radius: 8px;
+    }
+    .mode-card.game .key-tag {
+      background: rgba(251, 113, 133, 0.25); border-color: rgba(251, 113, 133, 0.65); color: #ffe4e6;
+    }
+    .mode-title { font-size: clamp(18px, 1.6vw, 22px); font-weight: 700; letter-spacing: 0.02em; }
+    .mode-desc { font-size: 13.5px; line-height: 1.45; color: #cbd5e1; }
+    #statusLine { min-height: 22px; font-size: 14px; font-weight: 600; color: #7dd3fc; margin-top: 2px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <img id="bgImg" src="/media/assets/wallpapergeminichan-poster.webp" />
+    <video id="bgVid" autoplay muted loop playsinline style="display:none;"></video>
+    <div class="scrim"></div>
+    <button type="button" class="hint" onclick="dismissWelcome()">Bỏ qua về Desktop (ESC)</button>
+    <div class="hud">
+      <span class="badge">SYSTEM ONLINE • CHỌN CHẾ ĐỘ KHỞI ĐỘNG</span>
+      <h1 id="greetTitle">Chào mừng chủ nhân đã quay trở lại!</h1>
+      <p class="sub" id="greetSub">Chào chủ nhân, chủ nhân muốn hỏi gì nào</p>
+      <div class="modes">
+        <button type="button" class="mode-card work" id="btnWork" onclick="chooseMode('work')">
+          <div class="mode-top">
+            <span class="key-tag">[1]</span>
+            <span class="mode-title">LÀM VIỆC</span>
+          </div>
+          <div class="mode-desc">Bật Antigravity (Anime Theme), Antigravity Tools, AutoEdu Solver &amp; Chrome.</div>
+        </button>
+        <button type="button" class="mode-card game" id="btnGame" onclick="chooseMode('game')">
+          <div class="mode-top">
+            <span class="key-tag">[2]</span>
+            <span class="mode-title">CHƠI GAME</span>
+          </div>
+          <div class="mode-desc">Kích hoạt Boost 250+ FPS Valorant, mở Riot Client &amp; tắt bớt tác vụ nền.</div>
+        </button>
+      </div>
+      <div id="statusLine">Bấm phím [1], [2] hoặc click chọn chế độ (ESC để đóng).</div>
+    </div>
+  </div>
+  <script>
+    let locked = false;
+    function dismissWelcome() {
+      if (locked) return;
+      locked = true;
+      window.ipc && window.ipc.postMessage('close');
+    }
+    function chooseMode(mode) {
+      if (locked) return;
+      locked = true;
+      document.getElementById('btnWork').disabled = true;
+      document.getElementById('btnGame').disabled = true;
+      document.getElementById('statusLine').textContent = mode === 'work'
+        ? 'Đang khởi động chế độ Làm việc...'
+        : 'Đang kích hoạt Boost Valorant 250+ FPS...';
+      window.ipc && window.ipc.postMessage('mode:' + mode);
+    }
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '1') chooseMode('work');
+      else if (e.key === '2') chooseMode('game');
+      else if (e.key === 'Escape') dismissWelcome();
+    });
+    fetch('/api/config').then(r => r.json()).then(cfg => {
+      const vid = document.getElementById('bgVid');
+      const img = document.getElementById('bgImg');
+      if (cfg.customGreetings && cfg.customGreetings.length) {
+        document.getElementById('greetSub').textContent = cfg.customGreetings[0];
+      }
+      if (cfg.wpMode === 'video' && cfg.customVideo) {
+        vid.muted = true;
+        vid.src = '/media/' + cfg.customVideo;
+        vid.style.display = 'block';
+        vid.play().catch(() => {});
+      } else if (cfg.customWp) {
+        img.src = '/media/' + cfg.customWp;
+      }
+    }).catch(() => {});
+  </script>
+</body>
+</html>
