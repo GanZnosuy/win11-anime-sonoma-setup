@@ -1,0 +1,448 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Win11 Anime Sonoma + Windhawk All-in-One Setup</title>
+  <meta name="description" content="Bộ cài đặt 1-Click Windows 11 Anime Sonoma Live Boot + Windhawk 23 Mods + Antigravity Theme Studio + PUBG Anti-Stutter (Secure Boot ON)." />
+  <meta property="og:title" content="Win11 Anime Sonoma + Windhawk Suite" />
+  <meta property="og:description" content="24fps Live Boot Welcome · Circular Avatar PIN Lock · Luminosity Dock · Antigravity Theme Studio · PUBG Anti-Stutter" />
+  <meta property="og:image" content="images/hero-banner.png" />
+  <style>
+    :root {
+      --bg: #070912;
+      --bg-elev: rgba(15, 23, 42, 0.72);
+      --bg-card: rgba(17, 24, 39, 0.66);
+      --border: rgba(255, 255, 255, 0.11);
+      --border-hi: rgba(125, 211, 252, 0.42);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --violet: #a78bfa;
+      --pink: #f472b6;
+      --green: #34d399;
+      --mono: "JetBrains Mono", Consolas, ui-monospace, monospace;
+      --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--sans); }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(1000px 620px at 12% 4%, rgba(99, 102, 241, 0.22), transparent 60%),
+        radial-gradient(900px 560px at 88% 18%, rgba(236, 72, 153, 0.15), transparent 60%),
+        radial-gradient(900px 600px at 50% 92%, rgba(56, 189, 248, 0.14), transparent 65%),
+        var(--bg);
+      line-height: 1.55;
+    }
+    a { color: inherit; text-decoration: none; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+
+    /* Top Nav */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      backdrop-filter: blur(18px);
+      background: rgba(7, 9, 18, 0.76);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand-dot {
+      width: 28px; height: 28px; border-radius: 9px;
+      background: linear-gradient(135deg, var(--accent), var(--violet), var(--pink));
+      display: grid; place-items: center; font-size: 13px; color: #fff; font-weight: 800;
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; color: var(--muted); }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 18px; border-radius: 12px; font-size: 14px; font-weight: 600;
+      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06);
+      color: var(--text); cursor: pointer; transition: 160ms ease;
+    }
+    .btn:hover { border-color: var(--border-hi); background: rgba(255, 255, 255, 0.11); transform: translateY(-1px); }
+    .btn-primary {
+      background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+      border-color: transparent;
+      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.25);
+    }
+    .btn-primary:hover { filter: brightness(1.08); }
+
+    /* Hero */
+    .hero { padding: 54px 0 36px; text-align: center; }
+    .badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 18px; }
+    .pill {
+      font-size: 12px; font-weight: 650; letter-spacing: 0.04em;
+      padding: 6px 13px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: #cbd5e1;
+    }
+    .pill.green { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.35); color: #6ee7b7; }
+    .pill.cyan { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.35); color: #7dd3fc; }
+    h1 {
+      font-size: clamp(32px, 5vw, 56px); line-height: 1.08; font-weight: 800; letter-spacing: -0.03em;
+      background: linear-gradient(95deg, #ffffff 0%, #bae6fd 52%, #f5d0fe 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 16px;
+    }
+    .lead { max-width: 780px; margin: 0 auto 28px; font-size: 17px; color: var(--muted); }
+    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 34px; }
+    .hero-frame {
+      border-radius: 22px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6); background: #0b1020;
+    }
+    .hero-frame img { width: 100%; display: block; }
+
+    /* Sections */
+    section { padding: 56px 0; }
+    .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
+    .sec-head h2 { font-size: 28px; font-weight: 750; letter-spacing: -0.02em; }
+    .sec-head p { color: var(--muted); font-size: 15px; max-width: 600px; }
+
+    /* Feature Grid */
+    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
+    .fcard {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 22px;
+      backdrop-filter: blur(12px);
+    }
+    .fcard .k { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 8px; }
+    .fcard h3 { font-size: 18px; margin-bottom: 8px; }
+    .fcard p { font-size: 14px; color: var(--muted); }
+
+    /* Showcase Gallery */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .tab {
+      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.04); color: var(--muted); font-size: 13.5px; font-weight: 600;
+      cursor: pointer; transition: 140ms ease;
+    }
+    .tab.active, .tab:hover { color: var(--text); border-color: var(--border-hi); background: rgba(56, 189, 248, 0.14); }
+    .stage {
+      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+    }
+    .stage img { width: 100%; display: block; max-height: 660px; object-fit: contain; background: #06080f; cursor: zoom-in; }
+    .stage-bar {
+      padding: 16px 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .stage-bar strong { font-size: 15px; display: block; }
+    .stage-bar span { font-size: 13.5px; color: var(--muted); }
+
+    /* Windhawk Interactive Catalog */
+    .mods-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
+    .search {
+      padding: 9px 14px; border-radius: 11px; border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85); color: var(--text); font-size: 14px; min-width: 240px; outline: none;
+    }
+    .search:focus { border-color: var(--accent); }
+    .mods-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
+    .mod-item {
+      padding: 13px 15px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border);
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    }
+    .mod-id { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: #e2e8f0; word-break: break-word; }
+    .mod-desc { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
+    .state { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
+    .state.on { background: rgba(52, 211, 153, 0.14); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
+    .state.off { background: rgba(148, 163, 184, 0.12); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.25); }
+
+    /* Setup & Commands */
+    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
+    .box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
+    .box h3 { font-size: 18px; margin-bottom: 12px; }
+    .code-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(2, 6, 23, 0.85); border: 1px solid var(--border); border-radius: 12px;
+      padding: 11px 14px; font-family: var(--mono); font-size: 12.5px; color: #bae6fd; margin: 10px 0;
+      overflow-x: auto;
+    }
+    .copy-btn {
+      flex-shrink: 0; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08); color: var(--text); font-size: 12px; cursor: pointer;
+    }
+    .copy-btn:hover { border-color: var(--accent); }
+    ul.clean { list-style: none; display: grid; gap: 8px; font-size: 14px; color: var(--muted); }
+    ul.clean code { font-family: var(--mono); color: #e2e8f0; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 6px; font-size: 12.5px; }
+
+    /* Lightbox */
+    .lightbox {
+      position: fixed; inset: 0; z-index: 100; display: none; place-items: center; padding: 24px;
+      background: rgba(3, 6, 15, 0.9); backdrop-filter: blur(8px);
+    }
+    .lightbox.open { display: grid; }
+    .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 14px; border: 1px solid var(--border); }
+
+    footer {
+      border-top: 1px solid var(--border); padding: 28px 0 42px; color: var(--muted); font-size: 13.5px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+    }
+    @media (max-width: 720px) {
+      .nav-links { display: none; }
+      .hero { padding-top: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="#top">
+        <span class="brand-dot">W11</span>
+        <span>Anime Sonoma + Windhawk</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#showcase">Minh hoạ</a>
+        <a href="#windhawk">23 Windhawk Mods</a>
+        <a href="#setup">Cài đặt 1-Click</a>
+        <a href="#rollback">Khôi phục</a>
+      </nav>
+      <a class="btn btn-primary" href="https://github.com/GanZnosuy/win11-anime-sonoma-setup" target="_blank" rel="noopener">GitHub Repo</a>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero">
+      <div class="badges">
+        <span class="pill cyan">WINDOWS 11 ALL-IN-ONE</span>
+        <span class="pill green">SECURE BOOT ON · VANGUARD &amp; BATTLEYE SAFE</span>
+        <span class="pill">WINDHAWK v1.7.3 (23 MODS)</span>
+        <span class="pill">MIT OPEN SOURCE</span>
+      </div>
+      <h1>Biến hình Windows 11 phong cách macOS Sonoma &amp; Anime Live</h1>
+      <p class="lead">
+        Bộ cài đặt trọn gói chỉ 1 cú nhấp chuột: màn hình chào <strong>Video 24fps</strong> mượt mà bằng Pure Win32 + FFmpeg, avatar tròn cắt SDF &amp; khoá PIN tuỳ chọn, trọn bộ <strong>23 Windhawk mods</strong> (Luminosity Dock), <strong>Antigravity Theme Studio</strong> và gói chống drop FPS PUBG.
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="https://github.com/GanZnosuy/win11-anime-sonoma-setup/archive/refs/heads/main.zip">Tải gói cài đặt (.zip)</a>
+        <a class="btn" href="#setup">Xem hướng dẫn 1-Click</a>
+        <a class="btn" href="https://github.com/GanZnosuy/win11-anime-sonoma-setup" target="_blank" rel="noopener">Xem mã nguồn (MIT)</a>
+      </div>
+      <div class="hero-frame">
+        <img src="images/hero-banner.png" alt="Win11 Anime Sonoma + Windhawk Hero Banner" />
+      </div>
+    </section>
+
+    <section>
+      <div class="features">
+        <div class="fcard">
+          <div class="k">Boot &amp; Lock Pipeline</div>
+          <h3>Pure Win32 + FFmpeg 24fps</h3>
+          <p>Khởi chạy qua <code>Winlogon\Userinit</code> ngay khi vào Windows, hiện khung 0 tức thì từ poster JPG rồi chuyển mượt sang vòng lặp video MP4 24fps.</p>
+        </div>
+        <div class="fcard">
+          <div class="k">Vanguard &amp; Chrome Safe</div>
+          <h3>Giữ nguyên Secure Boot ON</h3>
+          <p>Ẩn vòng xoay boot qua <code>bcdedit custom:16000067</code> không động BCD signing; tương thích Valorant Vanguard, PUBG BattlEye và Windows Hello PIN + DPAPI Chrome.</p>
+        </div>
+        <div class="fcard">
+          <div class="k">Windhawk Offline Pack</div>
+          <h3>Export full 23 Mods + Registry</h3>
+          <p>Đóng gói sẵn mã nguồn <code>.wh.cpp</code>, thư viện biên dịch 32/64-bit và toàn bộ <code>HKLM\SOFTWARE\Windhawk</code> — chạy lại giao diện y hệt trong vài giây.</p>
+        </div>
+        <div class="fcard">
+          <div class="k">Theme Studio &amp; Gaming</div>
+          <h3>Tự đổi nền, Avatar &amp; Anti-Stutter</h3>
+          <p>App desktop WebView2 cho phép chọn nhanh video/ảnh 4K, cắt avatar 256×256, chuyển chế độ Làm việc / Chơi game (P/E-core governor cho PUBG).</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="showcase">
+      <div class="sec-head">
+        <div>
+          <h2>Minh hoạ thực tế</h2>
+          <p>Bấm từng tab bên dưới để xem chi tiết từng màn hình; bấm vào ảnh để phóng to.</p>
+        </div>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tab active" data-img="images/sonoma-welcome-live.png" data-title="Màn hình Chào Sonoma Live Video (24fps)" data-desc="Ngày giờ phong cách Sonoma ở góc trên trái, phát voice anime ngẫu nhiên, phím [1] Làm việc / [2] Chơi game / ESC.">Sonoma Live Welcome</button>
+        <button class="tab" data-img="images/sonoma-lock-pin.png" data-title="Màn hình Khoá Avatar Tròn & Frosted PIN Pill" data-desc="Tuỳ chọn bật khoá SHA-256 trong Theme Studio; avatar cắt tròn SDF chống răng cưa và phím thoát khẩn cấp Shift+F12.">Avatar &amp; PIN Lock</button>
+        <button class="tab" data-img="images/theme-studio-ui.png" data-title="Antigravity Anime Theme Studio (WebView2 + Rust)" data-desc="Chọn video/ảnh nền cho cả IDE lẫn Boot Welcome, cắt avatar 256×256, bật/tắt PIN Sonoma và xem thử trực tiếp.">Theme Studio UI</button>
+        <button class="tab" data-img="images/windhawk-architecture.png" data-title="Windhawk v1.7.3 (23 Mods) & Quy trình Cài đặt" data-desc="Taskbar Luminosity Dock, Start Menu Styler, Notification & Settings Styler, Windows Animations và luồng Setup All-in-One.">Windhawk &amp; Pipeline</button>
+      </div>
+
+      <div class="stage">
+        <img id="stageImg" src="images/sonoma-welcome-live.png" alt="Preview Screenshot" title="Bấm để phóng to" />
+        <div class="stage-bar">
+          <div>
+            <strong id="stageTitle">Màn hình Chào Sonoma Live Video (24fps)</strong>
+            <span id="stageDesc">Ngày giờ phong cách Sonoma ở góc trên trái, phát voice anime ngẫu nhiên, phím [1] Làm việc / [2] Chơi game / ESC.</span>
+          </div>
+          <a class="btn" id="stageOpen" href="images/sonoma-welcome-live.png" target="_blank" rel="noopener">Mở ảnh gốc</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="windhawk">
+      <div class="sec-head">
+        <div>
+          <h2>Danh sách 23 Windhawk Mods đi kèm</h2>
+          <p>Gồm 19 mod đang bật (<strong>ACTIVE</strong>) và 4 mod biên dịch sẵn ở chế độ chờ (<strong>STANDBY</strong>).</p>
+        </div>
+      </div>
+      <div class="mods-toolbar">
+        <div class="tabs" id="modFilters" style="margin-bottom:0">
+          <button class="tab active" data-filter="all">Tất cả (23)</button>
+          <button class="tab" data-filter="active">Active (19)</button>
+          <button class="tab" data-filter="standby">Standby (4)</button>
+        </div>
+        <input id="modSearch" class="search" type="search" placeholder="Tìm tên mod (vd: taskbar, animation)..." />
+      </div>
+      <div class="mods-grid" id="modsGrid"></div>
+    </section>
+
+    <section id="setup">
+      <div class="sec-head">
+        <div>
+          <h2>Cài đặt 1-Click &amp; Khôi phục gốc</h2>
+          <p>Dùng biến môi trường <code>%USERPROFILE%</code>, chạy được trên mọi máy Windows 11 sạch.</p>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="box">
+          <h3>Cài đặt toàn bộ</h3>
+          <div class="code-row">
+            <span id="cmdClone">git clone https://github.com/GanZnosuy/win11-anime-sonoma-setup.git</span>
+            <button class="copy-btn" data-copy="cmdClone">Copy</button>
+          </div>
+          <p style="font-size:14px;color:var(--muted);margin:10px 0 12px;">
+            Mở thư mục vừa tải → chuột phải <strong><code>SETUP_ALL_IN_ONE.bat</code></strong> → <strong>Run as administrator</strong>.
+          </p>
+          <div class="code-row">
+            <span id="cmdFlags">.\setup_all_in_one.ps1 -SkipPubg -DirectToPin</span>
+            <button class="copy-btn" data-copy="cmdFlags">Copy</button>
+          </div>
+          <ul class="clean">
+            <li>• <code>-SkipWindhawk</code> / <code>-SkipBoot</code> / <code>-SkipAntigravityTheme</code> / <code>-SkipPubg</code></li>
+            <li>• <code>-OverwriteBootAssets</code> ghi đè video/avatar boot mặc định</li>
+            <li>• <code>-DirectToPin</code> bật <code>NoLockScreen=1</code> vào thẳng ô nhập PIN Windows</li>
+          </ul>
+        </div>
+        <div class="box" id="rollback">
+          <h3>Phím tắt &amp; Rollback an toàn</h3>
+          <ul class="clean" style="margin-bottom:14px;">
+            <li>• Phím <code>1</code> trên màn chào: <strong>Làm việc</strong> (Chrome + Theme Daemon)</li>
+            <li>• Phím <code>2</code> trên màn chào: <strong>Chơi game</strong> (tắt daemon nền, tối ưu FPS)</li>
+            <li>• Phím <code>ESC</code> / <code>Enter</code>: vào thẳng Desktop</li>
+            <li>• Phím <code>Shift + F12</code>: thoát khẩn cấp nếu đang bật màn khoá PIN phụ</li>
+          </ul>
+          <p style="font-size:14px;color:var(--muted);">
+            <strong>Khôi phục gốc 100%:</strong> chuột phải <strong><code>UNINSTALL_ROLLBACK_ADMIN.bat</code></strong> → <strong>Run as administrator</strong> để trả lại <code>Winlogon\Userinit</code>, vòng xoay boot và LockScreen mặc định của Windows.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      <div>Win11 Anime Sonoma + Windhawk All-in-One · MIT License</div>
+      <div><a href="https://github.com/GanZnosuy/win11-anime-sonoma-setup" target="_blank" rel="noopener">github.com/GanZnosuy/win11-anime-sonoma-setup</a></div>
+    </footer>
+  </main>
+
+  <div class="lightbox" id="lightbox" title="Click để đóng">
+    <img id="lightboxImg" src="" alt="Full preview" />
+  </div>
+
+  <script>
+    const MODS = [
+      { id: "windows-11-taskbar-styler", on: true, desc: "Luminosity_variant_Dock · clickThroughTaskbar" },
+      { id: "windows-11-start-menu-styler", on: true, desc: "Start Menu kính mờ phong cách macOS" },
+      { id: "windows-11-notification-center-styler", on: true, desc: "Notification & Quick Settings trong suốt" },
+      { id: "windows-11-settings-styler", on: true, desc: "Giao diện Settings Windows 11 glass blur" },
+      { id: "windows-11-start-menu-buttons", on: true, desc: "Tuỳ biến nút & phím tắt trên Start Menu" },
+      { id: "taskbar-dock-animation-plus", on: true, desc: "Hiệu ứng phóng to/nảy icon Dock mượt" },
+      { id: "taskbar-autohide-instant-show", on: true, desc: "Hiện Dock tức thì không độ trễ" },
+      { id: "taskbar-autohide-better", on: true, desc: "Ẩn thanh Dock ổn định hơn khi rê chuột" },
+      { id: "taskbar-auto-hide-when-maximized", on: true, desc: "Tự ẩn Dock khi phóng to cửa sổ" },
+      { id: "taskbar-volume-control", on: true, desc: "Cuộn chuột trên Taskbar để tăng/giảm âm lượng" },
+      { id: "windows-animations", on: true, desc: "Tinh chỉnh tốc độ & easing mở/đóng cửa sổ" },
+      { id: "nilesoft-shell-animator", on: true, desc: "Hiệu ứng fade/slide cho menu chuột phải" },
+      { id: "winui-context-menu-animation", on: true, desc: "Animation mượt cho context menu WinUI" },
+      { id: "shell-flyout-positions", on: true, desc: "Canh vị trí bảng flyout chuẩn với Dock" },
+      { id: "invisible-borders", on: true, desc: "Ẩn viền cửa sổ thừa sắc nét hơn" },
+      { id: "chrome-wheel-scroll-tabs", on: true, desc: "Cuộn chuột trên thanh tab Chrome để chuyển tab" },
+      { id: "explorer-details-better-file-sizes", on: true, desc: "Hiển thị kích thước thư mục/file chi tiết trong Explorer" },
+      { id: "open-in-admin-terminal", on: true, desc: "Mở nhanh Windows Terminal quyền Admin" },
+      { id: "remove-fullscreen-popup-chrome", on: true, desc: "Tắt banner thông báo thoát toàn màn hình Chrome" },
+      { id: "file-explorer-content-animation", on: false, desc: "Hiệu ứng chuyển trang trong Explorer (Standby)" },
+      { id: "mac-magnifying-cursor", on: false, desc: "Phóng to con trỏ khi lắc chuột (Standby)" },
+      { id: "macos-minimize-animation", on: false, desc: "Hiệu ứng thu nhỏ kiểu macOS Genie (Standby)" },
+      { id: "neko-cat", on: false, desc: "Mèo anime chạy theo con trỏ chuột (Standby)" }
+    ];
+
+    const stageImg = document.getElementById("stageImg");
+    const stageTitle = document.getElementById("stageTitle");
+    const stageDesc = document.getElementById("stageDesc");
+    const stageOpen = document.getElementById("stageOpen");
+    const lightbox = document.getElementById("lightbox");
+    const lightboxImg = document.getElementById("lightboxImg");
+
+    document.querySelectorAll("#showcase .tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#showcase .tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        stageImg.src = btn.dataset.img;
+        stageOpen.href = btn.dataset.img;
+        stageTitle.textContent = btn.dataset.title;
+        stageDesc.textContent = btn.dataset.desc;
+      });
+    });
+
+    stageImg.addEventListener("click", () => {
+      lightboxImg.src = stageImg.src;
+      lightbox.classList.add("open");
+    });
+    lightbox.addEventListener("click", () => lightbox.classList.remove("open"));
+
+    let curFilter = "all";
+    const modsGrid = document.getElementById("modsGrid");
+    const modSearch = document.getElementById("modSearch");
+
+    function renderMods() {
+      const q = modSearch.value.trim().toLowerCase();
+      const list = MODS.filter((m) => {
+        if (curFilter === "active" && !m.on) return false;
+        if (curFilter === "standby" && m.on) return false;
+        if (q && !m.id.toLowerCase().includes(q) && !m.desc.toLowerCase().includes(q)) return false;
+        return true;
+      });
+      modsGrid.innerHTML = list.map((m) => `
+        <div class="mod-item">
+          <div>
+            <div class="mod-id">${m.id}</div>
+            <div class="mod-desc">${m.desc}</div>
+          </div>
+          <span class="state ${m.on ? "on" : "off"}">${m.on ? "ACTIVE" : "STANDBY"}</span>
+        </div>
+      `).join("");
+    }
+
+    document.querySelectorAll("#modFilters .tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#modFilters .tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        curFilter = btn.dataset.filter;
+        renderMods();
+      });
+    });
+    modSearch.addEventListener("input", renderMods);
+    renderMods();
+
+    document.querySelectorAll(".copy-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const el = document.getElementById(btn.dataset.copy);
+        if (!el) return;
+        try {
+          await navigator.clipboard.writeText(el.textContent.trim());
+          const old = btn.textContent;
+          btn.textContent = "Copied!";
+          setTimeout(() => { btn.textContent = old; }, 1400);
+        } catch {}
+      });
+    });
+  </script>
+</body>
+</html>
