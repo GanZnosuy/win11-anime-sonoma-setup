@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 r"""
-c:\Users\vuong\OneDrive\Desktop\CAIDATHETTHONG\freecode\pubg_autofix\pubg_antistutter_governor.py
-Python 3.12 · Intel Core i5-14400F (6P+4E) & Standby-RAM Anti-Stutter Governor for PUBG.
+Unified PC & Game Anti-Stutter Governor.
 - Locks Windows timer resolution to 0.5ms (timeBeginPeriod(1) + NtSetTimerResolution(5000)).
-- Isolates background apps/browsers onto E-Cores [12..15], keeping all 6 P-Cores (0..11) clear for PUBG.
-- Periodically trims non-game background working sets & purges Windows Standby List (if elevated)
-  when free RAM drops below 6 GB (60s cooldown).
-- STRICTLY NEVER opens/modifies any PUBG, BattlEye, Zakynthos, Vanguard, or Antigravity handles.
+- Isolates background apps/stream encoders onto E-Cores on hybrid CPUs (>= 12 logical threads),
+  keeping P-Cores unobstructed for games.
+- Trims non-game helper working sets & purges Windows Standby List when free RAM < 6 GB (60s cooldown).
+- Cleanly restores all affinity/priority on `--restore`.
+- STRICTLY NEVER touches PUBG, BattlEye, Zakynthos, Valorant, Vanguard, or Antigravity handles.
 """
 
 import argparse
@@ -20,10 +20,9 @@ import time
 import psutil
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-PID_FILE = os.path.join(BASE_DIR, "pubg_governor.pid")
-STATUS_FILE = os.path.join(BASE_DIR, "pubg_governor_status.json")
+PID_FILE = os.path.join(BASE_DIR, "pc_governor.pid")
+STATUS_FILE = os.path.join(BASE_DIR, "pc_governor_status.json")
 
-E_CORES = [12, 13, 14, 15]
 MIN_AVAIL_BYTES = 6 * 1024 * 1024 * 1024
 PURGE_COOLDOWN_SEC = 60.0
 
@@ -40,16 +39,12 @@ BACKGROUND_HELPER_PROCESSES = {
     "msedge.exe",
     "msedgewebview2.exe",
     "steamwebhelper.exe",
-    "riotclientservices.exe",
-    "riot client.exe",
-    "riotclientux.exe",
     "nvidia app.exe",
     "nvcontainer.exe",
     "fluentflyout.exe",
     "epicwebhelper.exe",
 }
 
-# Strictly excluded from any handle open, trim, priority, or affinity changes
 NEVER_TOUCH = {
     "tslgame.exe",
     "tslgame_be.exe",
@@ -76,17 +71,24 @@ def _stop_handler(signum, frame):
     RUNNING = False
 
 
+def get_target_ecores():
+    total = psutil.cpu_count(logical=True) or 8
+    if total >= 16:
+        return list(range(12, total))
+    if total >= 12:
+        return list(range(total - 4, total))
+    return []
+
+
 def enable_high_res_timer():
     applied = {"timeBeginPeriod": False, "NtSetTimerResolution_0_5ms": None}
     try:
-        winmm = ctypes.WinDLL("winmm")
-        applied["timeBeginPeriod"] = winmm.timeBeginPeriod(1) == 0
+        applied["timeBeginPeriod"] = ctypes.WinDLL("winmm").timeBeginPeriod(1) == 0
     except Exception:
         pass
     try:
-        ntdll = ctypes.WinDLL("ntdll")
         current = ctypes.c_ulong()
-        status = ntdll.NtSetTimerResolution(5000, True, ctypes.byref(current))
+        status = ctypes.WinDLL("ntdll").NtSetTimerResolution(5000, True, ctypes.byref(current))
         if status == 0:
             applied["NtSetTimerResolution_0_5ms"] = current.value / 10000.0
     except Exception:
@@ -119,16 +121,10 @@ class TOKEN_PRIVILEGES(ctypes.Structure):
 
 
 def _enable_privilege(priv_name: str) -> bool:
-    TOKEN_ADJUST_PRIVILEGES = 0x0020
-    TOKEN_QUERY = 0x0008
-    SE_PRIVILEGE_ENABLED = 0x00000002
     advapi32 = ctypes.WinDLL("advapi32", use_last_error=True)
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-
     token = wintypes.HANDLE()
-    if not advapi32.OpenProcessToken(
-        kernel32.GetCurrentProcess(), TOKEN_ADJUST_PRIVILEGES | TOKEN_QUERY, ctypes.byref(token)
-    ):
+    if not advapi32.OpenProcessToken(kernel32.GetCurrentProcess(), 0x0028, ctypes.byref(token)):
         return False
     try:
         luid = LUID()
@@ -137,74 +133,59 @@ def _enable_privilege(priv_name: str) -> bool:
         tp = TOKEN_PRIVILEGES()
         tp.PrivilegeCount = 1
         tp.Privileges[0].Luid = luid
-        tp.Privileges[0].Attributes = SE_PRIVILEGE_ENABLED
+        tp.Privileges[0].Attributes = 0x00000002
         ok = advapi32.AdjustTokenPrivileges(token, False, ctypes.byref(tp), 0, None, None)
-        err = ctypes.get_last_error()
-        return bool(ok) and err == 0
+        return bool(ok) and ctypes.get_last_error() == 0
     finally:
         kernel32.CloseHandle(token)
 
 
 def purge_standby_ram():
-    """Trim background helper working sets safely, plus kernel Standby purge if elevated."""
-    trimmed_count = 0
+    trimmed = 0
     kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
     psapi = ctypes.WinDLL("psapi", use_last_error=True)
-    PROCESS_SET_QUOTA = 0x0100
-    PROCESS_QUERY_INFORMATION = 0x0400
-
     for proc in psutil.process_iter(["pid", "name"]):
         try:
             pname = (proc.info["name"] or "").lower()
             if not pname or pname in NEVER_TOUCH or pname not in BACKGROUND_HELPER_PROCESSES:
                 continue
-            h = kernel32.OpenProcess(PROCESS_SET_QUOTA | PROCESS_QUERY_INFORMATION, False, int(proc.info["pid"]))
+            h = kernel32.OpenProcess(0x0500, False, int(proc.info["pid"]))
             if h:
                 try:
                     if psapi.EmptyWorkingSet(h):
-                        trimmed_count += 1
+                        trimmed += 1
                 finally:
                     kernel32.CloseHandle(h)
         except (psutil.NoSuchProcess, psutil.AccessDenied):
             pass
 
     standby_purged = False
-    ntstatus = None
     try:
         _enable_privilege("SeIncreaseQuotaPrivilege")
-        has_prof = _enable_privilege("SeProfileSingleProcessPrivilege")
-        if has_prof:
-            cmd = ctypes.c_int(4)  # MemoryPurgeStandbyList = 4
-            status = ctypes.WinDLL("ntdll").NtSetSystemInformation(80, ctypes.byref(cmd), ctypes.sizeof(cmd))
-            ntstatus = int(status)
-            standby_purged = status == 0
+        if _enable_privilege("SeProfileSingleProcessPrivilege"):
+            cmd = ctypes.c_int(4)
+            standby_purged = ctypes.WinDLL("ntdll").NtSetSystemInformation(80, ctypes.byref(cmd), ctypes.sizeof(cmd)) == 0
     except Exception:
         pass
 
-    avail_mb = round(psutil.virtual_memory().available / (1024 * 1024), 1)
     return {
-        "trimmed_helpers": trimmed_count,
+        "trimmed_helpers": trimmed,
         "standby_purged": standby_purged,
-        "ntstatus": ntstatus,
-        "available_mb": avail_mb,
+        "available_mb": round(psutil.virtual_memory().available / (1024 * 1024), 1),
     }
 
 
 def governor_pass():
-    cpu_count = psutil.cpu_count(logical=True) or 16
-    target_ecores = [c for c in E_CORES if c < cpu_count]
+    target_ecores = get_target_ecores()
     if not target_ecores:
-        return {"isolated_stream": [], "isolated_helpers": []}
+        return {"target_ecores": [], "isolated_stream": [], "isolated_helpers": []}
 
-    isolated_stream = []
-    isolated_helpers = []
-
+    isolated_stream, isolated_helpers = [], []
     for proc in psutil.process_iter(["pid", "name"]):
         try:
             pname = (proc.info["name"] or "").lower()
             if not pname or pname in NEVER_TOUCH:
                 continue
-
             if pname in STREAM_PROCESSES:
                 if proc.cpu_affinity() != target_ecores:
                     proc.cpu_affinity(target_ecores)
@@ -227,7 +208,7 @@ def governor_pass():
     }
 
 
-def kill_previous_governor():
+def stop_running_governor():
     if os.path.exists(PID_FILE):
         try:
             old_pid = int(open(PID_FILE, "r", encoding="utf-8").read().strip())
@@ -238,6 +219,31 @@ def kill_previous_governor():
                     p.wait(timeout=2)
         except Exception:
             pass
+    for p in psutil.process_iter(["pid", "cmdline"]):
+        try:
+            if p.info["pid"] != os.getpid():
+                cmd = " ".join(p.info["cmdline"] or []).lower()
+                if "pc_game_governor.py" in cmd:
+                    p.terminate()
+        except Exception:
+            pass
+
+
+def restore_all():
+    stop_running_governor()
+    all_cpus = list(range(psutil.cpu_count(logical=True) or 8))
+    restored = 0
+    for proc in psutil.process_iter(["pid", "name"]):
+        try:
+            pname = (proc.info["name"] or "").lower()
+            if pname in STREAM_PROCESSES or pname in BACKGROUND_HELPER_PROCESSES:
+                proc.cpu_affinity(all_cpus)
+                proc.nice(psutil.NORMAL_PRIORITY_CLASS)
+                restored += 1
+        except (psutil.NoSuchProcess, psutil.AccessDenied):
+            pass
+    disable_high_res_timer()
+    print(json.dumps({"restored_processes": restored}, ensure_ascii=False, indent=2))
 
 
 def write_status(payload: dict):
@@ -249,12 +255,17 @@ def write_status(payload: dict):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="PUBG E-Core & Standby RAM Anti-Stutter Governor")
+    parser = argparse.ArgumentParser(description="Unified PC & Game Anti-Stutter Governor")
     group = parser.add_mutually_exclusive_group(required=True)
-    group.add_argument("--once", action="store_true", help="Apply one pass and exit")
-    group.add_argument("--purge-now", action="store_true", help="Purge standby/helper RAM + isolate E-Cores and exit")
-    group.add_argument("--daemon", action="store_true", help="Run continuously in background")
+    group.add_argument("--once", action="store_true")
+    group.add_argument("--purge-now", action="store_true")
+    group.add_argument("--daemon", action="store_true")
+    group.add_argument("--restore", action="store_true")
     args = parser.parse_args()
+
+    if args.restore:
+        restore_all()
+        return
 
     if args.once or args.purge_now:
         res = governor_pass()
@@ -267,17 +278,15 @@ def main():
         print(json.dumps(res, indent=2, ensure_ascii=False))
         return
 
-    kill_previous_governor()
+    stop_running_governor()
     signal.signal(signal.SIGINT, _stop_handler)
     signal.signal(signal.SIGTERM, _stop_handler)
-
     with open(PID_FILE, "w", encoding="utf-8") as f:
         f.write(str(os.getpid()))
 
     timer_info = enable_high_res_timer()
     last_purge_ts = 0.0
     last_ram_purge = None
-
     try:
         while RUNNING:
             pass_info = governor_pass()
@@ -286,25 +295,23 @@ def main():
             if vm.available < MIN_AVAIL_BYTES and (now - last_purge_ts) >= PURGE_COOLDOWN_SEC:
                 last_ram_purge = purge_standby_ram()
                 last_purge_ts = now
-
             pass_info["pid"] = os.getpid()
             pass_info["timer"] = timer_info
             pass_info["available_mb"] = round(psutil.virtual_memory().available / (1024 * 1024), 1)
             pass_info["last_ram_purge"] = last_ram_purge
             pass_info["timestamp"] = now
             write_status(pass_info)
-
             for _ in range(10):
                 if not RUNNING:
                     break
                 time.sleep(0.5)
     finally:
         disable_high_res_timer()
-        try:
-            if os.path.exists(PID_FILE):
+        if os.path.exists(PID_FILE):
+            try:
                 os.remove(PID_FILE)
-        except Exception:
-            pass
+            except Exception:
+                pass
 
 
 if __name__ == "__main__":

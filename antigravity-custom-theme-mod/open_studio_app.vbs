@@ -1,5 +1,6 @@
+Set Fso = CreateObject("Scripting.FileSystemObject")
 Set WshShell = CreateObject("WScript.Shell")
-ModDir = "c:\Users\vuong\OneDrive\Desktop\CAIDATHETTHONG\freecode\antigravity-custom-theme-mod"
+ModDir = Fso.GetParentFolderName(WScript.ScriptFullName)
 WshShell.CurrentDirectory = ModDir
 
 WshShell.Run "wscript.exe """ & ModDir & "\silent-start.vbs""", 0, False

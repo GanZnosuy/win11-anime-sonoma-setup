@@ -57,7 +57,7 @@ $DesktopDir = [Environment]::GetFolderPath("Desktop")
 $Utf8NoBom = New-Object System.Text.UTF8Encoding($false)
 
 Write-Host "==========================================================" -ForegroundColor Cyan
-Write-Host "  WIN11 ANIME SONOMA + WINDHAWK + ANTIGRAVITY ALL-IN-ONE  " -ForegroundColor Cyan
+Write-Host "  TOI UU PC TOAN DIEN: FPS + WINDHAWK + SONOMA ANIME UI   " -ForegroundColor Cyan
 Write-Host "==========================================================" -ForegroundColor Cyan
 Write-Host "  UserProfile : $env:USERPROFILE" -ForegroundColor Gray
 Write-Host "  BundleRoot  : $BundleRoot" -ForegroundColor Gray
@@ -240,31 +240,26 @@ if (-not $SkipAntigravityTheme) {
 }
 
 # ------------------------------------------------------------------
-# [4/4] PUBG ANTI-STUTTER & FPS AUTO-FIX PACK
+# [4/4] UNIFIED PC & FPS OPTIMIZER (1-FILE LAUNCHER ON DESKTOP)
 # ------------------------------------------------------------------
 if (-not $SkipPubg) {
-    Write-Host "[4/4] Installing PUBG FPS Auto-Fix pack..." -ForegroundColor Yellow
-    $pubgSrc = Join-Path $BundleRoot "pubg_autofix"
-    $pubgDst = Join-Path $BootDir "pubg_autofix"
-    if (Test-Path -LiteralPath $pubgSrc) {
-        New-Item -Path $pubgDst -ItemType Directory -Force | Out-Null
-        Copy-Item -Path "$pubgSrc\*" -Destination $pubgDst -Recurse -Force
-
-        $pubgBat = @"
-@echo off
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$pubgDst\pubg_autofix_admin.ps1"
-"@
-        [System.IO.File]::WriteAllText((Join-Path $DesktopDir "AUTO_FIX_PUBG_FPS.bat"), $pubgBat, [System.Text.Encoding]::ASCII)
+    Write-Host "[4/4] Installing unified PC & FPS Optimizer..." -ForegroundColor Yellow
+    $optSrc = Join-Path $BundleRoot "pc_optimizer"
+    $optDst = Join-Path $BootDir "pc_optimizer"
+    if (Test-Path -LiteralPath $optSrc) {
+        New-Item -Path $optDst -ItemType Directory -Force | Out-Null
+        Copy-Item -Path "$optSrc\*" -Destination $optDst -Recurse -Force
+        Copy-Item -LiteralPath (Join-Path $BundleRoot "TOI_UU_PC_FPS.bat") -Destination (Join-Path $DesktopDir "TOI_UU_PC_FPS.bat") -Force
 
         $pyCmd = Get-Command python -ErrorAction SilentlyContinue
         $pubgCfg = Join-Path $env:LOCALAPPDATA "TslGame\Saved\Config\WindowsNoEditor\GameUserSettings.ini"
         if ($pyCmd -and (Test-Path -LiteralPath $pubgCfg)) {
-            & $pyCmd.Source (Join-Path $pubgDst "patch_pubg_config.py")
+            & $pyCmd.Source (Join-Path $optDst "patch_pubg_config.py")
         }
-        Write-Host "  [OK] PUBG Auto-Fix pack ready ($pubgDst)." -ForegroundColor Green
+        Write-Host "  [OK] Unified PC & FPS Optimizer ready ($DesktopDir\TOI_UU_PC_FPS.bat)." -ForegroundColor Green
     }
 } else {
-    Write-Host "[4/4] Skipped PUBG Auto-Fix (-SkipPubg)." -ForegroundColor DarkGray
+    Write-Host "[4/4] Skipped PC & FPS Optimizer (-SkipPubg)." -ForegroundColor DarkGray
 }
 
 Write-Host ""

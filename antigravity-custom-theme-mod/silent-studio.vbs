@@ -1,3 +1,5 @@
+Set Fso = CreateObject("Scripting.FileSystemObject")
 Set WshShell = CreateObject("WScript.Shell")
-WshShell.CurrentDirectory = "c:\Users\vuong\OneDrive\Desktop\CAIDATHETTHONG\freecode\antigravity-custom-theme-mod"
-WshShell.Run """c:\Users\vuong\OneDrive\Desktop\CAIDATHETTHONG\freecode\antigravity-custom-theme-mod\antigravity-theme-studio.exe"" --headless", 0, False
+ModDir = Fso.GetParentFolderName(WScript.ScriptFullName)
+WshShell.CurrentDirectory = ModDir
+WshShell.Run """" & ModDir & "\antigravity-theme-studio.exe"" --headless", 0, False

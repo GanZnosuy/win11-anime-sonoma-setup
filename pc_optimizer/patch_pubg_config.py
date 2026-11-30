@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 r"""
-c:\Users\vuong\OneDrive\Desktop\CAIDATHETTHONG\freecode\pubg_autofix\patch_pubg_config.py
-Python 3.12 · Surgical PUBG GameUserSettings.ini & Engine.ini optimizer for RTX 5060 8GB @ 1440p.
+Surgical PUBG GameUserSettings.ini & Engine.ini optimizer.
+Auto-creates .pre_autofix_backup files before patching.
 """
 
 import json
@@ -63,9 +63,8 @@ def detect_encoding_and_read(path: str):
 def write_preserving_encoding(path: str, text: str, encoding: str, add_utf16_bom: bool):
     os.chmod(path, stat.S_IWRITE | stat.S_IREAD)
     if add_utf16_bom:
-        data = b"\xff\xfe" + text.encode("utf-16-le")
         with open(path, "wb") as f:
-            f.write(data)
+            f.write(b"\xff\xfe" + text.encode("utf-16-le"))
     else:
         with open(path, "w", encoding=encoding, newline="") as f:
             f.write(text)
@@ -79,7 +78,6 @@ def ensure_backup(path: str):
 
 
 def patch_section_keys(lines: list[str], section_header: str, updates: dict[str, str], changed: dict):
-    """Update existing keys inside a target INI section and append missing ones before next section."""
     out = []
     in_section = False
     section_found = False
@@ -102,7 +100,6 @@ def patch_section_keys(lines: list[str], section_header: str, updates: dict[str,
                 section_found = True
             out.append(line)
             continue
-
         if in_section and "=" in stripped and not stripped.startswith(";"):
             key, val = stripped.split("=", 1)
             key = key.strip()
@@ -125,87 +122,36 @@ def patch_section_keys(lines: list[str], section_header: str, updates: dict[str,
         for k, v in updates.items():
             out.append(f"{k}={v}\r\n")
             changed[f"{section_header}.{k}"] = f"<created> -> {v}"
-
     return out
-
-
-def patch_game_user_settings():
-    if not os.path.exists(GUS_PATH):
-        return {"error": f"Missing {GUS_PATH}"}
-
-    bak = ensure_backup(GUS_PATH)
-    text, enc, utf16 = detect_encoding_and_read(GUS_PATH)
-    lines = text.splitlines(keepends=True)
-    changed = {}
-
-    lines = patch_section_keys(lines, "[TslHighlight]", {"Provider": "None"}, changed)
-    lines = patch_section_keys(lines, "[ScalabilityGroups]", SCALABILITY_UPDATES, changed)
-    lines = patch_section_keys(lines, "[/Script/TslGame.TslGameUserSettings]", TSL_SETTINGS_UPDATES, changed)
-
-    # Also flip bUseKillCam=True inside TslPersistantData=(...) only
-    new_lines = []
-    for line in lines:
-        if line.startswith("TslPersistantData=") and "bUseKillCam=True" in line:
-            line = line.replace("bUseKillCam=True", "bUseKillCam=False")
-            changed["TslPersistantData.bUseKillCam"] = "True -> False"
-        new_lines.append(line)
-
-    write_preserving_encoding(GUS_PATH, "".join(new_lines), enc, utf16)
-    return {"file": GUS_PATH, "backup": bak, "encoding": enc, "changes": changed}
-
-
-def patch_engine_ini():
-    if not os.path.exists(ENG_PATH):
-        return {"skipped": f"Missing {ENG_PATH}"}
-
-    bak = ensure_backup(ENG_PATH)
-    text, enc, utf16 = detect_encoding_and_read(ENG_PATH)
-    lines = text.splitlines(keepends=True)
-    changed = {}
-
-    # Remove leftover r.setres=1280x720f and drop [SystemSettings] header if empty after removal
-    filtered = []
-    for line in lines:
-        if line.strip().lower() == "r.setres=1280x720f":
-            changed["[SystemSettings].r.setres"] = "1280x720f -> <removed>"
-            continue
-        filtered.append(line)
-
-    # Check if [SystemSettings] now has 0 non-empty entries before next section
-    cleaned = []
-    i = 0
-    while i < len(filtered):
-        if filtered[i].strip() == "[SystemSettings]":
-            j = i + 1
-            has_entries = False
-            while j < len(filtered):
-                s = filtered[j].strip()
-                if s.startswith("[") and s.endswith("]"):
-                    break
-                if s and not s.startswith(";"):
-                    has_entries = True
-                    break
-                j += 1
-            if not has_entries:
-                changed["[SystemSettings]"] = "<empty section removed>"
-                i = j
-                continue
-        cleaned.append(filtered[i])
-        i += 1
-
-    write_preserving_encoding(ENG_PATH, "".join(cleaned), enc, utf16)
-    return {"file": ENG_PATH, "backup": bak, "encoding": enc, "changes": changed}
 
 
 def main():
     if not os.path.isdir(CFG_DIR):
-        print(json.dumps({"error": f"PUBG config directory not found: {CFG_DIR}"}, ensure_ascii=False, indent=2))
-        sys.exit(1)
-
-    res = {
-        "game_user_settings": patch_game_user_settings(),
-        "engine_ini": patch_engine_ini(),
-    }
+        print(json.dumps({"skipped": f"PUBG config not found: {CFG_DIR}"}))
+        return
+    res = {}
+    if os.path.exists(GUS_PATH):
+        bak = ensure_backup(GUS_PATH)
+        text, enc, utf16 = detect_encoding_and_read(GUS_PATH)
+        lines = text.splitlines(keepends=True)
+        changed = {}
+        lines = patch_section_keys(lines, "[TslHighlight]", {"Provider": "None"}, changed)
+        lines = patch_section_keys(lines, "[ScalabilityGroups]", SCALABILITY_UPDATES, changed)
+        lines = patch_section_keys(lines, "[/Script/TslGame.TslGameUserSettings]", TSL_SETTINGS_UPDATES, changed)
+        new_lines = []
+        for line in lines:
+            if line.startswith("TslPersistantData=") and "bUseKillCam=True" in line:
+                line = line.replace("bUseKillCam=True", "bUseKillCam=False")
+                changed["TslPersistantData.bUseKillCam"] = "True -> False"
+            new_lines.append(line)
+        write_preserving_encoding(GUS_PATH, "".join(new_lines), enc, utf16)
+        res["game_user_settings"] = {"backup": bak, "changes": len(changed)}
+    if os.path.exists(ENG_PATH):
+        bak = ensure_backup(ENG_PATH)
+        text, enc, utf16 = detect_encoding_and_read(ENG_PATH)
+        lines = [l for l in text.splitlines(keepends=True) if l.strip().lower() != "r.setres=1280x720f"]
+        write_preserving_encoding(ENG_PATH, "".join(lines), enc, utf16)
+        res["engine_ini"] = {"backup": bak}
     print(json.dumps(res, ensure_ascii=False, indent=2))
 
 
