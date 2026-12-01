@@ -17,10 +17,14 @@ $wsh = New-Object -ComObject WScript.Shell
 $desktop = [Environment]::GetFolderPath("Desktop")
 $startMenu = [Environment]::GetFolderPath("Programs")
 
-foreach ($lnk in @((Join-Path $desktop "Discord.lnk"), (Join-Path $startMenu "Discord Inc\Discord.lnk"))) {
+$taskBarDir = Join-Path $env:APPDATA "Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"
+$discordDir = Join-Path $env:LOCALAPPDATA "Discord"
+
+foreach ($lnk in @((Join-Path $desktop "Discord.lnk"), (Join-Path $startMenu "Discord Inc\Discord.lnk"), (Join-Path $taskBarDir "Discord.lnk"))) {
     if (Test-Path -LiteralPath $lnk) {
         $sc = $wsh.CreateShortcut($lnk)
-        $sc.Arguments = "--processStart Discord.exe"
+        $sc.Arguments = if ($lnk.StartsWith($taskBarDir, [System.StringComparison]::OrdinalIgnoreCase)) { "" } else { "--processStart Discord.exe" }
+        if (Test-Path -LiteralPath $discordDir) { $sc.WorkingDirectory = $discordDir }
         $sc.Save()
     }
 }
@@ -37,7 +41,7 @@ if (Test-Path -LiteralPath $zaloVbs) {
     Remove-Item -LiteralPath $zaloVbs -Force -ErrorAction SilentlyContinue
 }
 
-foreach ($lnk in @((Join-Path $desktop "Zalo.lnk"), (Join-Path $startMenu "Zalo\Zalo.lnk"))) {
+foreach ($lnk in @((Join-Path $desktop "Zalo.lnk"), (Join-Path $startMenu "Zalo\Zalo.lnk"), (Join-Path $taskBarDir "Zalo.lnk"))) {
     if (Test-Path -LiteralPath $lnk) {
         $sc = $wsh.CreateShortcut($lnk)
         if (Test-Path -LiteralPath $zaloStable) {

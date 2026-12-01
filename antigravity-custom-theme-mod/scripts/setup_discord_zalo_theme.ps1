@@ -101,15 +101,17 @@ End If
     $scZaloStartup.Save()
 }
 
-foreach ($lnk in @((Join-Path $desktop "Discord.lnk"), (Join-Path $startMenu "Discord Inc\Discord.lnk"))) {
+$taskBarDir = Join-Path $env:APPDATA "Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar"
+foreach ($lnk in @((Join-Path $desktop "Discord.lnk"), (Join-Path $startMenu "Discord Inc\Discord.lnk"), (Join-Path $taskBarDir "Discord.lnk"))) {
     if (Test-Path -LiteralPath $lnk) {
         $sc = $wsh.CreateShortcut($lnk)
         $sc.Arguments = "--processStart Discord.exe --process-start-args `"--remote-debugging-port=9223 --remote-allow-origins=*`""
+        if (Test-Path -LiteralPath $discordUpdate) { $sc.WorkingDirectory = (Split-Path -Parent $discordUpdate) }
         $sc.Save()
     }
 }
 
-foreach ($lnk in @((Join-Path $desktop "Zalo.lnk"), (Join-Path $startMenu "Zalo\Zalo.lnk"))) {
+foreach ($lnk in @((Join-Path $desktop "Zalo.lnk"), (Join-Path $startMenu "Zalo\Zalo.lnk"), (Join-Path $taskBarDir "Zalo.lnk"))) {
     if ($hasZalo -and (Test-Path -LiteralPath $lnk)) {
         $sc = $wsh.CreateShortcut($lnk)
         $sc.TargetPath = "wscript.exe"
@@ -142,24 +144,42 @@ if (Test-Path -LiteralPath $antigravityStartupLnk) {
 }
 
 if ($RestartApps) {
-    if (Test-Path -LiteralPath $discordUpdate) {
-        Get-Process -Name "Discord" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-        Start-Sleep -Milliseconds 400
-        $discordLnk = @((Join-Path $desktop "Discord.lnk"), (Join-Path $startMenu "Discord Inc\Discord.lnk")) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
-        if ($discordLnk) {
-            Start-Process -FilePath "explorer.exe" -ArgumentList "`"$discordLnk`""
-        } else {
-            Start-Process -FilePath $discordUpdate -ArgumentList @('--processStart', 'Discord.exe', '--process-start-args', '"--remote-debugging-port=9223 --remote-allow-origins=*"')
-        }
+    Get-Process -Name "Discord","Zalo" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+    Add-Type @"
+using System;
+using System.Text;
+using System.Runtime.InteropServices;
+public class AgyDesktopProbe {
+    [DllImport("user32.dll")] public static extern IntPtr GetThreadDesktop(uint dwThreadId);
+    [DllImport("kernel32.dll")] public static extern uint GetCurrentThreadId();
+    [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern bool GetUserObjectInformation(IntPtr hObj, int nIndex, StringBuilder pvInfo, int nLength, out int lpnLengthNeeded);
+    public static string Name() {
+        var sb = new StringBuilder(256); int n;
+        if (!GetUserObjectInformation(GetThreadDesktop(GetCurrentThreadId()), 2, sb, 512, out n)) return "";
+        return sb.ToString();
     }
-    if ($hasZalo -and (Test-Path -LiteralPath $zaloVbs)) {
-        Get-Process -Name "Zalo" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-        Start-Sleep -Milliseconds 600
-        if (Test-Path -LiteralPath $zaloStartupLnk) {
-            Start-Process -FilePath "explorer.exe" -ArgumentList "`"$zaloStartupLnk`""
-        } else {
-            Start-Process -FilePath "wscript.exe" -ArgumentList "`"$zaloVbs`""
+}
+"@ -ErrorAction SilentlyContinue
+    $currentDesktop = [AgyDesktopProbe]::Name()
+    if ($currentDesktop -eq "Default") {
+        Start-Sleep -Milliseconds 500
+        if (Test-Path -LiteralPath $discordUpdate) {
+            $discordLnk = @((Join-Path $desktop "Discord.lnk"), (Join-Path $startMenu "Discord Inc\Discord.lnk")) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+            if ($discordLnk) {
+                Start-Process -FilePath "explorer.exe" -ArgumentList "`"$discordLnk`""
+            } else {
+                Start-Process -FilePath $discordUpdate -ArgumentList @('--processStart', 'Discord.exe', '--process-start-args', '"--remote-debugging-port=9223 --remote-allow-origins=*"')
+            }
         }
+        if ($hasZalo -and (Test-Path -LiteralPath $zaloVbs)) {
+            if (Test-Path -LiteralPath $zaloStartupLnk) {
+                Start-Process -FilePath "explorer.exe" -ArgumentList "`"$zaloStartupLnk`""
+            } else {
+                Start-Process -FilePath "wscript.exe" -ArgumentList "`"$zaloVbs`""
+            }
+        }
+    } else {
+        Write-Host "[INFO] Da dong phien cu. Hay mo Discord va Zalo tu Desktop/Taskbar." -ForegroundColor Yellow
     }
 }
 
