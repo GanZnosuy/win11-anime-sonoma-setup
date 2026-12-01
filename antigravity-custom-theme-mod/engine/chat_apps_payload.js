@@ -1,0 +1,455 @@
+(() => {
+  const ctx = window.__AGY_CHAT_CTX__;
+  if (!ctx || typeof ctx !== 'object') return;
+
+  const STYLE_ID = 'agy-chat-theme-style';
+  const BG_ID = 'agy-chat-live-bg';
+  const FONT_STYLE_ID = 'agy-chat-font-style';
+
+  const appName = String(ctx.app || '').toLowerCase();
+  const cfg = ctx.config || {};
+  const themes = ctx.themes || {};
+  const mediaBase = String(ctx.mediaBase || '').replace(/\/+$/, '');
+
+  const enabledForApp =
+    appName === 'discord'
+      ? cfg.discordThemeEnabled !== false
+      : appName === 'zalo'
+        ? cfg.zaloThemeEnabled !== false
+        : false;
+
+  function cleanupInjected() {
+    const st = document.getElementById(STYLE_ID);
+    if (st) st.remove();
+    const fs = document.getElementById(FONT_STYLE_ID);
+    if (fs) fs.remove();
+    const bg = document.getElementById(BG_ID);
+    if (bg) {
+      const v = bg.querySelector('video');
+      if (v) {
+        try {
+          v.pause();
+          v.removeAttribute('src');
+          v.load();
+        } catch (_) {}
+      }
+      bg.remove();
+    }
+    if (window.__AGY_CHAT_OBSERVER__) {
+      try {
+        window.__AGY_CHAT_OBSERVER__.disconnect();
+      } catch (_) {}
+      window.__AGY_CHAT_OBSERVER__ = null;
+    }
+  }
+
+  if (!enabledForApp) {
+    cleanupInjected();
+    return;
+  }
+
+  const theme = themes[cfg.themeName] || themes['Gemini-chan Live'] || Object.values(themes)[0] || {
+    primary: '#c084fc',
+    secondary: '#f472b6',
+    borderColor: 'rgba(192, 132, 252, 0.34)',
+    overlayRgb: '10, 8, 20',
+    sidebarBg: 'rgba(10, 8, 20, 0.34)',
+    aiCardBg: 'rgba(12, 10, 24, 0.68)',
+    inputGlassBg: 'rgba(12, 10, 24, 0.58)',
+    btnBg: 'rgba(28, 20, 46, 0.58)',
+    modalBg: 'rgba(11, 9, 22, 0.94)',
+    cardSelectedBg: 'rgba(38, 24, 62, 0.68)',
+    textColor: '#f8fafc',
+  };
+
+  function resolveMediaUrl(rel) {
+    const raw = String(rel || '').trim();
+    if (!raw) return '';
+    if (/^(https?:|data:|blob:)/i.test(raw)) return raw;
+    const norm = raw.replace(/\\/g, '/').replace(/^\/+/, '');
+    if (norm.startsWith('assets/') || norm.startsWith('downloads_video/') || norm.startsWith('user_media/')) {
+      return `${mediaBase}/${norm.split('/').map(encodeURIComponent).join('/')}`;
+    }
+    return '';
+  }
+
+  const wpEnabled = cfg.wpEnabled !== false;
+  const wpMode = cfg.wpMode === 'image' ? 'image' : 'video';
+  const rawVideo = cfg.customVideo || theme.wallpaperVideo || '';
+  const rawImage = cfg.customWp || theme.wallpaper || '';
+
+  let mediaUrl = '';
+  let mediaIsVideo = false;
+  if (wpEnabled) {
+    if (wpMode === 'video' && rawVideo) {
+      mediaUrl = resolveMediaUrl(rawVideo);
+      mediaIsVideo = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(mediaUrl);
+    } else if (rawImage) {
+      mediaUrl = resolveMediaUrl(rawImage);
+      mediaIsVideo = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(mediaUrl);
+    } else if (rawVideo) {
+      mediaUrl = resolveMediaUrl(rawVideo);
+      mediaIsVideo = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(mediaUrl);
+    }
+  }
+
+  const dimPct = Number.isFinite(Number(cfg.dimming)) ? Math.max(0, Math.min(92, Number(cfg.dimming))) : 45;
+  const dimAlpha = (dimPct / 100).toFixed(2);
+  const blurPx = Number.isFinite(Number(cfg.glassBlur)) ? Math.max(0, Math.min(20, Number(cfg.glassBlur))) : 4;
+  const overlayRgb = theme.overlayRgb || '10, 8, 20';
+  const primary = theme.primary || '#c084fc';
+  const secondary = theme.secondary || '#f472b6';
+  const borderColor = theme.borderColor || 'rgba(192, 132, 252, 0.30)';
+  const sidebarBg = theme.sidebarBg || `rgba(${overlayRgb}, 0.34)`;
+  const panelBg = theme.aiCardBg || `rgba(${overlayRgb}, 0.56)`;
+  const inputBg = theme.inputGlassBg || `rgba(${overlayRgb}, 0.54)`;
+  const modalBg = theme.modalBg || `rgba(${overlayRgb}, 0.94)`;
+  const selectedBg = theme.cardSelectedBg || `rgba(${overlayRgb}, 0.68)`;
+
+  async function ensureFontCss() {
+    let fs = document.getElementById(FONT_STYLE_ID);
+    if (!cfg.cuteFontEnabled || !cfg.cuteFont || cfg.cuteFont === 'Default') {
+      if (fs) fs.remove();
+      return '';
+    }
+    if (!window.__AGY_MALI_LOADED__ && mediaBase) {
+      window.__AGY_MALI_LOADED__ = true;
+      for (const file of ['mali-500-vi.woff2', 'mali-500-latin.woff2']) {
+        try {
+          const resp = await fetch(`${mediaBase}/assets/fonts/${file}`);
+          if (resp.ok) {
+            const buf = await resp.arrayBuffer();
+            const ff = new FontFace('Mali', buf, { style: 'normal', weight: '500' });
+            await ff.load();
+            document.fonts.add(ff);
+          }
+        } catch (_) {}
+      }
+    }
+    const chosen = String(cfg.cuteFont).replace(/['"]/g, '');
+    return `'${chosen}', 'Mali', 'Quicksand', 'Segoe UI', sans-serif`;
+  }
+
+  async function fetchBlobUrl(url) {
+    if (!url || /^(data:|blob:)/i.test(url)) return url;
+    const cache = (window.__AGY_CHAT_BLOB_CACHE__ = window.__AGY_CHAT_BLOB_CACHE__ || {});
+    if (cache[url]) return cache[url];
+    try {
+      const resp = await fetch(url);
+      if (!resp.ok) return url;
+      const blob = await resp.blob();
+      const bUrl = URL.createObjectURL(blob);
+      // Revoke stale entries so RAM stays lean when user swaps wallpapers
+      for (const [k, oldUrl] of Object.entries(cache)) {
+        if (k !== url) {
+          try { URL.revokeObjectURL(oldUrl); } catch (_) {}
+          delete cache[k];
+        }
+      }
+      cache[url] = bUrl;
+      return bUrl;
+    } catch (_) {
+      return url;
+    }
+  }
+
+  async function resolvePlayableSrc(url) {
+    if (!url || /^(data:|blob:)/i.test(url)) return url;
+    if (appName === 'discord') return fetchBlobUrl(url);
+    return url;
+  }
+
+  async function ensureBackdropDom() {
+    if (!document.body) return;
+    let bg = document.getElementById(BG_ID);
+    if (!bg) {
+      bg = document.createElement('div');
+      bg.id = BG_ID;
+      document.body.prepend(bg);
+    }
+    bg.style.cssText = [
+      'position: fixed',
+      'inset: 0',
+      'z-index: 0',
+      'pointer-events: none',
+      'overflow: hidden',
+      `background: ${theme.pureBg || `linear-gradient(155deg, rgba(${overlayRgb}, 0.96), #070912)`}`,
+    ].join(';');
+
+    const prevKey = bg.dataset.mediaKey || '';
+    const nextKey = `${mediaIsVideo ? 'v' : 'i'}:${mediaUrl}`;
+    if (prevKey !== nextKey) {
+      bg.dataset.mediaKey = nextKey;
+      const oldVid = bg.querySelector('video');
+      if (oldVid) {
+        try {
+          oldVid.pause();
+          oldVid.removeAttribute('src');
+          oldVid.load();
+        } catch (_) {}
+      }
+      bg.innerHTML = '';
+
+      if (mediaUrl) {
+        const playable = await resolvePlayableSrc(mediaUrl);
+        if (bg.dataset.mediaKey !== nextKey) return;
+        if (mediaIsVideo) {
+          const vid = document.createElement('video');
+          vid.src = playable;
+          vid.autoplay = true;
+          vid.loop = true;
+          vid.muted = true;
+          vid.playsInline = true;
+          vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.01);';
+          vid.addEventListener('canplay', () => {
+            if (!document.hidden && vid.paused) vid.play().catch(() => {});
+          });
+          vid.addEventListener('error', async () => {
+            if (vid.dataset.blobFallback === '1') return;
+            vid.dataset.blobFallback = '1';
+            const bUrl = await fetchBlobUrl(mediaUrl);
+            if (bUrl && bUrl !== vid.src) {
+              vid.src = bUrl;
+              vid.play().catch(() => {});
+            }
+          });
+          vid.play().catch(() => {});
+          bg.appendChild(vid);
+        } else {
+          const img = document.createElement('img');
+          img.src = playable;
+          img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;';
+          bg.appendChild(img);
+        }
+      }
+
+      const dimmer = document.createElement('div');
+      dimmer.id = 'agy-chat-dimmer';
+      bg.appendChild(dimmer);
+    }
+
+    const dimmer = bg.querySelector('#agy-chat-dimmer');
+    if (dimmer) {
+      dimmer.style.cssText = [
+        'position: absolute',
+        'inset: 0',
+        `background: radial-gradient(circle at 50% 35%, rgba(${overlayRgb}, ${(dimPct * 0.65 / 100).toFixed(2)}) 0%, rgba(${overlayRgb}, ${dimAlpha}) 100%)`,
+        'pointer-events: none',
+      ].join(';');
+    }
+  }
+
+  ensureFontCss();
+  const fontStack = cfg.cuteFontEnabled && cfg.cuteFont && cfg.cuteFont !== 'Default'
+    ? `'${String(cfg.cuteFont).replace(/['"]/g, '')}', 'Mali', 'Quicksand', 'Segoe UI', sans-serif`
+    : '';
+  const fontRule = fontStack
+    ? `body, button, input, textarea, [class*="markup_"], [class*="messageContent_"], .text, .msg-item { font-family: ${fontStack} !important; }`
+    : '';
+
+  const discordCss = `
+    html, body, #app-mount {
+      background: transparent !important;
+      background-color: transparent !important;
+    }
+    #app-mount {
+      position: relative !important;
+      z-index: 1 !important;
+      --background-primary: rgba(${overlayRgb}, 0.24) !important;
+      --background-secondary: rgba(${overlayRgb}, 0.36) !important;
+      --background-secondary-alt: rgba(${overlayRgb}, 0.42) !important;
+      --background-tertiary: rgba(${overlayRgb}, 0.46) !important;
+      --bg-base-primary: rgba(${overlayRgb}, 0.24) !important;
+      --bg-base-secondary: rgba(${overlayRgb}, 0.36) !important;
+      --bg-base-tertiary: rgba(${overlayRgb}, 0.46) !important;
+      --bg-overlay-chat: rgba(${overlayRgb}, 0.22) !important;
+      --background-surface-high: rgba(${overlayRgb}, 0.48) !important;
+      --background-surface-higher: rgba(${overlayRgb}, 0.60) !important;
+      --chat-background-default: transparent !important;
+      --home-background: transparent !important;
+      --channeltextarea-background: ${inputBg} !important;
+      --card-primary-bg: ${panelBg} !important;
+      --background-floating: ${modalBg} !important;
+      --background-modifier-selected: ${selectedBg} !important;
+      --background-modifier-hover: rgba(255, 255, 255, 0.08) !important;
+      --brand-500: ${primary} !important;
+      --text-link: ${primary} !important;
+      --scrollbar-thin-thumb: ${borderColor} !important;
+      --scrollbar-auto-thumb: ${borderColor} !important;
+    }
+    [class*="app_"], [class*="bg_"], [class*="layers_"], [class*="layer_"],
+    [class*="container_"], [class*="base_"], [class*="content_"],
+    [class*="chat_"], [class*="chatContent_"], [class*="noChannel_"],
+    [class*="page_"], [class*="tabBody_"], [class*="peopleColumn_"] {
+      background: transparent !important;
+      background-color: transparent !important;
+    }
+    [class*="wrapper_"][class*="guilds_"], nav[class*="guilds_"] {
+      background: rgba(${overlayRgb}, 0.42) !important;
+      backdrop-filter: blur(${blurPx + 2}px) saturate(1.15) !important;
+      border-right: 1px solid ${borderColor} !important;
+    }
+    [class*="sidebar_"], [class*="sidebarList_"], [class*="panels_"],
+    [class*="members_"], [class*="membersWrap_"], [class*="nowPlayingColumn_"] {
+      background: ${sidebarBg} !important;
+      backdrop-filter: blur(${blurPx}px) saturate(1.12) !important;
+      border-color: ${borderColor} !important;
+    }
+    [class*="chat_"] > section[class*="title_"], [class*="title_"][class*="container_"] {
+      background: rgba(${overlayRgb}, 0.34) !important;
+      backdrop-filter: blur(${blurPx}px) !important;
+      border-bottom: 1px solid ${borderColor} !important;
+    }
+    [class*="channelTextArea_"] [class*="scrollableContainer_"],
+    form[class*="form_"] [class*="channelTextArea_"] {
+      background: ${inputBg} !important;
+      backdrop-filter: blur(${blurPx + 4}px) !important;
+      border: 1px solid ${borderColor} !important;
+      border-radius: 14px !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25) !important;
+    }
+    [class*="menu_"], [class*="popout_"], [class*="root_"][role="dialog"],
+    [class*="modal_"], [class*="userPopoutOuter_"] {
+      background: ${modalBg} !important;
+      backdrop-filter: blur(${blurPx + 8}px) saturate(1.2) !important;
+      border: 1px solid ${borderColor} !important;
+    }
+    [class*="message_"]:hover {
+      background: rgba(255, 255, 255, 0.045) !important;
+    }
+    ::selection { background: ${primary} !important; color: #0b0f19 !important; }
+    ${fontRule}
+  `;
+
+  const zaloCss = `
+    html, body, :root, :root .dark, :root .light {
+      background: transparent !important;
+      --bg-default: transparent !important;
+      --surface-background: rgba(${overlayRgb}, 0.28) !important;
+      --surface-background-subtle: rgba(${overlayRgb}, 0.36) !important;
+      --surface-alt: ${panelBg} !important;
+      --surface-background-overlay: ${modalBg} !important;
+      --layer-background: rgba(${overlayRgb}, 0.32) !important;
+      --layer-background-subtle: rgba(${overlayRgb}, 0.40) !important;
+      --layer-background-hover: rgba(255, 255, 255, 0.08) !important;
+      --layer-background-selected: ${selectedBg} !important;
+      --layer-background-CSC: rgba(${overlayRgb}, 0.20) !important;
+      --layer-background-pinned: rgba(${overlayRgb}, 0.44) !important;
+      --layer-background-leftmenu: rgba(${overlayRgb}, 0.56) !important;
+      --layer-background-leftmenu-hover: rgba(255, 255, 255, 0.12) !important;
+      --layer-background-leftmenu-selected: ${selectedBg} !important;
+      --layer-background-navbar-normal: rgba(${overlayRgb}, 0.56) !important;
+      --layer-background-navbar-hover: rgba(255, 255, 255, 0.12) !important;
+      --layer-background-navbar-selected: ${selectedBg} !important;
+      --text-primary: #f8fafc !important;
+      --text-secondary: rgba(226, 232, 240, 0.78) !important;
+      --text-placeholder: rgba(203, 213, 225, 0.58) !important;
+      --text-information: ${primary} !important;
+      --text-mention: ${secondary} !important;
+      --icon-primary: #f1f5f9 !important;
+      --icon-secondary: rgba(226, 232, 240, 0.78) !important;
+      --border: ${borderColor} !important;
+      --border-subtle: ${borderColor} !important;
+      --divider: rgba(255, 255, 255, 0.10) !important;
+      --divider-subtle: rgba(255, 255, 255, 0.06) !important;
+      --floating-menu: ${modalBg} !important;
+      --reaction-background: ${panelBg} !important;
+      --bg-message-info: rgba(${overlayRgb}, 0.64) !important;
+      --input-grey: ${inputBg} !important;
+      --input-white: ${inputBg} !important;
+      --input-field-bg-filled: ${inputBg} !important;
+      --input-field-bg-filled-hover: rgba(${overlayRgb}, 0.72) !important;
+    }
+    #app, #app-page, #container {
+      background: transparent !important;
+      position: relative !important;
+      z-index: 1 !important;
+    }
+    #sidebarNav {
+      background: rgba(${overlayRgb}, 0.52) !important;
+      backdrop-filter: blur(${blurPx + 4}px) saturate(1.2) !important;
+      border-right: 1px solid ${borderColor} !important;
+    }
+    #conversationList, #conversationListId, .conv-list-compact, .conv-list-semi-compact {
+      background: ${sidebarBg} !important;
+      backdrop-filter: blur(${blurPx}px) !important;
+      border-right: 1px solid ${borderColor} !important;
+    }
+    #chatView, .message-view, .chat-content, .chat-view-body, #messageView {
+      background: transparent !important;
+      background-color: transparent !important;
+    }
+    .chat-header, #header, .header-chat {
+      background: rgba(${overlayRgb}, 0.38) !important;
+      backdrop-filter: blur(${blurPx + 2}px) !important;
+      border-bottom: 1px solid ${borderColor} !important;
+    }
+    .chat-box-bar, .chat-input-container, #chatInput {
+      background: ${inputBg} !important;
+      backdrop-filter: blur(${blurPx + 4}px) !important;
+      border-top: 1px solid ${borderColor} !important;
+    }
+    .card, .card--text, .bubble-message {
+      background: ${panelBg} !important;
+      backdrop-filter: blur(${blurPx + 2}px) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      color: #f8fafc !important;
+    }
+    .card.me, .card--text.me, .bubble-message.me {
+      background: linear-gradient(135deg, rgba(${overlayRgb}, 0.72), ${selectedBg}) !important;
+      border: 1px solid ${borderColor} !important;
+    }
+    .zmenu, .popover-v2, .zl-modal__dialog, .context-menu {
+      background: ${modalBg} !important;
+      backdrop-filter: blur(${blurPx + 8}px) !important;
+      border: 1px solid ${borderColor} !important;
+      color: #f8fafc !important;
+    }
+    ${fontRule}
+  `;
+
+  let st = document.getElementById(STYLE_ID);
+  if (!st) {
+    st = document.createElement('style');
+    st.id = STYLE_ID;
+    (document.head || document.documentElement).appendChild(st);
+  }
+  st.textContent = appName === 'discord' ? discordCss : zaloCss;
+
+  ensureBackdropDom();
+  if (!document.body) {
+    document.addEventListener('DOMContentLoaded', ensureBackdropDom, { once: true });
+    window.addEventListener('load', ensureBackdropDom, { once: true });
+  }
+
+  if (!window.__AGY_CHAT_OBSERVER__) {
+    let timer = null;
+    const obs = new MutationObserver(() => {
+      if (timer) return;
+      timer = setTimeout(() => {
+        timer = null;
+        if (document.body && !document.getElementById(BG_ID)) {
+          ensureBackdropDom();
+        }
+        if (!document.getElementById(STYLE_ID)) {
+          const s2 = document.createElement('style');
+          s2.id = STYLE_ID;
+          s2.textContent = appName === 'discord' ? discordCss : zaloCss;
+          (document.head || document.documentElement).appendChild(s2);
+        }
+      }, 180);
+    });
+    obs.observe(document.documentElement, { childList: true, subtree: true });
+    window.__AGY_CHAT_OBSERVER__ = obs;
+  }
+
+  if (!window.__AGY_CHAT_RESUME__) {
+    const resumeBgVideo = () => {
+      const v = document.querySelector(`#${BG_ID} video`);
+      if (v && v.paused && !document.hidden) v.play().catch(() => {});
+    };
+    document.addEventListener('visibilitychange', resumeBgVideo);
+    window.addEventListener('focus', resumeBgVideo);
+    window.__AGY_CHAT_RESUME__ = resumeBgVideo;
+  }
+})();

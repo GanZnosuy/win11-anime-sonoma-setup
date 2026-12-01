@@ -42,6 +42,10 @@ if (Test-Path -LiteralPath $startupLnk) {
     Write-Host "[OK] Da xoa Startup shortcut AntigravityCustomTheme.lnk" -ForegroundColor Green
 }
 Unregister-ScheduledTask -TaskName "Antigravity_Game_Boost" -Confirm:$false -ErrorAction SilentlyContinue
+$chatRestore = Join-Path $env:USERPROFILE "antigravity-custom-theme-mod\scripts\restore_discord_zalo_theme.ps1"
+if (Test-Path -LiteralPath $chatRestore) {
+    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $chatRestore
+}
 
 Write-Host ""
 Write-Host "Windhawk van duoc giu nguyen (co the tat/go trong Settings -> Apps neu muon)." -ForegroundColor Cyan

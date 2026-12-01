@@ -227,6 +227,10 @@ if (-not $SkipAntigravityTheme) {
                 if (Test-Path -LiteralPath $winInstaller) {
                     & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $winInstaller
                 }
+                $chatSetup = Join-Path $ThemeInstallDir "scripts\setup_discord_zalo_theme.ps1"
+                if (Test-Path -LiteralPath $chatSetup) {
+                    & powershell.exe -NoProfile -ExecutionPolicy Bypass -File $chatSetup
+                }
             } else {
                 Write-Warning "Node.js v$nodeMajor detected (< 22). Upgrade Node >= 22 (winget install OpenJS.NodeJS.LTS) to auto-start theme daemon."
             }

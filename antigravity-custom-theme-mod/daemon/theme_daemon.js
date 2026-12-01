@@ -23,6 +23,8 @@ const PID_FILE = path.join(ROOT_DIR, 'daemon.pid');
 const CONFIG_FILE = process.env.AGY_CONFIG_PATH || path.join(ROOT_DIR, 'theme_config.json');
 const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const PAYLOAD_PATH = path.join(DIST_DIR, 'theme_payload.js');
+const CHAT_PAYLOAD_PATH = path.join(ROOT_DIR, 'engine', 'chat_apps_payload.js');
+const THEMES_JSON_PATH = path.join(ROOT_DIR, 'themes', 'themes.json');
 const LOG_FILE = path.join(ROOT_DIR, 'daemon.log');
 const DEFAULT_CONFIG = {};
 
@@ -114,10 +116,25 @@ function readConfig() {
     return { ...DEFAULT_CONFIG };
 }
 
+let lastConfigHash = '';
+let suppressConfigWatchUntil = 0;
+
+function computeConfigHash() {
+    try {
+        if (!fs.existsSync(CONFIG_FILE)) return '';
+        return crypto.createHash('md5').update(fs.readFileSync(CONFIG_FILE)).digest('hex');
+    } catch (_) {
+        return '';
+    }
+}
+
 function saveConfig(next) {
     try {
         const merged = { ...readConfig(), ...next };
-        fs.writeFileSync(CONFIG_FILE, JSON.stringify(merged, null, 2), 'utf8');
+        const json = JSON.stringify(merged, null, 2);
+        suppressConfigWatchUntil = Date.now() + 1200;
+        fs.writeFileSync(CONFIG_FILE, json, 'utf8');
+        lastConfigHash = crypto.createHash('md5').update(json).digest('hex');
         return merged;
     } catch (err) {
         log(`Failed saving theme_config.json: ${err.message}`);
@@ -507,6 +524,7 @@ function startMediaServer() {
                 'Accept-Ranges': 'bytes',
                 'Content-Length': end - start + 1,
                 'Content-Type': mime,
+                'Access-Control-Allow-Origin': '*',
             });
             fs.createReadStream(resolved, { start, end }).pipe(res);
             return;
@@ -516,6 +534,7 @@ function startMediaServer() {
             'Content-Length': stat.size,
             'Content-Type': mime,
             'Accept-Ranges': 'bytes',
+            'Access-Control-Allow-Origin': '*',
         });
         fs.createReadStream(resolved).pipe(res);
     });
@@ -543,6 +562,21 @@ function buildInjectedSource() {
     const mediaBase = mediaPort ? `http://127.0.0.1:${mediaPort}` : '';
     const payloadCode = fs.readFileSync(PAYLOAD_PATH, 'utf8');
     return `window.__AGY_MEDIA_BASE_URL__ = ${JSON.stringify(mediaBase)};\nwindow.__AGY_INITIAL_CONFIG__ = ${cfgJson};\nwindow.__AGY_USER_MEDIA__ = ${mediaListJson};\n${payloadCode}`;
+}
+
+function buildChatInjectedSource(appName) {
+    if (!fs.existsSync(CHAT_PAYLOAD_PATH)) return null;
+    const cfg = readConfig();
+    let themes = {};
+    try {
+        if (fs.existsSync(THEMES_JSON_PATH)) {
+            themes = JSON.parse(fs.readFileSync(THEMES_JSON_PATH, 'utf8'));
+        }
+    } catch (_) {}
+    const mediaBase = mediaPort ? `http://127.0.0.1:${mediaPort}` : '';
+    const ctx = JSON.stringify({ app: appName, mediaBase, config: cfg, themes });
+    const code = fs.readFileSync(CHAT_PAYLOAD_PATH, 'utf8');
+    return `window.__AGY_CHAT_CTX__ = ${ctx};\n${code}`;
 }
 
 function getPortInfo() {
@@ -582,15 +616,19 @@ function fetchJson(url) {
 }
 
 const sessions = new Map();
+const chatSessions = {
+    discord: new Map(),
+    zalo: new Map(),
+};
 let lastPort = null;
 let reloadTimer = null;
 
-function createSession(target) {
+function createSession(target, poolMap, getSourceFn, allowBinding, label) {
     const ws = new globalThis.WebSocket(target.webSocketDebuggerUrl);
     let nextId = 1;
     const pending = new Map();
-    const session = { id: target.id, ws, target };
-    sessions.set(target.id, session);
+    const session = { id: target.id, ws, target, app: label };
+    poolMap.set(target.id, session);
 
     function send(method, params = {}) {
         return new Promise((resolve, reject) => {
@@ -605,7 +643,7 @@ function createSession(target) {
     }
 
     session.reinject = async () => {
-        const src = buildInjectedSource();
+        const src = getSourceFn();
         if (!src) return;
         try {
             await send('Runtime.evaluate', { expression: src, awaitPromise: false });
@@ -628,14 +666,15 @@ function createSession(target) {
             return;
         }
 
-        if (msg.method === 'Runtime.bindingCalled' && msg.params && msg.params.name === 'agySaveThemeConfig') {
+        if (allowBinding && msg.method === 'Runtime.bindingCalled' && msg.params && msg.params.name === 'agySaveThemeConfig') {
             try {
                 const payload = JSON.parse(msg.params.payload || '{}');
                 saveConfig(payload);
                 for (const other of sessions.values()) {
-                    if (other.id !== target.id) {
-                        other.reinject();
-                    }
+                    if (other.id !== target.id) other.reinject();
+                }
+                for (const s of [...chatSessions.discord.values(), ...chatSessions.zalo.values()]) {
+                    s.reinject();
                 }
             } catch (err) {
                 log(`Config binding error: ${err.message}`);
@@ -655,18 +694,20 @@ function createSession(target) {
             try {
                 await send('Page.setBypassCSP', { enabled: true });
             } catch (_) {}
-            try {
-                await send('Runtime.addBinding', { name: 'agySaveThemeConfig' });
-            } catch (_) {}
+            if (allowBinding) {
+                try {
+                    await send('Runtime.addBinding', { name: 'agySaveThemeConfig' });
+                } catch (_) {}
+            }
 
-            const src = buildInjectedSource();
+            const src = getSourceFn();
             if (src) {
                 await send('Page.addScriptToEvaluateOnNewDocument', { source: src });
                 await send('Runtime.evaluate', { expression: src, awaitPromise: false });
             }
-            log(`Attached target ${target.id} (${target.url})`);
+            log(`Attached [${label}] target ${target.id} (${target.url})`);
         } catch (err) {
-            log(`Attach error for ${target.id}: ${err.message}`);
+            log(`Attach error [${label}] for ${target.id}: ${err.message}`);
         }
     });
 
@@ -675,10 +716,36 @@ function createSession(target) {
             p.reject(new Error('WebSocket closed'));
         }
         pending.clear();
-        sessions.delete(target.id);
+        poolMap.delete(target.id);
     };
     ws.addEventListener('close', cleanup);
     ws.addEventListener('error', cleanup);
+}
+
+async function syncCdpPool(port, poolMap, filterFn, getSourceFn, allowBinding, label) {
+    let targets;
+    try {
+        targets = await fetchJson(`http://127.0.0.1:${port}/json`);
+    } catch (_) {
+        return;
+    }
+    if (!Array.isArray(targets)) return;
+
+    const pages = targets.filter((t) => t && t.type === 'page' && t.webSocketDebuggerUrl && filterFn(t));
+    const liveIds = new Set(pages.map((p) => p.id));
+    for (const [id, session] of poolMap.entries()) {
+        if (!liveIds.has(id)) {
+            try {
+                session.ws.close();
+            } catch (_) {}
+            poolMap.delete(id);
+        }
+    }
+    for (const page of pages) {
+        if (!poolMap.has(page.id)) {
+            createSession(page, poolMap, getSourceFn, allowBinding, label);
+        }
+    }
 }
 
 let scanning = false;
@@ -687,51 +754,64 @@ async function scanPages() {
     scanning = true;
     try {
         const info = getPortInfo();
-        if (!info) return;
-
-        if (lastPort !== null && lastPort !== info.port) {
-            for (const s of sessions.values()) {
-                try {
-                    s.ws.close();
-                } catch (_) {}
+        if (info) {
+            if (lastPort !== null && lastPort !== info.port) {
+                for (const s of sessions.values()) {
+                    try { s.ws.close(); } catch (_) {}
+                }
+                sessions.clear();
             }
-            sessions.clear();
-        }
-        lastPort = info.port;
-
-        let targets;
-        try {
-            targets = await fetchJson(`http://127.0.0.1:${info.port}/json`);
-        } catch (_) {
-            return;
-        }
-        if (!Array.isArray(targets)) return;
-
-        const pages = targets.filter((t) => {
-            if (!t || t.type !== 'page' || !t.webSocketDebuggerUrl) return false;
-            const url = String(t.url || '');
-            if (url.startsWith('devtools://') || url.startsWith('chrome-extension://')) return false;
-            return url.includes('127.0.0.1') || url.includes('workbench') || url.includes('launchpad');
-        });
-
-        const liveIds = new Set(pages.map((p) => p.id));
-        for (const [id, session] of sessions.entries()) {
-            if (!liveIds.has(id)) {
-                try {
-                    session.ws.close();
-                } catch (_) {}
-                sessions.delete(id);
-            }
+            lastPort = info.port;
+            await syncCdpPool(
+                info.port,
+                sessions,
+                (t) => {
+                    const url = String(t.url || '');
+                    if (url.startsWith('devtools://') || url.startsWith('chrome-extension://')) return false;
+                    return url.includes('127.0.0.1') || url.includes('workbench') || url.includes('launchpad');
+                },
+                buildInjectedSource,
+                true,
+                'antigravity',
+            );
         }
 
-        for (const page of pages) {
-            if (!sessions.has(page.id)) {
-                createSession(page);
-            }
-        }
+        const discordPort = parseInt(process.env.AGY_DISCORD_CDP_PORT || '9223', 10);
+        await syncCdpPool(
+            discordPort,
+            chatSessions.discord,
+            (t) => {
+                const url = String(t.url || '').toLowerCase();
+                if (url.startsWith('devtools://') || url.includes('splash/index.html')) return false;
+                return url.includes('discord.com');
+            },
+            () => buildChatInjectedSource('discord'),
+            false,
+            'discord',
+        );
+
+        const zaloPort = parseInt(process.env.AGY_ZALO_CDP_PORT || '9224', 10);
+        await syncCdpPool(
+            zaloPort,
+            chatSessions.zalo,
+            (t) => {
+                const url = String(t.url || '').toLowerCase();
+                if (url.startsWith('devtools://') || url.includes('znotification') || url.includes('shared-worker') || url.includes('compact')) return false;
+                return url.includes('pc-dist/index.html');
+            },
+            () => buildChatInjectedSource('zalo'),
+            false,
+            'zalo',
+        );
     } finally {
         scanning = false;
     }
+}
+
+function reinjectAllTargets() {
+    for (const s of sessions.values()) s.reinject();
+    for (const s of chatSessions.discord.values()) s.reinject();
+    for (const s of chatSessions.zalo.values()) s.reinject();
 }
 
 function watchPayload() {
@@ -743,10 +823,21 @@ function watchPayload() {
             if (filename && filename !== 'theme_payload.js') return;
             clearTimeout(reloadTimer);
             reloadTimer = setTimeout(() => {
-                log('Detected dist/theme_payload.js update; hot-reloading attached pages.');
-                for (const s of sessions.values()) {
-                    s.reinject();
-                }
+                log('Detected theme_payload.js update; hot-reloading all attached apps.');
+                reinjectAllTargets();
+            }, 250);
+        });
+        lastConfigHash = computeConfigHash();
+        fs.watch(ROOT_DIR, (_eventType, filename) => {
+            if (filename !== 'theme_config.json') return;
+            if (Date.now() < suppressConfigWatchUntil) return;
+            clearTimeout(reloadTimer);
+            reloadTimer = setTimeout(() => {
+                const nextHash = computeConfigHash();
+                if (!nextHash || nextHash === lastConfigHash) return;
+                lastConfigHash = nextHash;
+                log('Detected external theme_config.json change; syncing Antigravity, Discord, and Zalo.');
+                reinjectAllTargets();
             }, 250);
         });
     } catch (err) {
@@ -761,12 +852,14 @@ function shutdown(signal) {
             mediaServer.close();
         } catch (_) {}
     }
-    for (const s of sessions.values()) {
+    for (const s of [...sessions.values(), ...chatSessions.discord.values(), ...chatSessions.zalo.values()]) {
         try {
             s.ws.close();
         } catch (_) {}
     }
     sessions.clear();
+    chatSessions.discord.clear();
+    chatSessions.zalo.clear();
     removePidLock();
     process.exit(0);
 }

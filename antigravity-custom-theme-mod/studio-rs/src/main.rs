@@ -124,6 +124,8 @@ fn default_config() -> Map<String, Value> {
     m.insert("bootWpUrl".into(), json!(""));
     m.insert("bootWpKind".into(), json!(""));
     m.insert("bootAvatarUrl".into(), json!(""));
+    m.insert("discordThemeEnabled".into(), json!(true));
+    m.insert("zaloThemeEnabled".into(), json!(true));
     m.insert("_studioSyncTs".into(), json!(0));
     m
 }
@@ -359,12 +361,16 @@ async fn api_status(State(state): State<Arc<AppState>>) -> Json<Value> {
         }
     }
     let attached = cdp_9222 || devtools_port.map(is_port_open).unwrap_or(false);
+    let discord_attached = is_port_open(9223);
+    let zalo_attached = is_port_open(9224);
     Json(json!({
         "daemon_running": daemon_alive,
         "daemon_pid": daemon_pid,
         "cdp_port_9222_open": cdp_9222,
         "devtools_active_port": devtools_port,
         "antigravity_attached": attached,
+        "discord_attached": discord_attached,
+        "zalo_attached": zalo_attached,
     }))
 }
 

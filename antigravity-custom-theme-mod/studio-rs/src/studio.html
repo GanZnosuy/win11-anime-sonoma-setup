@@ -242,6 +242,8 @@
       <div class="switch-row"><span>Hiệu ứng Khởi động Boot Intro</span><label class="switch"><input type="checkbox" id="chkBoot" checked><span class="slider"></span></label></div>
       <div class="switch-row"><span>Hiệu ứng vẽ nét Sketch Reveal</span><label class="switch"><input type="checkbox" id="chkSketch" checked><span class="slider"></span></label></div>
       <div class="switch-row"><span>Âm thanh Voice khi hoàn thành Task</span><label class="switch"><input type="checkbox" id="chkVoice" checked><span class="slider"></span></label></div>
+      <div class="switch-row"><span>Đồng bộ nền &amp; kính mờ Discord</span><label class="switch"><input type="checkbox" id="chkDiscord" checked><span class="slider"></span></label></div>
+      <div class="switch-row"><span>Đồng bộ nền &amp; kính mờ Zalo</span><label class="switch"><input type="checkbox" id="chkZalo" checked><span class="slider"></span></label></div>
       <div class="ctrl-group">
         <label>Lời chào màn hình chờ (mỗi dòng 1 câu)</label>
         <textarea id="txtGreetings" rows="2" style="background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.14); color: #fff; padding: 8px 10px; border-radius: 9px; font-family: inherit; font-size: 13px; resize: vertical; outline: none;">Chào chủ nhân, chủ nhân muốn hỏi gì nào</textarea>
@@ -323,7 +325,13 @@
         const txt = document.getElementById('statusText');
         if (st.daemon_running) {
           dot.classList.add('online');
-          txt.textContent = st.antigravity_attached ? 'Daemon Online & Đã gắn Antigravity' : 'Daemon Online (Đang chờ mở Antigravity)';
+          const apps = [];
+          if (st.antigravity_attached) apps.push('Antigravity');
+          if (st.discord_attached) apps.push('Discord');
+          if (st.zalo_attached) apps.push('Zalo');
+          txt.textContent = apps.length
+            ? `Daemon Online · Đang gắn: ${apps.join(' + ')}`
+            : 'Daemon Online (Đang chờ mở App)';
         } else {
           dot.classList.remove('online');
           txt.textContent = 'Daemon chưa chạy';
@@ -350,6 +358,8 @@
         document.getElementById('chkBoot').checked = currentConfig.bootIntro !== false;
         document.getElementById('chkSketch').checked = currentConfig.sketchReveal !== false;
         document.getElementById('chkVoice').checked = currentConfig.taskVoiceEnabled !== false;
+        document.getElementById('chkDiscord').checked = currentConfig.discordThemeEnabled !== false;
+        document.getElementById('chkZalo').checked = currentConfig.zaloThemeEnabled !== false;
         document.getElementById('txtGreetings').value = (currentConfig.customGreetings || ['Chào chủ nhân, chủ nhân muốn hỏi gì nào']).join('\n');
         updateFontSample();
         updateActivePreview();
@@ -594,6 +604,8 @@
         bootIntro: document.getElementById('chkBoot').checked,
         sketchReveal: document.getElementById('chkSketch').checked,
         taskVoiceEnabled: document.getElementById('chkVoice').checked,
+        discordThemeEnabled: document.getElementById('chkDiscord').checked,
+        zaloThemeEnabled: document.getElementById('chkZalo').checked,
         wpMode: document.getElementById('selWpMode').value || currentConfig.wpMode || 'video',
         customVideo: currentConfig.customVideo || '',
         customWp: currentConfig.customWp || '',

@@ -14,7 +14,7 @@
 
 > **Trang Web Giới Thiệu & Nghe/Tải Voice Anime:** https://ganznosuy.github.io/win11-anime-sonoma-setup/
 
-Bộ tuỳ biến **Windows 11 phong cách Anime macOS Sonoma** nhẹ tối đa (giữ **Secure Boot ON 100%**): màn hình chào **Video 24fps Pure Win32**, khoá **PIN & Avatar tròn**, **Windhawk 23 Mods (`Luminosity Dock`)**, hiệu ứng **Antigravity IDE Theme Studio + Voice MP3**, tích hợp luôn gói **1-File Tăng FPS (`TOI_UU_PC_FPS.bat`)** tự động kích hoạt **không hiện cửa sổ terminal** khi chọn **`[2] Chơi game`**.
+Bộ tuỳ biến **Windows 11 phong cách Anime macOS Sonoma** nhẹ tối đa (giữ **Secure Boot ON 100%**): màn hình chào **Video 24fps Pure Win32**, khoá **PIN & Avatar tròn**, **Windhawk 23 Mods (`Luminosity Dock`)**, hiệu ứng **Antigravity IDE Theme Studio + Voice MP3** (tự động **đồng bộ nền video + kính mờ sang Discord `9223` & Zalo `9224`** không sửa `app.asar`), tích hợp luôn gói **1-File Tăng FPS (`TOI_UU_PC_FPS.bat`)** tự động kích hoạt **không hiện cửa sổ terminal** khi chọn **`[2] Chơi game`**.
 
 ---
 
@@ -35,9 +35,9 @@ Bộ tuỳ biến **Windows 11 phong cách Anime macOS Sonoma** nhẹ tối đa 
   ![Sonoma Live Welcome](docs/images/sonoma-welcome-live.png)
 - **Màn hình khoá Avatar Tròn & Frosted PIN Lock (tuỳ chọn SHA-256, `Shift+F12` thoát khẩn cấp):**
   ![Sonoma PIN Lock](docs/images/sonoma-lock-pin.png)
-- **Hiệu ứng Antigravity Theme Mod (`Sketch Reveal v2`, `Starfield Boot HUD`, `4K Video Range 206`, `Quicksand/Mali Tiếng Việt`, `Task Voice`):**
+- **Hiệu ứng Antigravity Theme Mod (`Sketch Reveal v2`, `Starfield Boot HUD`, `4K Video Range 206`, `Quicksand/Mali Tiếng Việt`, `Task Voice`, `Discord + Zalo CDP Sync`):**
   ![Antigravity Demo](docs/images/antigravity-demo.webp)
-- **Antigravity Theme Studio UI & Hệ thống Windhawk 23 Mods:**
+- **Antigravity Theme Studio UI & Đồng bộ Discord/Zalo (`theme_daemon.js` + switch bật/tắt riêng Discord `9223` / Zalo `9224`, không sửa `app.asar`):**
   ![Theme Studio](docs/images/theme-studio-ui.png)
   ![Windhawk Architecture](docs/images/windhawk-architecture.png)
 
