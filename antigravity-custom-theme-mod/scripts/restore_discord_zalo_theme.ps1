@@ -25,6 +25,11 @@ foreach ($lnk in @((Join-Path $desktop "Discord.lnk"), (Join-Path $startMenu "Di
     }
 }
 
+$zaloStartupLnk = Join-Path ([Environment]::GetFolderPath("Startup")) "ZaloCustomTheme.lnk"
+if (Test-Path -LiteralPath $zaloStartupLnk) {
+    Remove-Item -LiteralPath $zaloStartupLnk -Force -ErrorAction SilentlyContinue
+}
+
 $zaloBaseDir = Join-Path $env:LOCALAPPDATA "Programs\Zalo"
 $zaloStable = Join-Path $zaloBaseDir "Zalo.exe"
 $zaloVbs = Join-Path $ScriptDir "launch_zalo_cdp.vbs"

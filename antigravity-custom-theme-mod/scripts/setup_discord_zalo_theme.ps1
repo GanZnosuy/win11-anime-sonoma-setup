@@ -28,9 +28,15 @@ if (Test-Path -LiteralPath $discordUpdate) {
     Set-ItemProperty -Path $runKey -Name "Discord" -Value "`"$discordUpdate`" --processStart Discord.exe --process-start-args `"--start-inactive --remote-debugging-port=9223 --remote-allow-origins=*`"" -Type String
 }
 
+$wsh = New-Object -ComObject WScript.Shell
+$desktop = [Environment]::GetFolderPath("Desktop")
+$startMenu = [Environment]::GetFolderPath("Programs")
+$startupDir = [Environment]::GetFolderPath("Startup")
+
 $zaloBaseDir = Join-Path $env:LOCALAPPDATA "Programs\Zalo"
 $zaloStable = Join-Path $zaloBaseDir "Zalo.exe"
 $zaloVbs = Join-Path $ScriptDir "launch_zalo_cdp.vbs"
+$zaloStartupLnk = Join-Path $startupDir "ZaloCustomTheme.lnk"
 $hasZalo = (Test-Path -LiteralPath $zaloStable) -or (Get-ChildItem -Path $zaloBaseDir -Directory -Filter "Zalo-*" -ErrorAction SilentlyContinue | Where-Object { Test-Path -LiteralPath (Join-Path $_.FullName "Zalo.exe") } | Select-Object -First 1)
 
 if ($hasZalo) {
@@ -86,12 +92,14 @@ If bestExe <> "" Then
 End If
 '@
     Set-Content -Path $zaloVbs -Value $zaloVbsContent -Encoding ASCII
-    Set-ItemProperty -Path $runKey -Name "Zalo" -Value "`"wscript.exe`" `"$zaloVbs`"" -Type String
+    Remove-ItemProperty -Path $runKey -Name "Zalo" -ErrorAction SilentlyContinue
+    $scZaloStartup = $wsh.CreateShortcut($zaloStartupLnk)
+    $scZaloStartup.TargetPath = "wscript.exe"
+    $scZaloStartup.Arguments = "`"$zaloVbs`""
+    $scZaloStartup.WorkingDirectory = $zaloBaseDir
+    if (Test-Path -LiteralPath $zaloStable) { $scZaloStartup.IconLocation = "$zaloStable,0" }
+    $scZaloStartup.Save()
 }
-
-$wsh = New-Object -ComObject WScript.Shell
-$desktop = [Environment]::GetFolderPath("Desktop")
-$startMenu = [Environment]::GetFolderPath("Programs")
 
 foreach ($lnk in @((Join-Path $desktop "Discord.lnk"), (Join-Path $startMenu "Discord Inc\Discord.lnk"))) {
     if (Test-Path -LiteralPath $lnk) {
@@ -112,25 +120,46 @@ foreach ($lnk in @((Join-Path $desktop "Zalo.lnk"), (Join-Path $startMenu "Zalo\
     }
 }
 
-# Restart theme_daemon so it picks up updated multi-app code
+# Restart theme_daemon via Desktop explorer.exe so it stays alive after script exits
 $pidFile = Join-Path $RepoRoot "daemon.pid"
-if (Test-Path -LiteralPath $pidFile) {
-    $oldPid = (Get-Content -LiteralPath $pidFile -Raw -ErrorAction SilentlyContinue).Trim()
-    if ($oldPid -match '^\d+$') { Stop-Process -Id ([int]$oldPid) -Force -ErrorAction SilentlyContinue }
-    Remove-Item -LiteralPath $pidFile -Force -ErrorAction SilentlyContinue
-}
 & powershell.exe -NoProfile -ExecutionPolicy Bypass -File (Join-Path $ScriptDir "install-win.ps1")
+$antigravityStartupLnk = Join-Path $startupDir "AntigravityCustomTheme.lnk"
+if (Test-Path -LiteralPath $antigravityStartupLnk) {
+    if (Test-Path -LiteralPath $pidFile) {
+        $oldPid = (Get-Content -LiteralPath $pidFile -Raw -ErrorAction SilentlyContinue).Trim()
+        if ($oldPid -match '^\d+$') { Stop-Process -Id ([int]$oldPid) -Force -ErrorAction SilentlyContinue }
+        Remove-Item -LiteralPath $pidFile -Force -ErrorAction SilentlyContinue
+        Start-Sleep -Milliseconds 250
+    }
+    Start-Process -FilePath "explorer.exe" -ArgumentList "`"$antigravityStartupLnk`""
+    for ($i = 0; $i -lt 16; $i++) {
+        Start-Sleep -Milliseconds 250
+        if (Test-Path -LiteralPath $pidFile) {
+            $newPid = (Get-Content -LiteralPath $pidFile -Raw -ErrorAction SilentlyContinue).Trim()
+            if ($newPid -match '^\d+$' -and (Get-Process -Id ([int]$newPid) -ErrorAction SilentlyContinue)) { break }
+        }
+    }
+}
 
 if ($RestartApps) {
     if (Test-Path -LiteralPath $discordUpdate) {
         Get-Process -Name "Discord" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
-        Start-Sleep -Milliseconds 300
-        Start-Process -FilePath $discordUpdate -ArgumentList @('--processStart', 'Discord.exe', '--process-start-args', '"--remote-debugging-port=9223 --remote-allow-origins=*"')
+        Start-Sleep -Milliseconds 400
+        $discordLnk = @((Join-Path $desktop "Discord.lnk"), (Join-Path $startMenu "Discord Inc\Discord.lnk")) | Where-Object { Test-Path -LiteralPath $_ } | Select-Object -First 1
+        if ($discordLnk) {
+            Start-Process -FilePath "explorer.exe" -ArgumentList "`"$discordLnk`""
+        } else {
+            Start-Process -FilePath $discordUpdate -ArgumentList @('--processStart', 'Discord.exe', '--process-start-args', '"--remote-debugging-port=9223 --remote-allow-origins=*"')
+        }
     }
     if ($hasZalo -and (Test-Path -LiteralPath $zaloVbs)) {
         Get-Process -Name "Zalo" -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
         Start-Sleep -Milliseconds 600
-        Start-Process -FilePath "wscript.exe" -ArgumentList "`"$zaloVbs`""
+        if (Test-Path -LiteralPath $zaloStartupLnk) {
+            Start-Process -FilePath "explorer.exe" -ArgumentList "`"$zaloStartupLnk`""
+        } else {
+            Start-Process -FilePath "wscript.exe" -ArgumentList "`"$zaloVbs`""
+        }
     }
 }
 
