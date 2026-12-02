@@ -75,6 +75,7 @@
 
   const wpEnabled = cfg.wpEnabled !== false;
   const wpMode = cfg.wpMode === 'image' ? 'image' : 'video';
+  const liveVideo = cfg.chatLiveVideo === true;
   const rawVideo = cfg.customVideo || theme.wallpaperVideo || '';
   const rawImage = cfg.customWp || theme.wallpaper || '';
 
@@ -159,6 +160,102 @@
     return url;
   }
 
+  async function makePosterUrl(srcUrl) {
+    if (!srcUrl) return null;
+    const posterCache = (window.__AGY_CHAT_POSTER_CACHE__ = window.__AGY_CHAT_POSTER_CACHE__ || {});
+    if (posterCache[srcUrl]) return posterCache[srcUrl];
+
+    const captureFrame = (videoSrc) => new Promise((resolve) => {
+      let done = false;
+      const vid = document.createElement('video');
+      vid.muted = true;
+      vid.playsInline = true;
+      vid.preload = 'auto';
+      if (/^http:/i.test(videoSrc)) vid.crossOrigin = 'anonymous';
+
+      const finish = (res) => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        try {
+          vid.pause();
+          vid.removeAttribute('src');
+          vid.load();
+        } catch (_) {}
+        resolve(res);
+      };
+
+      const timer = setTimeout(() => finish(null), 8000);
+
+      vid.addEventListener('error', () => finish(null), { once: true });
+      vid.addEventListener('loadeddata', () => {
+        try {
+          const targetT = Math.min(1, ((Number.isFinite(vid.duration) && vid.duration > 0) ? vid.duration : 2) * 0.1);
+          vid.currentTime = targetT;
+        } catch (_) {
+          finish(null);
+        }
+      }, { once: true });
+      vid.addEventListener('seeked', () => {
+        try {
+          const vw = vid.videoWidth || 1920;
+          const vh = vid.videoHeight || 1080;
+          const dpr = window.devicePixelRatio || 1;
+          const viewW = Math.max(window.innerWidth || 0, (window.screen && window.screen.width) || 0);
+          const viewH = Math.max(window.innerHeight || 0, (window.screen && window.screen.height) || 0);
+          const rawW = Math.max(1, Math.round(viewW * dpr));
+          const rawH = Math.max(1, Math.round(viewH * dpr));
+          const scale = Math.min(1, 1920 / rawW);
+          const targetW = Math.max(640, Math.round(rawW * scale));
+          const targetH = Math.max(360, Math.round(rawH * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = targetW;
+          canvas.height = targetH;
+          const c2d = canvas.getContext('2d');
+          if (!c2d) return finish(null);
+          const ratio = Math.max(targetW / vw, targetH / vh);
+          const drawW = vw * ratio;
+          const drawH = vh * ratio;
+          c2d.drawImage(vid, (targetW - drawW) / 2, (targetH - drawH) / 2, drawW, drawH);
+          canvas.toBlob((blob) => {
+            if (!blob) return finish(null);
+            finish(URL.createObjectURL(blob));
+          }, 'image/jpeg', 0.88);
+        } catch (_) {
+          finish(null);
+        }
+      }, { once: true });
+
+      vid.src = videoSrc;
+    });
+
+    const firstSrc = appName === 'discord' ? await fetchBlobUrl(srcUrl) : srcUrl;
+    let poster = await captureFrame(firstSrc);
+    if (!poster && firstSrc === srcUrl) {
+      const blobSrc = await fetchBlobUrl(srcUrl);
+      if (blobSrc && blobSrc !== srcUrl) {
+        poster = await captureFrame(blobSrc);
+      }
+    }
+
+    const blobCache = window.__AGY_CHAT_BLOB_CACHE__;
+    if (blobCache && blobCache[srcUrl]) {
+      try { URL.revokeObjectURL(blobCache[srcUrl]); } catch (_) {}
+      delete blobCache[srcUrl];
+    }
+
+    if (poster) {
+      for (const [k, oldPoster] of Object.entries(posterCache)) {
+        if (k !== srcUrl) {
+          try { URL.revokeObjectURL(oldPoster); } catch (_) {}
+          delete posterCache[k];
+        }
+      }
+      posterCache[srcUrl] = poster;
+    }
+    return poster;
+  }
+
   async function ensureBackdropDom() {
     if (!document.body) return;
     let bg = document.getElementById(BG_ID);
@@ -177,7 +274,8 @@
     ].join(';');
 
     const prevKey = bg.dataset.mediaKey || '';
-    const nextKey = `${mediaIsVideo ? 'v' : 'i'}:${mediaUrl}`;
+    const mediaMode = mediaIsVideo ? (liveVideo ? 'v' : 'p') : 'i';
+    const nextKey = `${mediaMode}:${mediaUrl}`;
     if (prevKey !== nextKey) {
       bg.dataset.mediaKey = nextKey;
       const oldVid = bg.querySelector('video');
@@ -191,16 +289,28 @@
       bg.innerHTML = '';
 
       if (mediaUrl) {
-        const playable = await resolvePlayableSrc(mediaUrl);
-        if (bg.dataset.mediaKey !== nextKey) return;
-        if (mediaIsVideo) {
+        let renderAsImage = !mediaIsVideo;
+        let playable = '';
+        if (mediaIsVideo && !liveVideo) {
+          const poster = await makePosterUrl(mediaUrl);
+          if (bg.dataset.mediaKey !== nextKey) return;
+          if (poster) {
+            playable = poster;
+            renderAsImage = true;
+          }
+        }
+        if (!playable) {
+          playable = await resolvePlayableSrc(mediaUrl);
+          if (bg.dataset.mediaKey !== nextKey) return;
+        }
+        if (!renderAsImage) {
           const vid = document.createElement('video');
           vid.src = playable;
           vid.autoplay = true;
           vid.loop = true;
           vid.muted = true;
           vid.playsInline = true;
-          vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scale(1.01);';
+          vid.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:translateZ(0) scale(1.01);will-change:transform;';
           vid.addEventListener('canplay', () => {
             if (!document.hidden && vid.paused) vid.play().catch(() => {});
           });
@@ -252,23 +362,33 @@
       background: transparent !important;
       background-color: transparent !important;
     }
-    #app-mount {
-      position: relative !important;
-      z-index: 1 !important;
-      --background-primary: rgba(${overlayRgb}, 0.24) !important;
-      --background-secondary: rgba(${overlayRgb}, 0.36) !important;
-      --background-secondary-alt: rgba(${overlayRgb}, 0.42) !important;
-      --background-tertiary: rgba(${overlayRgb}, 0.46) !important;
-      --bg-base-primary: rgba(${overlayRgb}, 0.24) !important;
-      --bg-base-secondary: rgba(${overlayRgb}, 0.36) !important;
-      --bg-base-tertiary: rgba(${overlayRgb}, 0.46) !important;
-      --bg-overlay-chat: rgba(${overlayRgb}, 0.22) !important;
-      --background-surface-high: rgba(${overlayRgb}, 0.48) !important;
-      --background-surface-higher: rgba(${overlayRgb}, 0.60) !important;
+    html, body, #app-mount, #app-mount [class*="theme-"],
+    .custom-theme-background, [class*="theme-dark"], [class*="theme-darker"] {
+      --custom-theme-background: none !important;
+      --background-gradient: none !important;
+      --background-gradient-lowest: none !important;
+      --background-primary: rgba(${overlayRgb}, 0.28) !important;
+      --background-secondary: rgba(${overlayRgb}, 0.42) !important;
+      --background-secondary-alt: rgba(${overlayRgb}, 0.48) !important;
+      --background-tertiary: rgba(${overlayRgb}, 0.54) !important;
+      --background-base-low: rgba(${overlayRgb}, 0.34) !important;
+      --background-base-lower: rgba(${overlayRgb}, 0.40) !important;
+      --background-base-lowest: rgba(${overlayRgb}, 0.46) !important;
+      --bg-base-primary: rgba(${overlayRgb}, 0.28) !important;
+      --bg-base-secondary: rgba(${overlayRgb}, 0.42) !important;
+      --bg-base-tertiary: rgba(${overlayRgb}, 0.54) !important;
+      --bg-overlay-chat: rgba(${overlayRgb}, 0.24) !important;
+      --background-surface-high: rgba(${overlayRgb}, 0.54) !important;
+      --background-surface-higher: rgba(${overlayRgb}, 0.64) !important;
+      --background-surface-highest: rgba(${overlayRgb}, 0.66) !important;
       --chat-background-default: transparent !important;
       --home-background: transparent !important;
-      --channeltextarea-background: ${inputBg} !important;
+      --channeltextarea-background: rgba(${overlayRgb}, 0.66) !important;
       --card-primary-bg: ${panelBg} !important;
+      --card-background-default: ${panelBg} !important;
+      --card-secondary-bg: rgba(255, 255, 255, 0.06) !important;
+      --card-primary-pressed-bg: ${selectedBg} !important;
+      --card-secondary-pressed-bg: ${selectedBg} !important;
       --background-floating: ${modalBg} !important;
       --background-modifier-selected: ${selectedBg} !important;
       --background-modifier-hover: rgba(255, 255, 255, 0.08) !important;
@@ -277,33 +397,44 @@
       --scrollbar-thin-thumb: ${borderColor} !important;
       --scrollbar-auto-thumb: ${borderColor} !important;
     }
+    #app-mount {
+      position: relative !important;
+      z-index: 1 !important;
+    }
     [class*="app_"], [class*="bg_"], [class*="layers_"], [class*="layer_"],
     [class*="container_"], [class*="base_"], [class*="content_"],
     [class*="chat_"], [class*="chatContent_"], [class*="noChannel_"],
-    [class*="page_"], [class*="tabBody_"], [class*="peopleColumn_"] {
+    [class*="page_"], [class*="tabBody_"], [class*="peopleColumn_"],
+    [class*="privateChannels_"], [class*="scroller_"] {
       background: transparent !important;
       background-color: transparent !important;
+      background-image: none !important;
     }
     [class*="wrapper_"][class*="guilds_"], nav[class*="guilds_"] {
-      background: rgba(${overlayRgb}, 0.42) !important;
-      backdrop-filter: blur(${blurPx + 2}px) saturate(1.15) !important;
+      background: rgba(${overlayRgb}, 0.52) !important;
+      background-image: none !important;
       border-right: 1px solid ${borderColor} !important;
     }
     [class*="sidebar_"], [class*="sidebarList_"], [class*="panels_"],
     [class*="members_"], [class*="membersWrap_"], [class*="nowPlayingColumn_"] {
-      background: ${sidebarBg} !important;
-      backdrop-filter: blur(${blurPx}px) saturate(1.12) !important;
+      background: rgba(${overlayRgb}, 0.44) !important;
+      background-image: none !important;
       border-color: ${borderColor} !important;
     }
+    [class*="container_"][class*="themed_"] {
+      background-image: none !important;
+    }
     [class*="chat_"] > section[class*="title_"], [class*="title_"][class*="container_"] {
-      background: rgba(${overlayRgb}, 0.34) !important;
-      backdrop-filter: blur(${blurPx}px) !important;
+      background: rgba(${overlayRgb}, 0.44) !important;
       border-bottom: 1px solid ${borderColor} !important;
+    }
+    [class*="itemCard_"] {
+      background: ${panelBg} !important;
+      border: 1px solid ${borderColor} !important;
     }
     [class*="channelTextArea_"] [class*="scrollableContainer_"],
     form[class*="form_"] [class*="channelTextArea_"] {
-      background: ${inputBg} !important;
-      backdrop-filter: blur(${blurPx + 4}px) !important;
+      background: rgba(${overlayRgb}, 0.66) !important;
       border: 1px solid ${borderColor} !important;
       border-radius: 14px !important;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25) !important;
@@ -311,7 +442,6 @@
     [class*="menu_"], [class*="popout_"], [class*="root_"][role="dialog"],
     [class*="modal_"], [class*="userPopoutOuter_"] {
       background: ${modalBg} !important;
-      backdrop-filter: blur(${blurPx + 8}px) saturate(1.2) !important;
       border: 1px solid ${borderColor} !important;
     }
     [class*="message_"]:hover {
@@ -325,20 +455,20 @@
     html, body, :root, :root .dark, :root .light {
       background: transparent !important;
       --bg-default: transparent !important;
-      --surface-background: rgba(${overlayRgb}, 0.28) !important;
-      --surface-background-subtle: rgba(${overlayRgb}, 0.36) !important;
+      --surface-background: rgba(${overlayRgb}, 0.34) !important;
+      --surface-background-subtle: rgba(${overlayRgb}, 0.44) !important;
       --surface-alt: ${panelBg} !important;
       --surface-background-overlay: ${modalBg} !important;
-      --layer-background: rgba(${overlayRgb}, 0.32) !important;
-      --layer-background-subtle: rgba(${overlayRgb}, 0.40) !important;
+      --layer-background: rgba(${overlayRgb}, 0.38) !important;
+      --layer-background-subtle: rgba(${overlayRgb}, 0.48) !important;
       --layer-background-hover: rgba(255, 255, 255, 0.08) !important;
       --layer-background-selected: ${selectedBg} !important;
-      --layer-background-CSC: rgba(${overlayRgb}, 0.20) !important;
-      --layer-background-pinned: rgba(${overlayRgb}, 0.44) !important;
-      --layer-background-leftmenu: rgba(${overlayRgb}, 0.56) !important;
+      --layer-background-CSC: rgba(${overlayRgb}, 0.26) !important;
+      --layer-background-pinned: rgba(${overlayRgb}, 0.52) !important;
+      --layer-background-leftmenu: rgba(${overlayRgb}, 0.64) !important;
       --layer-background-leftmenu-hover: rgba(255, 255, 255, 0.12) !important;
       --layer-background-leftmenu-selected: ${selectedBg} !important;
-      --layer-background-navbar-normal: rgba(${overlayRgb}, 0.56) !important;
+      --layer-background-navbar-normal: rgba(${overlayRgb}, 0.64) !important;
       --layer-background-navbar-hover: rgba(255, 255, 255, 0.12) !important;
       --layer-background-navbar-selected: ${selectedBg} !important;
       --text-primary: #f8fafc !important;
@@ -354,25 +484,37 @@
       --divider-subtle: rgba(255, 255, 255, 0.06) !important;
       --floating-menu: ${modalBg} !important;
       --reaction-background: ${panelBg} !important;
-      --bg-message-info: rgba(${overlayRgb}, 0.64) !important;
-      --input-grey: ${inputBg} !important;
-      --input-white: ${inputBg} !important;
-      --input-field-bg-filled: ${inputBg} !important;
-      --input-field-bg-filled-hover: rgba(${overlayRgb}, 0.72) !important;
+      --bg-message-info: rgba(${overlayRgb}, 0.70) !important;
+      --input-grey: rgba(${overlayRgb}, 0.66) !important;
+      --input-white: rgba(${overlayRgb}, 0.66) !important;
+      --input-field-bg-filled: rgba(${overlayRgb}, 0.66) !important;
+      --input-field-bg-filled-hover: rgba(${overlayRgb}, 0.78) !important;
+      --N0: rgba(${overlayRgb}, 0.42) !important;
+      --N10: rgba(${overlayRgb}, 0.50) !important;
+      --N20: rgba(${overlayRgb}, 0.58) !important;
+      --white: rgba(${overlayRgb}, 0.42) !important;
+      --background: transparent !important;
+      --layer-background-subtile: rgba(${overlayRgb}, 0.48) !important;
+    }
+    #app, #app-page, #container, #chatOnboard, .chat-onboard {
+      background: transparent !important;
+      background-color: transparent !important;
     }
     #app, #app-page, #container {
-      background: transparent !important;
       position: relative !important;
       z-index: 1 !important;
     }
+    #titleBar, .titlebar {
+      background: rgba(${overlayRgb}, 0.62) !important;
+      border-bottom: 1px solid ${borderColor} !important;
+      color: #f8fafc !important;
+    }
     #sidebarNav {
-      background: rgba(${overlayRgb}, 0.52) !important;
-      backdrop-filter: blur(${blurPx + 4}px) saturate(1.2) !important;
+      background: rgba(${overlayRgb}, 0.62) !important;
       border-right: 1px solid ${borderColor} !important;
     }
     #conversationList, #conversationListId, .conv-list-compact, .conv-list-semi-compact {
-      background: ${sidebarBg} !important;
-      backdrop-filter: blur(${blurPx}px) !important;
+      background: rgba(${overlayRgb}, 0.44) !important;
       border-right: 1px solid ${borderColor} !important;
     }
     #chatView, .message-view, .chat-content, .chat-view-body, #messageView {
@@ -380,28 +522,24 @@
       background-color: transparent !important;
     }
     .chat-header, #header, .header-chat {
-      background: rgba(${overlayRgb}, 0.38) !important;
-      backdrop-filter: blur(${blurPx + 2}px) !important;
+      background: rgba(${overlayRgb}, 0.48) !important;
       border-bottom: 1px solid ${borderColor} !important;
     }
     .chat-box-bar, .chat-input-container, #chatInput {
-      background: ${inputBg} !important;
-      backdrop-filter: blur(${blurPx + 4}px) !important;
+      background: rgba(${overlayRgb}, 0.64) !important;
       border-top: 1px solid ${borderColor} !important;
     }
     .card, .card--text, .bubble-message {
       background: ${panelBg} !important;
-      backdrop-filter: blur(${blurPx + 2}px) !important;
       border: 1px solid rgba(255, 255, 255, 0.12) !important;
       color: #f8fafc !important;
     }
     .card.me, .card--text.me, .bubble-message.me {
-      background: linear-gradient(135deg, rgba(${overlayRgb}, 0.72), ${selectedBg}) !important;
+      background: linear-gradient(135deg, rgba(${overlayRgb}, 0.78), ${selectedBg}) !important;
       border: 1px solid ${borderColor} !important;
     }
     .zmenu, .popover-v2, .zl-modal__dialog, .context-menu {
       background: ${modalBg} !important;
-      backdrop-filter: blur(${blurPx + 8}px) !important;
       border: 1px solid ${borderColor} !important;
       color: #f8fafc !important;
     }
@@ -444,12 +582,17 @@
   }
 
   if (!window.__AGY_CHAT_RESUME__) {
-    const resumeBgVideo = () => {
+    const syncBgVideoPlayback = () => {
       const v = document.querySelector(`#${BG_ID} video`);
-      if (v && v.paused && !document.hidden) v.play().catch(() => {});
+      if (!v) return;
+      if (document.hidden) {
+        if (!v.paused) v.pause();
+      } else if (v.paused) {
+        v.play().catch(() => {});
+      }
     };
-    document.addEventListener('visibilitychange', resumeBgVideo);
-    window.addEventListener('focus', resumeBgVideo);
-    window.__AGY_CHAT_RESUME__ = resumeBgVideo;
+    document.addEventListener('visibilitychange', syncBgVideoPlayback);
+    window.addEventListener('focus', syncBgVideoPlayback);
+    window.__AGY_CHAT_RESUME__ = syncBgVideoPlayback;
   }
 })();

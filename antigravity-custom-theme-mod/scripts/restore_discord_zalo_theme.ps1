@@ -41,7 +41,7 @@ if (Test-Path -LiteralPath $zaloVbs) {
     Remove-Item -LiteralPath $zaloVbs -Force -ErrorAction SilentlyContinue
 }
 
-foreach ($lnk in @((Join-Path $desktop "Zalo.lnk"), (Join-Path $startMenu "Zalo\Zalo.lnk"), (Join-Path $taskBarDir "Zalo.lnk"))) {
+foreach ($lnk in @((Join-Path $desktop "Zalo.lnk"), (Join-Path $startMenu "Zalo.lnk"), (Join-Path $startMenu "Zalo\Zalo.lnk"), (Join-Path $taskBarDir "Zalo.lnk"))) {
     if (Test-Path -LiteralPath $lnk) {
         $sc = $wsh.CreateShortcut($lnk)
         if (Test-Path -LiteralPath $zaloStable) {

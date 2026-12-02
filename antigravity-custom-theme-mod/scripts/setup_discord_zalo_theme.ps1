@@ -111,7 +111,7 @@ foreach ($lnk in @((Join-Path $desktop "Discord.lnk"), (Join-Path $startMenu "Di
     }
 }
 
-foreach ($lnk in @((Join-Path $desktop "Zalo.lnk"), (Join-Path $startMenu "Zalo\Zalo.lnk"), (Join-Path $taskBarDir "Zalo.lnk"))) {
+foreach ($lnk in @((Join-Path $desktop "Zalo.lnk"), (Join-Path $startMenu "Zalo.lnk"), (Join-Path $startMenu "Zalo\Zalo.lnk"), (Join-Path $taskBarDir "Zalo.lnk"))) {
     if ($hasZalo -and (Test-Path -LiteralPath $lnk)) {
         $sc = $wsh.CreateShortcut($lnk)
         $sc.TargetPath = "wscript.exe"
