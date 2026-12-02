@@ -546,21 +546,21 @@
     ${fontRule}
   `;
 
-  let st = document.getElementById(STYLE_ID);
-  if (!st) {
-    st = document.createElement('style');
-    st.id = STYLE_ID;
-    (document.head || document.documentElement).appendChild(st);
+  function ensureStyleEl() {
+    const host = document.head || document.documentElement;
+    if (!host) return false;
+    let st = document.getElementById(STYLE_ID);
+    if (!st) {
+      st = document.createElement('style');
+      st.id = STYLE_ID;
+      host.appendChild(st);
+    }
+    st.textContent = appName === 'discord' ? discordCss : zaloCss;
+    return true;
   }
-  st.textContent = appName === 'discord' ? discordCss : zaloCss;
 
-  ensureBackdropDom();
-  if (!document.body) {
-    document.addEventListener('DOMContentLoaded', ensureBackdropDom, { once: true });
-    window.addEventListener('load', ensureBackdropDom, { once: true });
-  }
-
-  if (!window.__AGY_CHAT_OBSERVER__) {
+  function ensureObserver() {
+    if (window.__AGY_CHAT_OBSERVER__ || !document.documentElement) return;
     let timer = null;
     const obs = new MutationObserver(() => {
       if (timer) return;
@@ -570,15 +570,24 @@
           ensureBackdropDom();
         }
         if (!document.getElementById(STYLE_ID)) {
-          const s2 = document.createElement('style');
-          s2.id = STYLE_ID;
-          s2.textContent = appName === 'discord' ? discordCss : zaloCss;
-          (document.head || document.documentElement).appendChild(s2);
+          ensureStyleEl();
         }
       }, 180);
     });
     obs.observe(document.documentElement, { childList: true, subtree: true });
     window.__AGY_CHAT_OBSERVER__ = obs;
+  }
+
+  function applyDom() {
+    ensureStyleEl();
+    ensureBackdropDom();
+    ensureObserver();
+  }
+
+  applyDom();
+  if (!document.body || !document.documentElement) {
+    document.addEventListener('DOMContentLoaded', applyDom, { once: true });
+    window.addEventListener('load', applyDom, { once: true });
   }
 
   if (!window.__AGY_CHAT_RESUME__) {
