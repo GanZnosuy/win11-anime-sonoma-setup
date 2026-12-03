@@ -1,6 +1,7 @@
 #Requires -Version 5.1
 param(
     [switch]$SkipWindhawk,
+    [switch]$SkipFluentFlyout,
     [switch]$SkipBoot,
     [switch]$SkipAntigravityTheme,
     [switch]$SkipPubg,
@@ -18,6 +19,7 @@ function Ensure-Admin {
     }
     $argList = @("-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "`"$PSCommandPath`"")
     if ($SkipWindhawk) { $argList += "-SkipWindhawk" }
+    if ($SkipFluentFlyout) { $argList += "-SkipFluentFlyout" }
     if ($SkipBoot) { $argList += "-SkipBoot" }
     if ($SkipAntigravityTheme) { $argList += "-SkipAntigravityTheme" }
     if ($SkipPubg) { $argList += "-SkipPubg" }
@@ -112,6 +114,33 @@ if (-not $SkipWindhawk) {
     Write-Host "  [OK] Windhawk mods & settings restored." -ForegroundColor Green
 } else {
     Write-Host "[1/4] Skipped Windhawk (-SkipWindhawk)." -ForegroundColor DarkGray
+}
+
+# ------------------------------------------------------------------
+# [1b/4] FLUENTFLYOUT v2.15 (ACRYLIC MEDIA/VOLUME/LOCK FLYOUTS + 20-BAR VISUALIZER)
+# ------------------------------------------------------------------
+if (-not $SkipFluentFlyout) {
+    Write-Host "[1b/4] Installing & restoring FluentFlyout settings..." -ForegroundColor Yellow
+    $ffPkg = Get-AppxPackage -Name "unchihugo.FluentFlyout" -ErrorAction SilentlyContinue
+    if (-not $ffPkg) {
+        Write-Host "  -> Installing FluentFlyout via winget (msstore)..." -ForegroundColor White
+        winget install -e --id 9N45NSM4TNBP --source msstore --accept-package-agreements --accept-source-agreements
+        $ffPkg = Get-AppxPackage -Name "unchihugo.FluentFlyout" -ErrorAction SilentlyContinue
+    }
+    $ffCfgSrc = Join-Path $BundleRoot "fluentflyout\settings.xml"
+    if (Test-Path -LiteralPath $ffCfgSrc) {
+        $ffStoreDir = Join-Path $env:LOCALAPPDATA "Packages\unchihugo.FluentFlyout_69b7b6qge1ahj\LocalCache\Roaming\FluentFlyout"
+        if (Test-Path -LiteralPath (Split-Path -Parent (Split-Path -Parent $ffStoreDir))) {
+            New-Item -Path $ffStoreDir -ItemType Directory -Force | Out-Null
+            Copy-Item -LiteralPath $ffCfgSrc -Destination (Join-Path $ffStoreDir "settings.xml") -Force
+        }
+        $ffPortableDir = Join-Path $env:APPDATA "FluentFlyout"
+        New-Item -Path $ffPortableDir -ItemType Directory -Force | Out-Null
+        Copy-Item -LiteralPath $ffCfgSrc -Destination (Join-Path $ffPortableDir "settings.xml") -Force
+        Write-Host "  [OK] FluentFlyout settings restored." -ForegroundColor Green
+    }
+} else {
+    Write-Host "[1b/4] Skipped FluentFlyout (-SkipFluentFlyout)." -ForegroundColor DarkGray
 }
 
 # ------------------------------------------------------------------

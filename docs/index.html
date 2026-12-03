@@ -992,6 +992,281 @@
       transform: translate3d(0, 0, 0) scale(1);
     }
 
+    /* Sonoma Taskbar Dock & FluentFlyout Showcase */
+    .tb-stage-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .tb-controls-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .tb-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      align-items: center;
+    }
+    .tb-btn.active {
+      background: var(--pill-cyan-bg);
+      border-color: var(--border-hi);
+      color: var(--text);
+    }
+    .tb-desktop {
+      position: relative;
+      border-radius: 18px;
+      min-height: 415px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #070a14;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #ffffff;
+    }
+    .tb-wp {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(1.04) saturate(1.06);
+      transition: opacity 240ms ease;
+    }
+    .tb-vignette {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(8, 12, 24, 0.14) 0%, rgba(8, 12, 24, 0.42) 100%);
+      pointer-events: none;
+    }
+    .tb-flyout-stack {
+      position: relative;
+      z-index: 3;
+      padding: 18px 16px 4px;
+      display: flex;
+      justify-content: flex-start;
+      align-items: flex-end;
+      min-height: 235px;
+    }
+    .tb-flyout-card {
+      width: min(100%, 348px);
+      padding: 14px;
+      border-radius: 16px;
+      background: rgba(16, 20, 36, 0.72);
+      backdrop-filter: blur(22px) saturate(165%);
+      -webkit-backdrop-filter: blur(22px) saturate(165%);
+      border: 1px solid rgba(244, 114, 182, 0.36);
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      transition: border-color 220ms ease, transform 200ms ease, opacity 200ms ease;
+    }
+    .tb-flyout-card.hidden { display: none; }
+    .tb-media-row {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .tb-cover {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      object-fit: cover;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      flex-shrink: 0;
+    }
+    .tb-track-meta { min-width: 0; flex: 1; }
+    .tb-track-title { font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tb-track-artist { font-size: 12px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tb-seek-wrap { display: flex; flex-direction: column; gap: 5px; }
+    .tb-seekbar {
+      height: 4px;
+      border-radius: 99px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+    .tb-seekbar span {
+      display: block;
+      height: 100%;
+      width: 42%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #38bdf8, #f472b6);
+      transition: width 260ms linear;
+    }
+    .tb-media-ctrls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .tb-mbtn {
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.10);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 150ms ease, transform 150ms ease;
+    }
+    .tb-mbtn:hover { background: rgba(255, 255, 255, 0.22); transform: translateY(-1px); }
+    .tb-next-up {
+      font-size: 11px;
+      color: #bae6fd;
+      padding: 5px 9px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tb-vol-list { display: flex; flex-direction: column; gap: 9px; }
+    .tb-vol-row {
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr) 34px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .tb-lock-pill {
+      margin: auto;
+      padding: 10px 18px;
+      border-radius: 14px;
+      background: rgba(16, 20, 36, 0.78);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(125, 211, 252, 0.42);
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.50);
+    }
+    .tb-lock-badge {
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      background: rgba(52, 211, 153, 0.20);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+
+    .tb-dock-bar {
+      position: relative;
+      z-index: 4;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    .tb-widget-pill, .tb-dock-pill, .tb-tray-pill {
+      background: rgba(14, 18, 32, 0.66);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48);
+      border-radius: 16px;
+      height: 50px;
+      display: flex;
+      align-items: center;
+    }
+    .tb-widget-pill {
+      padding: 0 11px;
+      gap: 9px;
+      max-width: 295px;
+      min-width: 0;
+    }
+    .tb-w-art {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      object-fit: cover;
+      flex-shrink: 0;
+    }
+    .tb-w-info { min-width: 0; max-width: 96px; }
+    .tb-w-title { font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tb-w-sub { font-size: 10px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tb-viz {
+      display: flex;
+      align-items: flex-end;
+      gap: 2px;
+      width: 104px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+    .tb-bar {
+      flex: 1;
+      height: var(--bh, 60%);
+      border-radius: 2px;
+      background: linear-gradient(180deg, var(--tb-c1, #38bdf8), var(--tb-c2, #f472b6));
+      transform-origin: bottom;
+      animation: tbPulse 0.95s ease-in-out var(--bd, 0ms) infinite alternate;
+    }
+    .tb-viz.paused .tb-bar {
+      animation: none;
+      transform: scaleY(0.28);
+      opacity: 0.72;
+    }
+    @keyframes tbPulse {
+      0% { transform: scaleY(0.26); }
+      100% { transform: scaleY(1); }
+    }
+    .tb-dock-pill {
+      padding: 0 10px;
+      gap: 7px;
+      margin: 0 auto;
+    }
+    .tb-dock-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 10.5px;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      position: relative;
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), background 160ms ease;
+    }
+    .tb-dock-ico.open::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      width: 5px;
+      height: 5px;
+      border-radius: 99px;
+      background: #7dd3fc;
+      box-shadow: 0 0 8px #38bdf8;
+    }
+    .tb-dock-ico.mag-hi { transform: translateY(-7px) scale(1.24); background: rgba(56, 189, 248, 0.34); border-color: rgba(186, 230, 253, 0.55); z-index: 2; }
+    .tb-dock-ico.mag-mid { transform: translateY(-3px) scale(1.10); background: rgba(255, 255, 255, 0.22); }
+    .tb-tray-pill {
+      padding: 0 12px;
+      gap: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: var(--mono);
+      white-space: nowrap;
+    }
+    @media (max-width: 820px) {
+      .tb-dock-bar { flex-wrap: wrap; justify-content: center; }
+      .tb-tray-pill { display: none; }
+      .tb-viz { width: 82px; }
+    }
+
     /* Floating Optical HUD */
     #aetherHud {
       position: fixed;
@@ -1135,8 +1410,9 @@
       </a>
       <nav class="nav-links" aria-label="Điều hướng chính">
         <a href="#workbench">Thử Kính mờ</a>
+        <a href="#taskbar-showcase">Taskbar &amp; Flyout</a>
         <a href="#highlights">Điểm nổi bật</a>
-        <a href="#guide">Hướng dẫn hình ảnh</a>
+        <a href="#guide">Hướng dẫn</a>
         <a href="#presets">Preset &amp; Voice</a>
         <a href="#setup">Cài đặt</a>
       </nav>
@@ -1361,6 +1637,124 @@
               </div>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="taskbar-showcase">
+      <div class="sec-head reveal-item" data-reveal="up">
+        <div>
+          <h2>Thanh Taskbar Kính Mờ &amp; FluentFlyout</h2>
+          <p>Kết hợp <strong>Windhawk Luminosity Dock</strong> (icon nổi kiểu macOS Sonoma) cùng <strong>FluentFlyout v2.15</strong> hiển thị widget nhạc, 20 cột sóng âm trực tiếp trên Taskbar, Volume Mixer và Lock Keys kính Acrylic.</p>
+        </div>
+      </div>
+
+      <div class="glass-card tb-stage-card reveal-item" data-reveal="zoom">
+        <div class="tb-controls-bar">
+          <div class="tb-btn-group" id="tbFlyoutTabs">
+            <button class="btn btn-sm tb-btn active" type="button" data-ff="media">Media Flyout</button>
+            <button class="btn btn-sm tb-btn" type="button" data-ff="volume">Volume Mixer</button>
+            <button class="btn btn-sm tb-btn" type="button" data-ff="lock">Caps / Num Lock</button>
+            <button class="btn btn-sm tb-btn" type="button" data-ff="none">Thu gọn</button>
+          </div>
+          <div class="tb-btn-group" id="tbWpTabs">
+            <button class="btn btn-sm tb-btn active" type="button" data-tbwp="images/poster-gemini-chan.webp">Nền Gemini-chan</button>
+            <button class="btn btn-sm tb-btn" type="button" data-tbwp="images/poster-furina.webp">Nền Furina</button>
+            <button class="btn btn-sm tb-btn" type="button" data-tbwp="images/sonoma-welcome-live.png">Nền Sonoma</button>
+          </div>
+        </div>
+
+        <div class="tb-desktop" id="tbDesktop">
+          <img class="tb-wp" id="tbWpImg" src="images/poster-gemini-chan.webp" alt="Hình nền Desktop minh hoạ Taskbar" />
+          <div class="tb-vignette"></div>
+
+          <div class="tb-flyout-stack">
+            <div class="tb-flyout-card" id="ffMediaCard">
+              <div class="tb-media-row">
+                <img class="tb-cover" id="ffCoverImg" src="images/poster-gemini-chan.webp" alt="Album art demo" />
+                <div class="tb-track-meta">
+                  <div class="tb-track-title" id="ffTrackTitle">Midnight Sakura</div>
+                  <div class="tb-track-artist" id="ffTrackArtist">Studio Demo · 44.1 kHz</div>
+                </div>
+                <span class="pill cyan" style="font-size:10.5px;padding:3px 8px;">Acrylic</span>
+              </div>
+              <div class="tb-seek-wrap">
+                <div class="tb-seekbar"><span id="ffSeekFill"></span></div>
+                <div style="display:flex;justify-content:space-between;font-size:10.5px;color:#cbd5e1;font-family:var(--mono);">
+                  <span id="ffCurTime">01:24</span><span>03:18</span>
+                </div>
+              </div>
+              <div class="tb-media-ctrls">
+                <button class="tb-mbtn" id="ffPrevBtn" type="button">⏮ Trước</button>
+                <button class="tb-mbtn" id="ffPlayBtn" type="button">⏸ Tạm dừng</button>
+                <button class="tb-mbtn" id="ffNextBtn" type="button">⏭ Kế tiếp</button>
+              </div>
+              <div class="tb-next-up">
+                <span>Tiếp theo:</span>
+                <strong id="ffNextLabel">Ocean Glass</strong>
+              </div>
+            </div>
+
+            <div class="tb-flyout-card hidden" id="ffVolCard">
+              <strong style="font-size:13px;">FluentFlyout · Volume Mixer</strong>
+              <div class="tb-vol-list">
+                <div class="tb-vol-row"><span>Hệ thống</span><input type="range" min="0" max="100" value="78" oninput="this.nextElementSibling.textContent=this.value+'%'" /><span>78%</span></div>
+                <div class="tb-vol-row"><span>Discord</span><input type="range" min="0" max="100" value="65" oninput="this.nextElementSibling.textContent=this.value+'%'" /><span>65%</span></div>
+                <div class="tb-vol-row"><span>Trình duyệt</span><input type="range" min="0" max="100" value="54" oninput="this.nextElementSibling.textContent=this.value+'%'" /><span>54%</span></div>
+              </div>
+            </div>
+
+            <div class="tb-lock-pill hidden" id="ffLockCard">
+              <span>Caps Lock</span>
+              <span class="tb-lock-badge" id="ffCapsState">BẬT</span>
+              <button class="tb-mbtn" id="ffToggleCaps" type="button" style="padding:3px 8px;font-size:11px;">Đổi</button>
+            </div>
+          </div>
+
+          <div class="tb-dock-bar">
+            <div class="tb-widget-pill" id="tbWidgetPill">
+              <img class="tb-w-art" id="tbWidgetArt" src="images/poster-gemini-chan.webp" alt="Widget cover" />
+              <div class="tb-w-info">
+                <div class="tb-w-title" id="tbWidgetTitle">Midnight Sakura</div>
+                <div class="tb-w-sub" id="tbWidgetSub">Đang phát</div>
+              </div>
+              <div class="tb-viz" id="tbViz"></div>
+            </div>
+
+            <div class="tb-dock-pill" id="tbDockPill" title="Rê chuột lên từng icon để xem hiệu ứng phóng to Sonoma Dock">
+              <button class="tb-dock-ico" type="button" style="background:linear-gradient(135deg,#0284c7,#38bdf8);">Win</button>
+              <button class="tb-dock-ico" type="button" style="background:linear-gradient(135deg,#eab308,#f97316);">Files</button>
+              <button class="tb-dock-ico open" type="button" style="background:linear-gradient(135deg,#2563eb,#06b6d4);">Web</button>
+              <button class="tb-dock-ico open" type="button" style="background:linear-gradient(135deg,#7c3aed,#ec4899);">AG</button>
+              <button class="tb-dock-ico open" type="button" style="background:linear-gradient(135deg,#4f46e5,#818cf8);">Dis</button>
+              <button class="tb-dock-ico open" type="button" style="background:linear-gradient(135deg,#0284c7,#38bdf8);">Zalo</button>
+              <button class="tb-dock-ico" type="button" style="background:linear-gradient(135deg,#1e293b,#475569);">Term</button>
+            </div>
+
+            <div class="tb-tray-pill">
+              <span>VI</span>
+              <span>🔊 78%</span>
+              <span id="tbClock">20:50</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="features">
+        <div class="glass-card tilt-card fcard reveal-item" data-reveal="left" style="--rd:0ms;">
+          <div class="k">Windhawk Luminosity Dock</div>
+          <h3>Taskbar nổi kính mờ macOS</h3>
+          <p>Bo tròn gọn ở giữa màn hình, hỗ trợ nhấn xuyên vùng trống và tự ẩn mượt khi phóng to cửa sổ làm việc hoặc chơi game.</p>
+        </div>
+        <div class="glass-card tilt-card fcard reveal-item" data-reveal="up" style="--rd:100ms;">
+          <div class="k">Widget + 20-Bar Visualizer</div>
+          <h3>Sóng âm trực tiếp trên Taskbar</h3>
+          <p>Hiển thị tên bài hát, nút chuyển nhanh và 20 cột sóng âm nảy theo nhạc ngay trên thanh Taskbar mà không vướng tầm nhìn.</p>
+        </div>
+        <div class="glass-card tilt-card fcard reveal-item" data-reveal="right" style="--rd:200ms;">
+          <div class="k">Acrylic Popups · Tiếng Việt</div>
+          <h3>Media, Volume &amp; Lock Keys</h3>
+          <p>Bảng điều khiển nhạc lấy màu chủ đạo từ ảnh bìa album, kèm Volume Mixer và popup Caps/Num Lock kính mờ, tự tắt khi vào game toàn màn hình.</p>
         </div>
       </div>
     </section>
@@ -1779,10 +2173,13 @@
         resizeCanvas();
         window.addEventListener("resize", resizeCanvas, { passive: true });
         let t = 0;
-        function renderLoop() {
+        let lastCanvasMs = 0;
+        function renderLoop(now) {
           requestAnimationFrame(renderLoop);
           if (document.hidden || document.body.classList.contains("fx-off")) return;
-          t += 0.008;
+          if (now - lastCanvasMs < 42) return;
+          lastCanvasMs = now;
+          t += 0.02;
           ctx.clearRect(0, 0, w, h);
           const v = root.getAttribute("data-variant") || "prism";
           const palette = v === "daylight"
@@ -2290,6 +2687,51 @@
         }
       }
 
+      let vizLoopActive = false;
+      function drawVizFrame(once) {
+        if (!voiceViz) return;
+        const vctx = voiceViz.getContext("2d");
+        if (!vctx) return;
+        const bins = new Uint8Array(32);
+        const W = voiceViz.width;
+        const H = voiceViz.height;
+        vctx.clearRect(0, 0, W, H);
+        const playing = activeAudio && !activeAudio.paused;
+        let useReal = false;
+        if (playing && activeAnalyser) {
+          activeAnalyser.getByteFrequencyData(bins);
+          useReal = bins.some((v) => v > 2);
+        }
+        const phase = performance.now() * (playing ? 0.006 : 0.0012);
+        const count = 28;
+        const bw = (W - (count - 1) * 4) / count;
+        const grad = vctx.createLinearGradient(0, 0, W, 0);
+        grad.addColorStop(0, "#38bdf8");
+        grad.addColorStop(0.5, "#a78bfa");
+        grad.addColorStop(1, "#f472b6");
+        vctx.fillStyle = grad;
+        for (let i = 0; i < count; i++) {
+          let amp = 0.14 + 0.08 * Math.sin(i * 0.55);
+          if (playing) {
+            amp = useReal
+              ? Math.max(0.14, bins[i] / 255)
+              : 0.25 + 0.65 * Math.abs(Math.sin(phase * 1.3 + i * 0.52));
+          }
+          const bh = Math.max(4, amp * (H - 6));
+          const x = i * (bw + 4);
+          const y = (H - bh) / 2;
+          vctx.beginPath();
+          vctx.roundRect ? vctx.roundRect(x, y, bw, bh, 3) : vctx.rect(x, y, bw, bh);
+          vctx.fill();
+        }
+        if (!once && playing && !reducedMotion && !document.hidden) {
+          requestAnimationFrame(() => drawVizFrame(false));
+        } else {
+          vizLoopActive = false;
+        }
+      }
+      if (voiceViz) drawVizFrame(true);
+
       audios.forEach((a) => {
         a.addEventListener("play", () => {
           audios.forEach((other) => {
@@ -2300,9 +2742,19 @@
           const card = a.closest(".voice-card");
           const ttl = card ? card.querySelector(".voice-title")?.textContent : "Voice MP3";
           if (voiceNowLabel) voiceNowLabel.textContent = "Đang phát: " + ttl;
+          if (!vizLoopActive && !reducedMotion) {
+            vizLoopActive = true;
+            requestAnimationFrame(() => drawVizFrame(false));
+          }
+        });
+        a.addEventListener("pause", () => {
+          if (activeAudio === a) drawVizFrame(true);
         });
         a.addEventListener("ended", () => {
-          if (activeAudio === a) activeAudio = null;
+          if (activeAudio === a) {
+            activeAudio = null;
+            drawVizFrame(true);
+          }
         });
       });
 
@@ -2313,48 +2765,6 @@
           const pick = audios[Math.floor(Math.random() * audios.length)];
           pick.play().catch(() => {});
         });
-      }
-
-      if (voiceViz && !reducedMotion) {
-        const vctx = voiceViz.getContext("2d");
-        const bins = new Uint8Array(32);
-        let phase = 0;
-        function drawViz() {
-          requestAnimationFrame(drawViz);
-          if (document.hidden) return;
-          const W = voiceViz.width;
-          const H = voiceViz.height;
-          vctx.clearRect(0, 0, W, H);
-          const playing = activeAudio && !activeAudio.paused;
-          let useReal = false;
-          if (playing && activeAnalyser) {
-            activeAnalyser.getByteFrequencyData(bins);
-            useReal = bins.some((v) => v > 2);
-          }
-          phase += playing ? 0.16 : 0.03;
-          const count = 28;
-          const bw = (W - (count - 1) * 4) / count;
-          const grad = vctx.createLinearGradient(0, 0, W, 0);
-          grad.addColorStop(0, "#38bdf8");
-          grad.addColorStop(0.5, "#a78bfa");
-          grad.addColorStop(1, "#f472b6");
-          vctx.fillStyle = grad;
-          for (let i = 0; i < count; i++) {
-            let amp = 0.12 + 0.06 * Math.sin(phase + i * 0.45);
-            if (playing) {
-              amp = useReal
-                ? Math.max(0.14, bins[i] / 255)
-                : 0.25 + 0.65 * Math.abs(Math.sin(phase * 1.3 + i * 0.52));
-            }
-            const bh = Math.max(4, amp * (H - 6));
-            const x = i * (bw + 4);
-            const y = (H - bh) / 2;
-            vctx.beginPath();
-            vctx.roundRect ? vctx.roundRect(x, y, bw, bh, 3) : vctx.rect(x, y, bw, bh);
-            vctx.fill();
-          }
-        }
-        requestAnimationFrame(drawViz);
       }
 
       // 9. Copy Commands
@@ -2371,6 +2781,159 @@
           } catch {}
         });
       });
+      // 10. Sonoma Taskbar Dock & FluentFlyout Showcase
+      const FF_TRACKS = [
+        { title: "Midnight Sakura", artist: "Studio Demo · 44.1 kHz", cover: "images/poster-gemini-chan.webp", border: "rgba(244, 114, 182, 0.42)", c1: "#38bdf8", c2: "#f472b6" },
+        { title: "Ocean Glass", artist: "Synth Lofi · 48 kHz", cover: "images/poster-furina.webp", border: "rgba(56, 189, 248, 0.46)", c1: "#60a5fa", c2: "#38bdf8" },
+        { title: "Cosmic Horizon", artist: "Ambient Suite · 48 kHz", cover: "images/poster-wlop-cosmic.webp", border: "rgba(167, 139, 250, 0.46)", c1: "#a78bfa", c2: "#fbbf24" }
+      ];
+      let ffTrackIdx = 0;
+      let ffPlaying = true;
+      let ffProgress = 42;
+      const ffMediaCard = document.getElementById("ffMediaCard");
+      const ffVolCard = document.getElementById("ffVolCard");
+      const ffLockCard = document.getElementById("ffLockCard");
+      const ffCoverImg = document.getElementById("ffCoverImg");
+      const ffTrackTitle = document.getElementById("ffTrackTitle");
+      const ffTrackArtist = document.getElementById("ffTrackArtist");
+      const ffNextLabel = document.getElementById("ffNextLabel");
+      const ffSeekFill = document.getElementById("ffSeekFill");
+      const ffCurTime = document.getElementById("ffCurTime");
+      const ffPlayBtn = document.getElementById("ffPlayBtn");
+      const tbWidgetArt = document.getElementById("tbWidgetArt");
+      const tbWidgetTitle = document.getElementById("tbWidgetTitle");
+      const tbWidgetSub = document.getElementById("tbWidgetSub");
+      const tbWpImg = document.getElementById("tbWpImg");
+      const tbClock = document.getElementById("tbClock");
+
+      function updateFfTrack() {
+        const cur = FF_TRACKS[ffTrackIdx];
+        const nxt = FF_TRACKS[(ffTrackIdx + 1) % FF_TRACKS.length];
+        if (ffCoverImg) ffCoverImg.src = cur.cover;
+        if (tbWidgetArt) tbWidgetArt.src = cur.cover;
+        if (ffTrackTitle) ffTrackTitle.textContent = cur.title;
+        if (ffTrackArtist) ffTrackArtist.textContent = cur.artist;
+        if (ffNextLabel) ffNextLabel.textContent = nxt.title;
+        if (tbWidgetTitle) tbWidgetTitle.textContent = cur.title;
+        if (ffMediaCard) ffMediaCard.style.borderColor = cur.border;
+        if (tbWidgetSub) tbWidgetSub.textContent = ffPlaying ? "Đang phát" : "Đã tạm dừng";
+        if (ffPlayBtn) ffPlayBtn.textContent = ffPlaying ? "⏸ Tạm dừng" : "▶ Phát tiếp";
+      }
+
+      document.querySelectorAll("#tbFlyoutTabs [data-ff]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#tbFlyoutTabs [data-ff]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const m = btn.dataset.ff;
+          if (ffMediaCard) ffMediaCard.classList.toggle("hidden", m !== "media");
+          if (ffVolCard) ffVolCard.classList.toggle("hidden", m !== "volume");
+          if (ffLockCard) ffLockCard.classList.toggle("hidden", m !== "lock");
+        });
+      });
+
+      document.querySelectorAll("#tbWpTabs [data-tbwp]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#tbWpTabs [data-tbwp]").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          if (tbWpImg) tbWpImg.src = btn.dataset.tbwp;
+        });
+      });
+
+      const ffPrevBtn = document.getElementById("ffPrevBtn");
+      const ffNextBtn = document.getElementById("ffNextBtn");
+      if (ffPrevBtn) {
+        ffPrevBtn.addEventListener("click", () => {
+          ffTrackIdx = (ffTrackIdx - 1 + FF_TRACKS.length) % FF_TRACKS.length;
+          ffProgress = 18;
+          updateFfTrack();
+        });
+      }
+      if (ffNextBtn) {
+        ffNextBtn.addEventListener("click", () => {
+          ffTrackIdx = (ffTrackIdx + 1) % FF_TRACKS.length;
+          ffProgress = 12;
+          updateFfTrack();
+        });
+      }
+      if (ffPlayBtn) {
+        ffPlayBtn.addEventListener("click", () => {
+          ffPlaying = !ffPlaying;
+          updateFfTrack();
+        });
+      }
+      const ffToggleCaps = document.getElementById("ffToggleCaps");
+      const ffCapsState = document.getElementById("ffCapsState");
+      if (ffToggleCaps && ffCapsState) {
+        ffToggleCaps.addEventListener("click", () => {
+          const on = ffCapsState.textContent !== "BẬT";
+          ffCapsState.textContent = on ? "BẬT" : "TẮT";
+          ffCapsState.style.color = on ? "#6ee7b7" : "#fca5a5";
+        });
+      }
+
+      // Dock icon macOS magnification curve
+      const dockIcons = Array.from(document.querySelectorAll("#tbDockPill .tb-dock-ico"));
+      dockIcons.forEach((ico, idx) => {
+        ico.addEventListener("mouseenter", () => {
+          dockIcons.forEach((el, j) => {
+            el.classList.remove("mag-hi", "mag-mid");
+            if (j === idx) el.classList.add("mag-hi");
+            else if (Math.abs(j - idx) === 1) el.classList.add("mag-mid");
+          });
+        });
+      });
+      const tbDockPill = document.getElementById("tbDockPill");
+      if (tbDockPill) {
+        tbDockPill.addEventListener("mouseleave", () => {
+          dockIcons.forEach((el) => el.classList.remove("mag-hi", "mag-mid"));
+        });
+      }
+
+      if (tbClock) {
+        const updateClock = () => {
+          const d = new Date();
+          tbClock.textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+        };
+        updateClock();
+        setInterval(updateClock, 30000);
+      }
+
+      // 20-Bar Taskbar Audio Visualizer & Seekbar tick
+      const tbViz = document.getElementById("tbViz");
+      if (tbViz) {
+        const heights = [42, 74, 58, 92, 66, 84, 48, 96, 70, 52, 88, 64, 94, 56, 78, 44, 86, 62, 72, 46];
+        for (let i = 0; i < 20; i++) {
+          const bar = document.createElement("span");
+          bar.className = "tb-bar";
+          bar.style.setProperty("--bh", heights[i] + "%");
+          bar.style.setProperty("--bd", (i * 55) + "ms");
+          tbViz.appendChild(bar);
+        }
+      }
+      const syncTbVizColors = () => {
+        if (!tbViz) return;
+        const cur = FF_TRACKS[ffTrackIdx];
+        tbViz.style.setProperty("--tb-c1", cur.c1);
+        tbViz.style.setProperty("--tb-c2", cur.c2);
+        tbViz.classList.toggle("paused", !ffPlaying);
+      };
+      if (!reducedMotion) {
+        setInterval(() => {
+          if (document.hidden || !ffPlaying) return;
+          ffProgress = (ffProgress + 0.35) % 100;
+          if (ffSeekFill) ffSeekFill.style.width = ffProgress.toFixed(1) + "%";
+          const totalSec = Math.floor((ffProgress / 100) * 198);
+          if (ffCurTime) {
+            ffCurTime.textContent = String(Math.floor(totalSec / 60)).padStart(2, "0") + ":" + String(totalSec % 60).padStart(2, "0");
+          }
+        }, 700);
+      }
+      const origUpdateFfTrack = updateFfTrack;
+      updateFfTrack = function () {
+        origUpdateFfTrack();
+        syncTbVizColors();
+      };
+      updateFfTrack();
     })();
   </script>
 </body>

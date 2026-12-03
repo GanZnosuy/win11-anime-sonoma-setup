@@ -23,6 +23,7 @@
   - **Lớp phủ tối (Scrim)** (`0–85%` — radial vignette theo bảng màu `overlayRgb` của theme)
   - **Độ đục khung UI (Glass Opacity)** (`10–90%` — đồng bộ sidebar, header, khung nhập liệu, khung quote)
   - **Độ đậm tin nhắn & màu chữ** (`20–92%`, kèm chọn màu chữ chống chói `#FFF` / `#FEF3C7` / `#E0F2FE` / `#FCE7F3`)
+- **Sonoma Floating Luminosity Taskbar (Windhawk) + FluentFlyout v2.15:** Thanh Taskbar nổi kính mờ kiểu macOS (`Luminosity_variant_Dock`) tích hợp widget nhạc trên Taskbar kèm **20-bar Audio Visualizer**, bảng Media Flyout kính Acrylic lấy màu theo ảnh bìa album, **Volume Mixer**, và **Caps/Num/Scroll Lock Keys** tiếng Việt (`fluentflyout/settings.xml`), tự ẩn khi chơi game toàn màn hình.
 - **Màn hình chào & khóa PIN Pure Win32 + Game Boost không terminal:** Tích hợp **Sonoma Boot Welcome (`24fps` + Avatar tròn + SHA-256 PIN)**, **Windhawk 23 Mods (`25.9 MB RAM`)** và **1-File Tăng FPS (`TOI_UU_PC_FPS.bat`)** chạy ngầm `CREATE_NO_WINDOW` khi chọn `[2] Chơi game`.
 
 ---
