@@ -118,9 +118,28 @@
         ? cfg.zaloDimming
         : cfg.dimming;
   const dimPct = Number.isFinite(Number(rawAppDim))
-    ? Math.max(0, Math.min(92, Number(rawAppDim)))
-    : 54;
+    ? Math.max(0, Math.min(85, Number(rawAppDim)))
+    : 24;
   const dimAlpha = (dimPct / 100).toFixed(2);
+  const rawAppGlass =
+    appName === 'discord'
+      ? cfg.discordGlassOpacity
+      : appName === 'zalo'
+        ? cfg.zaloGlassOpacity
+        : 36;
+  const glassPct = Number.isFinite(Number(rawAppGlass))
+    ? Math.max(10, Math.min(90, Number(rawAppGlass)))
+    : 36;
+  const g = glassPct / 100;
+  const rawAppBright =
+    appName === 'discord'
+      ? cfg.discordBgBrightness
+      : appName === 'zalo'
+        ? cfg.zaloBgBrightness
+        : 108;
+  const bgBright = Number.isFinite(Number(rawAppBright))
+    ? Math.max(60, Math.min(150, Number(rawAppBright)))
+    : 108;
   const blurPx = Number.isFinite(Number(cfg.glassBlur)) ? Math.max(0, Math.min(20, Number(cfg.glassBlur))) : 4;
   const chatTextColor = /^#[0-9a-f]{3,8}$/i.test(String(cfg.chatTextColor || '').trim())
     ? String(cfg.chatTextColor).trim()
@@ -128,12 +147,19 @@
   const chatSubColor = '#e2e8f0';
   const chatMutedColor = '#cbd5e1';
   const bubblePct = Number.isFinite(Number(cfg.chatBubbleOpacity))
-    ? Math.max(40, Math.min(95, Number(cfg.chatBubbleOpacity)))
-    : 76;
-  const bubbleAlpha = (bubblePct / 100).toFixed(2);
-  const bubbleMeAlpha = Math.min(0.95, bubblePct / 100 + 0.10).toFixed(2);
-  const laneAlpha = Math.max(0.28, Math.min(0.80, bubblePct / 100 - 0.28)).toFixed(2);
+    ? Math.max(20, Math.min(92, Number(cfg.chatBubbleOpacity)))
+    : 58;
   const overlayRgb = theme.overlayRgb || '10, 8, 20';
+  const T = overlayRgb;
+  const A = (v) => Math.max(0, Math.min(0.92, v)).toFixed(2);
+  const paneA = A(g);
+  const listA = A(Math.max(0.08, g - 0.08));
+  const headA = A(g + 0.06);
+  const inputA = A(g + 0.16);
+  const quoteA = A(g + 0.28);
+  const bubbleAlpha = (bubblePct / 100).toFixed(2);
+  const bubbleMeAlpha = Math.min(0.92, bubblePct / 100 + 0.08).toFixed(2);
+  const laneAlpha = A(Math.max(0, g - 0.22));
   const primary = theme.primary || '#c084fc';
   const secondary = theme.secondary || '#f472b6';
   const borderColor = theme.borderColor || 'rgba(192, 132, 252, 0.30)';
@@ -379,9 +405,13 @@
       dimmer.style.cssText = [
         'position: absolute',
         'inset: 0',
-        `background: radial-gradient(circle at 50% 35%, rgba(${overlayRgb}, ${(dimPct * 0.65 / 100).toFixed(2)}) 0%, rgba(${overlayRgb}, ${dimAlpha}) 100%)`,
+        `background: radial-gradient(circle at 50% 35%, rgba(${T}, ${(dimPct * 0.65 / 100).toFixed(2)}) 0%, rgba(${T}, ${dimAlpha}) 100%)`,
         'pointer-events: none',
       ].join(';');
+    }
+    const mediaEl = bg.querySelector('video, img');
+    if (mediaEl) {
+      mediaEl.style.filter = `brightness(${(bgBright / 100).toFixed(2)}) saturate(1.06)`;
     }
   }
 
@@ -403,23 +433,23 @@
       --custom-theme-background: none !important;
       --background-gradient: none !important;
       --background-gradient-lowest: none !important;
-      --background-primary: rgba(${overlayRgb}, 0.28) !important;
-      --background-secondary: rgba(${overlayRgb}, 0.42) !important;
-      --background-secondary-alt: rgba(${overlayRgb}, 0.48) !important;
-      --background-tertiary: rgba(${overlayRgb}, 0.54) !important;
-      --background-base-low: rgba(${overlayRgb}, 0.34) !important;
-      --background-base-lower: rgba(${overlayRgb}, 0.40) !important;
-      --background-base-lowest: rgba(${overlayRgb}, 0.46) !important;
-      --bg-base-primary: rgba(${overlayRgb}, 0.28) !important;
-      --bg-base-secondary: rgba(${overlayRgb}, 0.42) !important;
-      --bg-base-tertiary: rgba(${overlayRgb}, 0.54) !important;
-      --bg-overlay-chat: rgba(${overlayRgb}, 0.24) !important;
-      --background-surface-high: rgba(${overlayRgb}, 0.54) !important;
-      --background-surface-higher: rgba(${overlayRgb}, 0.64) !important;
-      --background-surface-highest: rgba(${overlayRgb}, 0.66) !important;
+      --background-primary: rgba(${T}, ${listA}) !important;
+      --background-secondary: rgba(${T}, ${paneA}) !important;
+      --background-secondary-alt: rgba(${T}, ${headA}) !important;
+      --background-tertiary: rgba(${T}, ${headA}) !important;
+      --background-base-low: rgba(${T}, ${listA}) !important;
+      --background-base-lower: rgba(${T}, ${paneA}) !important;
+      --background-base-lowest: rgba(${T}, ${headA}) !important;
+      --bg-base-primary: rgba(${T}, ${listA}) !important;
+      --bg-base-secondary: rgba(${T}, ${paneA}) !important;
+      --bg-base-tertiary: rgba(${T}, ${headA}) !important;
+      --bg-overlay-chat: rgba(${T}, ${laneAlpha}) !important;
+      --background-surface-high: rgba(${T}, ${paneA}) !important;
+      --background-surface-higher: rgba(${T}, ${inputA}) !important;
+      --background-surface-highest: rgba(${T}, ${inputA}) !important;
       --chat-background-default: transparent !important;
       --home-background: transparent !important;
-      --channeltextarea-background: rgba(${overlayRgb}, 0.66) !important;
+      --channeltextarea-background: rgba(${T}, ${inputA}) !important;
       --card-primary-bg: ${panelBg} !important;
       --card-background-default: ${panelBg} !important;
       --card-secondary-bg: rgba(255, 255, 255, 0.06) !important;
@@ -457,13 +487,13 @@
       background-image: none !important;
     }
     [class*="wrapper_"][class*="guilds_"], nav[class*="guilds_"] {
-      background: rgba(10, 10, 18, 0.68) !important;
+      background: rgba(${T}, ${headA}) !important;
       background-image: none !important;
       border-right: 1px solid ${borderColor} !important;
     }
     [class*="sidebar_"], [class*="sidebarList_"], [class*="panels_"],
     [class*="members_"], [class*="membersWrap_"], [class*="nowPlayingColumn_"] {
-      background: rgba(10, 10, 18, 0.62) !important;
+      background: rgba(${T}, ${paneA}) !important;
       background-image: none !important;
       border-color: ${borderColor} !important;
     }
@@ -471,15 +501,15 @@
       background-image: none !important;
     }
     [class*="chat_"] > section[class*="title_"], [class*="title_"][class*="container_"] {
-      background: rgba(10, 10, 18, 0.64) !important;
+      background: rgba(${T}, ${headA}) !important;
       border-bottom: 1px solid ${borderColor} !important;
     }
     [class*="messagesWrapper_"], [class*="peopleList_"] {
-      background: rgba(8, 10, 18, ${laneAlpha}) !important;
+      background: rgba(${T}, ${laneAlpha}) !important;
     }
     [class*="messageListItem_"] > [class*="message_"],
     [class*="message_"][class*="cozy_"] {
-      background: rgba(10, 12, 22, ${bubbleAlpha}) !important;
+      background: rgba(${T}, ${bubbleAlpha}) !important;
       border: 1px solid rgba(255, 255, 255, 0.08) !important;
       border-radius: 10px !important;
       margin: 4px 12px 4px 10px !important;
@@ -487,7 +517,7 @@
       padding-bottom: 6px !important;
     }
     [class*="message_"]:hover {
-      background: rgba(16, 18, 32, ${bubbleMeAlpha}) !important;
+      background: rgba(${T}, ${bubbleMeAlpha}) !important;
     }
     [class*="message_"], [class*="contents_"],
     [class*="markup_"], [class*="messageContent_"],
@@ -505,12 +535,12 @@
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
     }
     [class*="itemCard_"] {
-      background: rgba(12, 14, 24, ${bubbleAlpha}) !important;
+      background: rgba(${T}, ${bubbleAlpha}) !important;
       border: 1px solid ${borderColor} !important;
     }
     [class*="channelTextArea_"] [class*="scrollableContainer_"],
     form[class*="form_"] [class*="channelTextArea_"] {
-      background: rgba(10, 12, 22, 0.84) !important;
+      background: rgba(${T}, ${inputA}) !important;
       border: 1px solid ${borderColor} !important;
       border-radius: 14px !important;
       box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
@@ -529,20 +559,20 @@
     html, body, :root, :root .dark, :root .light {
       background: transparent !important;
       --bg-default: transparent !important;
-      --surface-background: rgba(10, 10, 18, 0.52) !important;
-      --surface-background-subtle: rgba(10, 10, 18, 0.62) !important;
-      --surface-alt: rgba(12, 14, 24, ${bubbleAlpha}) !important;
+      --surface-background: rgba(${T}, ${listA}) !important;
+      --surface-background-subtle: rgba(${T}, ${paneA}) !important;
+      --surface-alt: rgba(${T}, ${bubbleAlpha}) !important;
       --surface-background-overlay: ${modalBg} !important;
-      --layer-background: rgba(10, 10, 18, 0.56) !important;
-      --layer-background-subtle: rgba(10, 10, 18, 0.64) !important;
+      --layer-background: rgba(${T}, ${listA}) !important;
+      --layer-background-subtle: rgba(${T}, ${paneA}) !important;
       --layer-background-hover: rgba(255, 255, 255, 0.10) !important;
       --layer-background-selected: ${selectedBg} !important;
-      --layer-background-CSC: rgba(10, 10, 18, 0.42) !important;
-      --layer-background-pinned: rgba(10, 10, 18, 0.68) !important;
-      --layer-background-leftmenu: rgba(10, 10, 18, 0.72) !important;
+      --layer-background-CSC: rgba(${T}, ${laneAlpha}) !important;
+      --layer-background-pinned: rgba(${T}, ${headA}) !important;
+      --layer-background-leftmenu: rgba(${T}, ${headA}) !important;
       --layer-background-leftmenu-hover: rgba(255, 255, 255, 0.14) !important;
       --layer-background-leftmenu-selected: ${selectedBg} !important;
-      --layer-background-navbar-normal: rgba(10, 10, 18, 0.72) !important;
+      --layer-background-navbar-normal: rgba(${T}, ${headA}) !important;
       --layer-background-navbar-hover: rgba(255, 255, 255, 0.14) !important;
       --layer-background-navbar-selected: ${selectedBg} !important;
       --text-primary: ${chatTextColor} !important;
@@ -558,19 +588,19 @@
       --divider: rgba(255, 255, 255, 0.12) !important;
       --divider-subtle: rgba(255, 255, 255, 0.08) !important;
       --floating-menu: ${modalBg} !important;
-      --reaction-background: rgba(12, 14, 24, ${bubbleAlpha}) !important;
-      --bg-message-info: rgba(10, 12, 22, 0.78) !important;
-      --input-grey: rgba(10, 12, 22, 0.80) !important;
-      --input-white: rgba(10, 12, 22, 0.80) !important;
-      --input-field-bg-filled: rgba(10, 12, 22, 0.80) !important;
-      --input-field-bg-filled-hover: rgba(16, 18, 32, 0.88) !important;
-      --N0: rgba(10, 10, 18, 0.62) !important;
-      --N5: rgba(12, 14, 24, 0.65) !important;
-      --N10: rgba(12, 14, 24, 0.68) !important;
-      --N15: rgba(16, 20, 34, 0.84) !important;
-      --N20: rgba(14, 16, 28, 0.74) !important;
-      --N25: rgba(20, 24, 40, 0.78) !important;
-      --N30: rgba(24, 28, 46, 0.80) !important;
+      --reaction-background: rgba(${T}, ${bubbleAlpha}) !important;
+      --bg-message-info: rgba(${T}, ${inputA}) !important;
+      --input-grey: rgba(${T}, ${inputA}) !important;
+      --input-white: rgba(${T}, ${inputA}) !important;
+      --input-field-bg-filled: rgba(${T}, ${inputA}) !important;
+      --input-field-bg-filled-hover: rgba(${T}, ${quoteA}) !important;
+      --N0: rgba(${T}, ${paneA}) !important;
+      --N5: rgba(${T}, ${paneA}) !important;
+      --N10: rgba(${T}, ${headA}) !important;
+      --N15: rgba(${T}, ${quoteA}) !important;
+      --N20: rgba(${T}, ${headA}) !important;
+      --N25: rgba(${T}, ${inputA}) !important;
+      --N30: rgba(${T}, ${quoteA}) !important;
       --N40: rgba(148, 163, 184, 0.35) !important;
       --N50: ${chatMutedColor} !important;
       --N60: ${chatMutedColor} !important;
@@ -581,24 +611,24 @@
       --N200: ${chatTextColor} !important;
       --N300: ${chatTextColor} !important;
       --N350: #ffffff !important;
-      --NG10: rgba(14, 18, 30, 0.76) !important;
-      --NG15: rgba(18, 22, 36, 0.80) !important;
-      --NG20: rgba(22, 26, 42, 0.82) !important;
+      --NG10: rgba(${T}, ${inputA}) !important;
+      --NG15: rgba(${T}, ${inputA}) !important;
+      --NG20: rgba(${T}, ${quoteA}) !important;
       --NG50: ${chatMutedColor} !important;
       --NG60: ${chatMutedColor} !important;
       --NG70: ${chatSubColor} !important;
       --NG80: ${chatTextColor} !important;
       --NG90: #ffffff !important;
       --NG100: #ffffff !important;
-      --white: rgba(10, 10, 18, 0.62) !important;
-      --white-message: rgba(12, 14, 24, ${bubbleAlpha}) !important;
-      --white-message-selected: rgba(28, 32, 54, 0.86) !important;
-      --white-quote: rgba(16, 20, 34, 0.88) !important;
-      --white-quote-selected: rgba(24, 28, 48, 0.92) !important;
-      --white-trans: rgba(12, 14, 24, 0.56) !important;
-      --white300: rgba(12, 14, 24, 0.78) !important;
+      --white: rgba(${T}, ${paneA}) !important;
+      --white-message: rgba(${T}, ${bubbleAlpha}) !important;
+      --white-message-selected: rgba(${T}, ${bubbleMeAlpha}) !important;
+      --white-quote: rgba(${T}, ${quoteA}) !important;
+      --white-quote-selected: rgba(${T}, ${A(g + 0.36)}) !important;
+      --white-trans: rgba(${T}, ${listA}) !important;
+      --white300: rgba(${T}, ${inputA}) !important;
       --background: transparent !important;
-      --layer-background-subtile: rgba(10, 10, 18, 0.64) !important;
+      --layer-background-subtile: rgba(${T}, ${paneA}) !important;
     }
     #app, #app-page, #container, #chatOnboard, .chat-onboard {
       background: transparent !important;
@@ -609,37 +639,37 @@
       z-index: 1 !important;
     }
     #titleBar, .titlebar {
-      background: rgba(10, 10, 18, 0.74) !important;
+      background: rgba(${T}, ${headA}) !important;
       border-bottom: 1px solid ${borderColor} !important;
       color: #ffffff !important;
     }
     #sidebarNav {
-      background: rgba(10, 10, 18, 0.72) !important;
+      background: rgba(${T}, ${headA}) !important;
       border-right: 1px solid ${borderColor} !important;
     }
     #conversationList, #conversationListId, .conv-list-compact, .conv-list-semi-compact {
-      background: rgba(10, 10, 18, 0.66) !important;
+      background: rgba(${T}, ${listA}) !important;
       border-right: 1px solid ${borderColor} !important;
     }
     #chatView, .message-view, .chat-content, .chat-view-body, #messageView {
-      background: rgba(8, 10, 18, ${laneAlpha}) !important;
+      background: rgba(${T}, ${laneAlpha}) !important;
     }
     .chat-header, #header, .header-chat {
-      background: rgba(10, 10, 18, 0.70) !important;
+      background: rgba(${T}, ${headA}) !important;
       border-bottom: 1px solid ${borderColor} !important;
     }
     .chat-box-bar, .chat-input-container, #chatInput {
-      background: rgba(10, 12, 22, 0.84) !important;
+      background: rgba(${T}, ${inputA}) !important;
       border-top: 1px solid ${borderColor} !important;
       color: ${chatTextColor} !important;
     }
     .card, .card--text, .bubble-message, .msg-item .card {
-      background: rgba(12, 14, 24, ${bubbleAlpha}) !important;
+      background: rgba(${T}, ${bubbleAlpha}) !important;
       border: 1px solid rgba(255, 255, 255, 0.14) !important;
       color: ${chatTextColor} !important;
     }
     .card.me, .card--text.me, .bubble-message.me, .msg-item .card.me {
-      background: linear-gradient(135deg, rgba(${overlayRgb}, ${bubbleMeAlpha}), rgba(28, 20, 52, ${bubbleMeAlpha})) !important;
+      background: rgba(${T}, ${bubbleMeAlpha}) !important;
       border: 1px solid ${borderColor} !important;
       color: ${chatTextColor} !important;
     }
@@ -653,8 +683,8 @@
     .link-preview-v2,
     .chat-input-link-preview,
     .file-item {
-      background: rgba(16, 20, 34, 0.88) !important;
-      background-color: rgba(16, 20, 34, 0.88) !important;
+      background: rgba(${T}, ${quoteA}) !important;
+      background-color: rgba(${T}, ${quoteA}) !important;
       border: 1px solid ${borderColor} !important;
       color: ${chatTextColor} !important;
     }
@@ -859,14 +889,22 @@
   function ensureDockDom() {
     if (!document.body || (appName !== 'discord' && appName !== 'zalo')) return;
     const isDiscord = appName === 'discord';
+    const DOCK_VER = '2';
     const bgKey = isDiscord ? 'discordCustomBg' : 'zaloCustomBg';
     const liveKey = isDiscord ? 'discordLiveVideo' : 'zaloLiveVideo';
     const dimKey = isDiscord ? 'discordDimming' : 'zaloDimming';
+    const brightKey = isDiscord ? 'discordBgBrightness' : 'zaloBgBrightness';
+    const glassKey = isDiscord ? 'discordGlassOpacity' : 'zaloGlassOpacity';
     const appTitle = isDiscord ? 'Discord' : 'Zalo';
 
     let dock = document.getElementById(DOCK_ID);
+    if (dock && dock.dataset.ver !== DOCK_VER) {
+      dock.remove();
+      dock = null;
+    }
     if (!dock) {
       dock = el('div', { id: DOCK_ID });
+      dock.dataset.ver = DOCK_VER;
       const panel = el('div', { id: 'agy-chat-panel' });
       const toggle = el('button', { id: 'agy-chat-toggle', type: 'button', title: `Đổi nền riêng cho ${appTitle}` }, `✦ Nền ${appTitle}`);
       toggle.addEventListener('click', () => {
@@ -887,6 +925,19 @@
       panel.appendChild(hd);
 
       const body = el('div', { class: 'agy-dp-body' });
+
+      // Presets
+      const rPre = el('div', { style: 'display:flex;gap:5px;' });
+      for (const [pLbl, pPatch] of [
+        ['Sáng trong', { [dimKey]: 18, [brightKey]: 115, [glassKey]: 28, chatBubbleOpacity: 50 }],
+        ['Cân bằng', { [dimKey]: 28, [brightKey]: 105, [glassKey]: 40, chatBubbleOpacity: 62 }],
+        ['Tối dễ đọc', { [dimKey]: 52, [brightKey]: 92, [glassKey]: 64, chatBubbleOpacity: 78 }],
+      ]) {
+        const pb = el('button', { class: 'agy-dp-btn', type: 'button', style: 'flex:1;' }, pLbl);
+        pb.addEventListener('click', () => saveChatPatch(pPatch));
+        rPre.appendChild(pb);
+      }
+      body.appendChild(rPre);
 
       // Row 1: Live Video toggle
       const rLive = el('label', { class: 'agy-dp-row', style: 'cursor:pointer;' });
@@ -913,31 +964,24 @@
       rText.appendChild(selText);
       body.appendChild(rText);
 
-      // Row 3: Dimming
-      const rDim = el('div', { style: 'display:flex;flex-direction:column;gap:3px;' });
-      const dimLbl = el('div', { class: 'agy-dp-row' });
-      dimLbl.appendChild(el('span', null, `Độ tối nền ${appTitle}`));
-      const dimValEl = el('span', { id: 'agy-dp-dim-val' }, `${dimPct}%`);
-      dimLbl.appendChild(dimValEl);
-      const rngDim = el('input', { type: 'range', id: 'agy-dp-dim', min: '15', max: '92', style: 'width:100%;' });
-      rngDim.addEventListener('input', () => { dimValEl.textContent = `${rngDim.value}%`; });
-      rngDim.addEventListener('change', () => saveChatPatch({ [dimKey]: parseInt(rngDim.value, 10) }));
-      rDim.appendChild(dimLbl);
-      rDim.appendChild(rngDim);
-      body.appendChild(rDim);
+      const addSliderRow = (label, id, valId, min, max, curVal, key) => {
+        const wrap = el('div', { style: 'display:flex;flex-direction:column;gap:3px;' });
+        const lbl = el('div', { class: 'agy-dp-row' });
+        lbl.appendChild(el('span', null, label));
+        const valEl = el('span', { id: valId }, `${curVal}%`);
+        lbl.appendChild(valEl);
+        const rng = el('input', { type: 'range', id, min: String(min), max: String(max), style: 'width:100%;' });
+        rng.addEventListener('input', () => { valEl.textContent = `${rng.value}%`; });
+        rng.addEventListener('change', () => saveChatPatch({ [key]: parseInt(rng.value, 10) }));
+        wrap.appendChild(lbl);
+        wrap.appendChild(rng);
+        body.appendChild(wrap);
+      };
 
-      // Row 4: Bubble Opacity
-      const rBub = el('div', { style: 'display:flex;flex-direction:column;gap:3px;' });
-      const bubLbl = el('div', { class: 'agy-dp-row' });
-      bubLbl.appendChild(el('span', null, 'Độ đậm khung chat'));
-      const bubValEl = el('span', { id: 'agy-dp-bub-val' }, `${bubblePct}%`);
-      bubLbl.appendChild(bubValEl);
-      const rngBub = el('input', { type: 'range', id: 'agy-dp-bub', min: '45', max: '95', style: 'width:100%;' });
-      rngBub.addEventListener('input', () => { bubValEl.textContent = `${rngBub.value}%`; });
-      rngBub.addEventListener('change', () => saveChatPatch({ chatBubbleOpacity: parseInt(rngBub.value, 10) }));
-      rBub.appendChild(bubLbl);
-      rBub.appendChild(rngBub);
-      body.appendChild(rBub);
+      addSliderRow('Độ sáng ảnh nền', 'agy-dp-bright', 'agy-dp-bright-val', 60, 150, bgBright, brightKey);
+      addSliderRow(`Lớp phủ tối ${appTitle}`, 'agy-dp-dim', 'agy-dp-dim-val', 0, 85, dimPct, dimKey);
+      addSliderRow('Độ đục khung UI', 'agy-dp-glass', 'agy-dp-glass-val', 10, 90, glassPct, glassKey);
+      addSliderRow('Độ đậm tin nhắn', 'agy-dp-bub', 'agy-dp-bub-val', 20, 92, bubblePct, 'chatBubbleOpacity');
 
       // Row 5: Pick local file + filter tabs
       const rTools = el('div', { class: 'agy-dp-row', style: 'gap:6px;' });
@@ -998,6 +1042,8 @@
       const curCustom = String(latest[bgKey] || '');
       const curLive = latest[liveKey] !== undefined ? latest[liveKey] === true : latest.chatLiveVideo !== false;
       const curDim = Number.isFinite(Number(latest[dimKey])) ? Number(latest[dimKey]) : dimPct;
+      const curBright = Number.isFinite(Number(latest[brightKey])) ? Number(latest[brightKey]) : bgBright;
+      const curGlass = Number.isFinite(Number(latest[glassKey])) ? Number(latest[glassKey]) : glassPct;
       const curBub = Number.isFinite(Number(latest.chatBubbleOpacity)) ? Number(latest.chatBubbleOpacity) : bubblePct;
       const curText = String(latest.chatTextColor || '#ffffff');
       const fMode = dock.dataset.filter || 'all';
@@ -1006,14 +1052,17 @@
       if (chkLive) chkLive.checked = curLive;
       const selText = document.getElementById('agy-dp-text');
       if (selText) selText.value = curText;
-      const rngDim = document.getElementById('agy-dp-dim');
-      const dimVal = document.getElementById('agy-dp-dim-val');
-      if (rngDim) rngDim.value = String(curDim);
-      if (dimVal) dimVal.textContent = `${curDim}%`;
-      const rngBub = document.getElementById('agy-dp-bub');
-      const bubVal = document.getElementById('agy-dp-bub-val');
-      if (rngBub) rngBub.value = String(curBub);
-      if (bubVal) bubVal.textContent = `${curBub}%`;
+      for (const [sId, vId, val] of [
+        ['agy-dp-bright', 'agy-dp-bright-val', curBright],
+        ['agy-dp-dim', 'agy-dp-dim-val', curDim],
+        ['agy-dp-glass', 'agy-dp-glass-val', curGlass],
+        ['agy-dp-bub', 'agy-dp-bub-val', curBub],
+      ]) {
+        const sEl = document.getElementById(sId);
+        const vEl = document.getElementById(vId);
+        if (sEl) sEl.value = String(val);
+        if (vEl) vEl.textContent = `${val}%`;
+      }
       const btnSync = document.getElementById('agy-dp-sync');
       if (btnSync) btnSync.classList.toggle('active', !curCustom);
 

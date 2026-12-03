@@ -130,10 +130,14 @@ fn default_config() -> Map<String, Value> {
     m.insert("zaloLiveVideo".into(), json!(true));
     m.insert("discordCustomBg".into(), json!(""));
     m.insert("zaloCustomBg".into(), json!(""));
-    m.insert("discordDimming".into(), json!(54));
-    m.insert("zaloDimming".into(), json!(54));
+    m.insert("discordDimming".into(), json!(24));
+    m.insert("zaloDimming".into(), json!(24));
+    m.insert("discordGlassOpacity".into(), json!(36));
+    m.insert("zaloGlassOpacity".into(), json!(36));
+    m.insert("discordBgBrightness".into(), json!(108));
+    m.insert("zaloBgBrightness".into(), json!(108));
     m.insert("chatTextColor".into(), json!("#ffffff"));
-    m.insert("chatBubbleOpacity".into(), json!(76));
+    m.insert("chatBubbleOpacity".into(), json!(58));
     m.insert("_studioSyncTs".into(), json!(0));
     m
 }

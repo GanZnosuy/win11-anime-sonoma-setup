@@ -247,7 +247,14 @@
       <div class="switch-row"><span>Đồng bộ nền &amp; kính mờ Zalo</span><label class="switch"><input type="checkbox" id="chkZalo" checked><span class="slider"></span></label></div>
       <div class="switch-row"><span>Nền động (Video) trên Zalo</span><label class="switch"><input type="checkbox" id="chkZaloLive" checked><span class="slider"></span></label></div>
       <div class="ctrl-group" style="padding: 10px 12px; border-radius: 10px; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(168, 85, 247, 0.24);">
-        <label style="color: #e9d5ff; font-weight: 700;">Đọc chữ &amp; độ tối riêng (Discord / Zalo)</label>
+        <label style="color: #e9d5ff; font-weight: 700;">Đọc chữ, độ sáng &amp; độ trong (Discord / Zalo)</label>
+        <label>Chế độ hiển thị nhanh</label>
+        <select id="selChatPreset" onchange="applyChatPreset(this.value)">
+          <option value="custom">Tùy chỉnh</option>
+          <option value="bright">Sáng trong (như Antigravity)</option>
+          <option value="balanced">Cân bằng</option>
+          <option value="dark">Tối dễ đọc</option>
+        </select>
         <label>Màu chữ đoạn chat</label>
         <select id="selChatTextColor">
           <option value="#ffffff">Trắng sắc nét (#FFFFFF — Dễ đọc nhất)</option>
@@ -255,12 +262,20 @@
           <option value="#e0f2fe">Xanh băng sáng (#E0F2FE)</option>
           <option value="#fce7f3">Hồng phấn sáng (#FCE7F3)</option>
         </select>
-        <label>Độ đậm khung tin nhắn <span id="valChatBubble" style="color: var(--secondary);">76%</span></label>
-        <div class="range-slider"><input type="range" id="rngChatBubble" min="45" max="95" value="76" oninput="document.getElementById('valChatBubble').textContent = this.value + '%';"></div>
-        <label>Độ tối nền Discord <span id="valDiscordDim" style="color: var(--secondary);">54%</span></label>
-        <div class="range-slider"><input type="range" id="rngDiscordDim" min="15" max="92" value="54" oninput="document.getElementById('valDiscordDim').textContent = this.value + '%';"></div>
-        <label>Độ tối nền Zalo <span id="valZaloDim" style="color: var(--secondary);">54%</span></label>
-        <div class="range-slider"><input type="range" id="rngZaloDim" min="15" max="92" value="54" oninput="document.getElementById('valZaloDim').textContent = this.value + '%';"></div>
+        <label>Độ sáng ảnh nền Discord <span id="valDiscordBright" style="color: var(--secondary);">108%</span></label>
+        <div class="range-slider"><input type="range" id="rngDiscordBright" min="60" max="150" value="108" oninput="document.getElementById('valDiscordBright').textContent = this.value + '%';"></div>
+        <label>Độ sáng ảnh nền Zalo <span id="valZaloBright" style="color: var(--secondary);">108%</span></label>
+        <div class="range-slider"><input type="range" id="rngZaloBright" min="60" max="150" value="108" oninput="document.getElementById('valZaloBright').textContent = this.value + '%';"></div>
+        <label>Lớp phủ tối Discord <span id="valDiscordDim" style="color: var(--secondary);">24%</span></label>
+        <div class="range-slider"><input type="range" id="rngDiscordDim" min="0" max="85" value="24" oninput="document.getElementById('valDiscordDim').textContent = this.value + '%';"></div>
+        <label>Lớp phủ tối Zalo <span id="valZaloDim" style="color: var(--secondary);">24%</span></label>
+        <div class="range-slider"><input type="range" id="rngZaloDim" min="0" max="85" value="24" oninput="document.getElementById('valZaloDim').textContent = this.value + '%';"></div>
+        <label>Độ đục khung UI Discord <span id="valDiscordGlass" style="color: var(--secondary);">36%</span></label>
+        <div class="range-slider"><input type="range" id="rngDiscordGlass" min="10" max="90" value="36" oninput="document.getElementById('valDiscordGlass').textContent = this.value + '%';"></div>
+        <label>Độ đục khung UI Zalo <span id="valZaloGlass" style="color: var(--secondary);">36%</span></label>
+        <div class="range-slider"><input type="range" id="rngZaloGlass" min="10" max="90" value="36" oninput="document.getElementById('valZaloGlass').textContent = this.value + '%';"></div>
+        <label>Độ đậm khung tin nhắn <span id="valChatBubble" style="color: var(--secondary);">58%</span></label>
+        <div class="range-slider"><input type="range" id="rngChatBubble" min="20" max="92" value="58" oninput="document.getElementById('valChatBubble').textContent = this.value + '%';"></div>
       </div>
       <div class="ctrl-group">
         <label>Lời chào màn hình chờ (mỗi dòng 1 câu)</label>
@@ -392,15 +407,19 @@
         document.getElementById('chkZalo').checked = currentConfig.zaloThemeEnabled !== false;
         document.getElementById('chkZaloLive').checked = currentConfig.zaloLiveVideo !== false;
         document.getElementById('selChatTextColor').value = currentConfig.chatTextColor || '#ffffff';
-        const cbVal = Number.isFinite(Number(currentConfig.chatBubbleOpacity)) ? Number(currentConfig.chatBubbleOpacity) : 76;
-        document.getElementById('rngChatBubble').value = cbVal;
-        document.getElementById('valChatBubble').textContent = cbVal + '%';
-        const dDim = Number.isFinite(Number(currentConfig.discordDimming)) ? Number(currentConfig.discordDimming) : 54;
-        document.getElementById('rngDiscordDim').value = dDim;
-        document.getElementById('valDiscordDim').textContent = dDim + '%';
-        const zDim = Number.isFinite(Number(currentConfig.zaloDimming)) ? Number(currentConfig.zaloDimming) : 54;
-        document.getElementById('rngZaloDim').value = zDim;
-        document.getElementById('valZaloDim').textContent = zDim + '%';
+        const setRng = (rId, vId, raw, fb) => {
+          const val = Number.isFinite(Number(raw)) ? Number(raw) : fb;
+          document.getElementById(rId).value = val;
+          document.getElementById(vId).textContent = val + '%';
+        };
+        setRng('rngDiscordBright', 'valDiscordBright', currentConfig.discordBgBrightness, 108);
+        setRng('rngZaloBright', 'valZaloBright', currentConfig.zaloBgBrightness, 108);
+        setRng('rngDiscordDim', 'valDiscordDim', currentConfig.discordDimming, 24);
+        setRng('rngZaloDim', 'valZaloDim', currentConfig.zaloDimming, 24);
+        setRng('rngDiscordGlass', 'valDiscordGlass', currentConfig.discordGlassOpacity, 36);
+        setRng('rngZaloGlass', 'valZaloGlass', currentConfig.zaloGlassOpacity, 36);
+        setRng('rngChatBubble', 'valChatBubble', currentConfig.chatBubbleOpacity, 58);
+        document.getElementById('selChatPreset').value = 'custom';
         document.getElementById('txtGreetings').value = (currentConfig.customGreetings || ['Chào chủ nhân, chủ nhân muốn hỏi gì nào']).join('\n');
         updateFontSample();
         updateActivePreview();
@@ -650,6 +669,29 @@
       if (res.ok) { showToast('Đã xóa ' + name); loadMedia(); }
     }
 
+    function applyChatPreset(mode) {
+      const presets = {
+        bright:   { bright: 115, dim: 18, glass: 28, bub: 50 },
+        balanced: { bright: 105, dim: 28, glass: 40, bub: 62 },
+        dark:     { bright: 92,  dim: 52, glass: 64, bub: 78 },
+      };
+      const p = presets[mode];
+      if (!p) return;
+      for (const [rId, vId, val] of [
+        ['rngDiscordBright', 'valDiscordBright', p.bright],
+        ['rngZaloBright', 'valZaloBright', p.bright],
+        ['rngDiscordDim', 'valDiscordDim', p.dim],
+        ['rngZaloDim', 'valZaloDim', p.dim],
+        ['rngDiscordGlass', 'valDiscordGlass', p.glass],
+        ['rngZaloGlass', 'valZaloGlass', p.glass],
+        ['rngChatBubble', 'valChatBubble', p.bub],
+      ]) {
+        document.getElementById(rId).value = val;
+        document.getElementById(vId).textContent = val + '%';
+      }
+      applySettings('✓ Đã áp dụng preset ' + (mode === 'bright' ? 'Sáng trong' : mode === 'balanced' ? 'Cân bằng' : 'Tối dễ đọc'));
+    }
+
     async function applySettings(customToast) {
       const chosenTheme = document.getElementById('selTheme').value;
       const payload = {
@@ -670,8 +712,12 @@
         zaloLiveVideo: document.getElementById('chkZaloLive').checked,
         discordCustomBg: currentConfig.discordCustomBg || '',
         zaloCustomBg: currentConfig.zaloCustomBg || '',
+        discordBgBrightness: parseInt(document.getElementById('rngDiscordBright').value, 10),
+        zaloBgBrightness: parseInt(document.getElementById('rngZaloBright').value, 10),
         discordDimming: parseInt(document.getElementById('rngDiscordDim').value, 10),
         zaloDimming: parseInt(document.getElementById('rngZaloDim').value, 10),
+        discordGlassOpacity: parseInt(document.getElementById('rngDiscordGlass').value, 10),
+        zaloGlassOpacity: parseInt(document.getElementById('rngZaloGlass').value, 10),
         chatTextColor: document.getElementById('selChatTextColor').value || '#ffffff',
         chatBubbleOpacity: parseInt(document.getElementById('rngChatBubble').value, 10),
         wpMode: document.getElementById('selWpMode').value || currentConfig.wpMode || 'video',
