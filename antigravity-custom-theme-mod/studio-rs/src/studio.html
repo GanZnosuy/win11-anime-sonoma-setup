@@ -243,7 +243,9 @@
       <div class="switch-row"><span>Hiệu ứng vẽ nét Sketch Reveal</span><label class="switch"><input type="checkbox" id="chkSketch" checked><span class="slider"></span></label></div>
       <div class="switch-row"><span>Âm thanh Voice khi hoàn thành Task</span><label class="switch"><input type="checkbox" id="chkVoice" checked><span class="slider"></span></label></div>
       <div class="switch-row"><span>Đồng bộ nền &amp; kính mờ Discord</span><label class="switch"><input type="checkbox" id="chkDiscord" checked><span class="slider"></span></label></div>
+      <div class="switch-row"><span>Nền động (Video) trên Discord</span><label class="switch"><input type="checkbox" id="chkDiscordLive" checked><span class="slider"></span></label></div>
       <div class="switch-row"><span>Đồng bộ nền &amp; kính mờ Zalo</span><label class="switch"><input type="checkbox" id="chkZalo" checked><span class="slider"></span></label></div>
+      <div class="switch-row"><span>Nền động (Video) trên Zalo</span><label class="switch"><input type="checkbox" id="chkZaloLive" checked><span class="slider"></span></label></div>
       <div class="ctrl-group" style="padding: 10px 12px; border-radius: 10px; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(168, 85, 247, 0.24);">
         <label style="color: #e9d5ff; font-weight: 700;">Đọc chữ &amp; độ tối riêng (Discord / Zalo)</label>
         <label>Màu chữ đoạn chat</label>
@@ -386,7 +388,9 @@
         document.getElementById('chkSketch').checked = currentConfig.sketchReveal !== false;
         document.getElementById('chkVoice').checked = currentConfig.taskVoiceEnabled !== false;
         document.getElementById('chkDiscord').checked = currentConfig.discordThemeEnabled !== false;
+        document.getElementById('chkDiscordLive').checked = currentConfig.discordLiveVideo !== false;
         document.getElementById('chkZalo').checked = currentConfig.zaloThemeEnabled !== false;
+        document.getElementById('chkZaloLive').checked = currentConfig.zaloLiveVideo !== false;
         document.getElementById('selChatTextColor').value = currentConfig.chatTextColor || '#ffffff';
         const cbVal = Number.isFinite(Number(currentConfig.chatBubbleOpacity)) ? Number(currentConfig.chatBubbleOpacity) : 76;
         document.getElementById('rngChatBubble').value = cbVal;
@@ -661,7 +665,9 @@
         sketchReveal: document.getElementById('chkSketch').checked,
         taskVoiceEnabled: document.getElementById('chkVoice').checked,
         discordThemeEnabled: document.getElementById('chkDiscord').checked,
+        discordLiveVideo: document.getElementById('chkDiscordLive').checked,
         zaloThemeEnabled: document.getElementById('chkZalo').checked,
+        zaloLiveVideo: document.getElementById('chkZaloLive').checked,
         discordCustomBg: currentConfig.discordCustomBg || '',
         zaloCustomBg: currentConfig.zaloCustomBg || '',
         discordDimming: parseInt(document.getElementById('rngDiscordDim').value, 10),

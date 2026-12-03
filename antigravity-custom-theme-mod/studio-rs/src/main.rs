@@ -126,6 +126,8 @@ fn default_config() -> Map<String, Value> {
     m.insert("bootAvatarUrl".into(), json!(""));
     m.insert("discordThemeEnabled".into(), json!(true));
     m.insert("zaloThemeEnabled".into(), json!(true));
+    m.insert("discordLiveVideo".into(), json!(true));
+    m.insert("zaloLiveVideo".into(), json!(true));
     m.insert("discordCustomBg".into(), json!(""));
     m.insert("zaloCustomBg".into(), json!(""));
     m.insert("discordDimming".into(), json!(54));

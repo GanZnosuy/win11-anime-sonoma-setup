@@ -5,11 +5,13 @@
   const STYLE_ID = 'agy-chat-theme-style';
   const BG_ID = 'agy-chat-live-bg';
   const FONT_STYLE_ID = 'agy-chat-font-style';
+  const DOCK_ID = 'agy-chat-dock';
 
   const appName = String(ctx.app || '').toLowerCase();
   const cfg = ctx.config || {};
   const themes = ctx.themes || {};
   const mediaBase = String(ctx.mediaBase || '').replace(/\/+$/, '');
+  const mediaList = Array.isArray(ctx.mediaList) ? ctx.mediaList : [];
 
   const enabledForApp =
     appName === 'discord'
@@ -23,6 +25,8 @@
     if (st) st.remove();
     const fs = document.getElementById(FONT_STYLE_ID);
     if (fs) fs.remove();
+    const dock = document.getElementById(DOCK_ID);
+    if (dock) dock.remove();
     const bg = document.getElementById(BG_ID);
     if (bg) {
       const v = bg.querySelector('video');
@@ -75,7 +79,11 @@
 
   const wpEnabled = cfg.wpEnabled !== false;
   const wpMode = cfg.wpMode === 'image' ? 'image' : 'video';
-  const liveVideo = cfg.chatLiveVideo === true;
+  const liveVideo = appName === 'discord'
+    ? (cfg.discordLiveVideo !== undefined ? cfg.discordLiveVideo === true : cfg.chatLiveVideo !== false)
+    : appName === 'zalo'
+      ? (cfg.zaloLiveVideo !== undefined ? cfg.zaloLiveVideo === true : cfg.chatLiveVideo !== false)
+      : (cfg.chatLiveVideo !== false);
   const rawVideo = cfg.customVideo || theme.wallpaperVideo || '';
   const rawImage = cfg.customWp || theme.wallpaper || '';
   const appCustomBg =
@@ -481,6 +489,7 @@
     [class*="message_"]:hover {
       background: rgba(16, 18, 32, ${bubbleMeAlpha}) !important;
     }
+    [class*="message_"], [class*="contents_"],
     [class*="markup_"], [class*="messageContent_"],
     [class*="repliedTextPreview_"], [class*="embedDescription_"] {
       color: ${chatTextColor} !important;
@@ -556,14 +565,38 @@
       --input-field-bg-filled: rgba(10, 12, 22, 0.80) !important;
       --input-field-bg-filled-hover: rgba(16, 18, 32, 0.88) !important;
       --N0: rgba(10, 10, 18, 0.62) !important;
+      --N5: rgba(12, 14, 24, 0.65) !important;
       --N10: rgba(12, 14, 24, 0.68) !important;
+      --N15: rgba(16, 20, 34, 0.84) !important;
       --N20: rgba(14, 16, 28, 0.74) !important;
+      --N25: rgba(20, 24, 40, 0.78) !important;
+      --N30: rgba(24, 28, 46, 0.80) !important;
+      --N40: rgba(148, 163, 184, 0.35) !important;
       --N50: ${chatMutedColor} !important;
       --N60: ${chatMutedColor} !important;
       --N70: ${chatSubColor} !important;
       --N80: ${chatSubColor} !important;
       --N90: ${chatTextColor} !important;
+      --N100: ${chatTextColor} !important;
+      --N200: ${chatTextColor} !important;
+      --N300: ${chatTextColor} !important;
+      --N350: #ffffff !important;
+      --NG10: rgba(14, 18, 30, 0.76) !important;
+      --NG15: rgba(18, 22, 36, 0.80) !important;
+      --NG20: rgba(22, 26, 42, 0.82) !important;
+      --NG50: ${chatMutedColor} !important;
+      --NG60: ${chatMutedColor} !important;
+      --NG70: ${chatSubColor} !important;
+      --NG80: ${chatTextColor} !important;
+      --NG90: #ffffff !important;
+      --NG100: #ffffff !important;
       --white: rgba(10, 10, 18, 0.62) !important;
+      --white-message: rgba(12, 14, 24, ${bubbleAlpha}) !important;
+      --white-message-selected: rgba(28, 32, 54, 0.86) !important;
+      --white-quote: rgba(16, 20, 34, 0.88) !important;
+      --white-quote-selected: rgba(24, 28, 48, 0.92) !important;
+      --white-trans: rgba(12, 14, 24, 0.56) !important;
+      --white300: rgba(12, 14, 24, 0.78) !important;
       --background: transparent !important;
       --layer-background-subtile: rgba(10, 10, 18, 0.64) !important;
     }
@@ -610,6 +643,34 @@
       border: 1px solid ${borderColor} !important;
       color: ${chatTextColor} !important;
     }
+    .message-quote-fragment__container,
+    .message-quote-fragment__container--white,
+    [class*="message-quote-fragment"],
+    [class*="quote-banner"],
+    .card--quote,
+    .reply-message,
+    .composer-quote,
+    .link-preview-v2,
+    .chat-input-link-preview,
+    .file-item {
+      background: rgba(16, 20, 34, 0.88) !important;
+      background-color: rgba(16, 20, 34, 0.88) !important;
+      border: 1px solid ${borderColor} !important;
+      color: ${chatTextColor} !important;
+    }
+    [class*="message-quote-fragment"] *,
+    [class*="quote-banner"] *,
+    .card--quote *,
+    .reply-message *,
+    .link-preview-v2 * {
+      color: ${chatTextColor} !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
+    }
+    [class*="message-quote-fragment"] [class*="content"],
+    [class*="message-quote-fragment"] [class*="desc"],
+    .link-preview-v2 [class*="desc"] {
+      color: ${chatSubColor} !important;
+    }
     .card .text, .card--text .text, .bubble-message .text, .msg-item .text,
     .conv-item-title, .conv-item-body, .header-title, #richInput, .rich-input,
     .chat-onboard, .chat-onboard span, .chat-onboard div {
@@ -631,6 +692,133 @@
     ${fontRule}
   `;
 
+  const dockCss = `
+    #${DOCK_ID} {
+      position: fixed;
+      right: 16px;
+      bottom: 76px;
+      z-index: 2147483000;
+      font-family: 'Quicksand', 'Segoe UI', sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 8px;
+      pointer-events: none;
+    }
+    #${DOCK_ID} * { box-sizing: border-box; text-shadow: none !important; }
+    #agy-chat-toggle {
+      pointer-events: auto;
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid ${borderColor};
+      background: rgba(12, 14, 26, 0.88);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45);
+      opacity: 0.78;
+      transition: opacity 0.15s ease, transform 0.15s ease;
+    }
+    #agy-chat-toggle:hover { opacity: 1; transform: translateY(-1px); border-color: ${primary}; }
+    #agy-chat-panel {
+      pointer-events: auto;
+      width: 330px;
+      max-height: 72vh;
+      background: rgba(11, 13, 24, 0.96);
+      border: 1px solid ${borderColor};
+      border-radius: 14px;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.65);
+      color: #f8fafc;
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    #agy-chat-panel.open { display: flex; }
+    .agy-dp-hd {
+      padding: 10px 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .agy-dp-body {
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      overflow-y: auto;
+      font-size: 12px;
+    }
+    .agy-dp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .agy-dp-btn {
+      padding: 5px 10px;
+      border-radius: 7px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.08);
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .agy-dp-btn:hover { border-color: ${primary}; background: rgba(168, 85, 247, 0.25); }
+    .agy-dp-btn.active { border-color: ${primary}; background: rgba(168, 85, 247, 0.35); color: #fff; }
+    .agy-dp-sel {
+      background: rgba(5, 7, 15, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #f8fafc;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      outline: none;
+    }
+    .agy-dp-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 220px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+    .agy-dp-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.04);
+      cursor: pointer;
+      font-size: 11.5px;
+      color: #e2e8f0;
+      text-align: left;
+    }
+    .agy-dp-item:hover { border-color: ${primary}; background: rgba(255, 255, 255, 0.09); }
+    .agy-dp-item.active { border-color: ${primary}; background: rgba(168, 85, 247, 0.24); color: #fff; font-weight: 700; }
+    .agy-dp-tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #bae6fd;
+      flex-shrink: 0;
+    }
+    .agy-dp-tag.vid { background: rgba(168, 85, 247, 0.26); color: #e9d5ff; }
+  `;
+
   function ensureStyleEl() {
     const host = document.head || document.documentElement;
     if (!host) return false;
@@ -640,8 +828,220 @@
       st.id = STYLE_ID;
       host.appendChild(st);
     }
-    st.textContent = appName === 'discord' ? discordCss : zaloCss;
+    st.textContent = (appName === 'discord' ? discordCss : zaloCss) + '\n' + dockCss;
     return true;
+  }
+
+  function saveChatPatch(patch) {
+    try {
+      const latestCtx = window.__AGY_CHAT_CTX__ || {};
+      latestCtx.config = Object.assign({}, latestCtx.config || {}, patch);
+      window.__AGY_CHAT_CTX__ = latestCtx;
+      if (typeof window.agySaveThemeConfig === 'function') {
+        window.agySaveThemeConfig(JSON.stringify(patch));
+      }
+    } catch (_) {}
+  }
+
+  function el(tag, attrs, text) {
+    const node = document.createElement(tag);
+    if (attrs) {
+      for (const [k, v] of Object.entries(attrs)) {
+        if (k === 'class') node.className = v;
+        else if (k === 'style') node.style.cssText = v;
+        else node.setAttribute(k, v);
+      }
+    }
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function ensureDockDom() {
+    if (!document.body || (appName !== 'discord' && appName !== 'zalo')) return;
+    const isDiscord = appName === 'discord';
+    const bgKey = isDiscord ? 'discordCustomBg' : 'zaloCustomBg';
+    const liveKey = isDiscord ? 'discordLiveVideo' : 'zaloLiveVideo';
+    const dimKey = isDiscord ? 'discordDimming' : 'zaloDimming';
+    const appTitle = isDiscord ? 'Discord' : 'Zalo';
+
+    let dock = document.getElementById(DOCK_ID);
+    if (!dock) {
+      dock = el('div', { id: DOCK_ID });
+      const panel = el('div', { id: 'agy-chat-panel' });
+      const toggle = el('button', { id: 'agy-chat-toggle', type: 'button', title: `Đổi nền riêng cho ${appTitle}` }, `✦ Nền ${appTitle}`);
+      toggle.addEventListener('click', () => {
+        panel.classList.toggle('open');
+      });
+
+      const hd = el('div', { class: 'agy-dp-hd' });
+      const hdTitle = el('span', null, `Nền riêng · ${appTitle}`);
+      const hdActions = el('div', { style: 'display:flex;gap:6px;align-items:center;' });
+      const btnSync = el('button', { class: 'agy-dp-btn', id: 'agy-dp-sync', type: 'button', title: 'Theo Antigravity' }, 'Theo app chính');
+      btnSync.addEventListener('click', () => saveChatPatch({ [bgKey]: '' }));
+      const btnClose = el('button', { class: 'agy-dp-btn', type: 'button' }, '×');
+      btnClose.addEventListener('click', () => panel.classList.remove('open'));
+      hdActions.appendChild(btnSync);
+      hdActions.appendChild(btnClose);
+      hd.appendChild(hdTitle);
+      hd.appendChild(hdActions);
+      panel.appendChild(hd);
+
+      const body = el('div', { class: 'agy-dp-body' });
+
+      // Row 1: Live Video toggle
+      const rLive = el('label', { class: 'agy-dp-row', style: 'cursor:pointer;' });
+      rLive.appendChild(el('span', null, 'Nền động (Video)'));
+      const chkLive = el('input', { type: 'checkbox', id: 'agy-dp-live' });
+      chkLive.addEventListener('change', () => saveChatPatch({ [liveKey]: chkLive.checked }));
+      rLive.appendChild(chkLive);
+      body.appendChild(rLive);
+
+      // Row 2: Text Color
+      const rText = el('div', { class: 'agy-dp-row' });
+      rText.appendChild(el('span', null, 'Màu chữ chat'));
+      const selText = el('select', { class: 'agy-dp-sel', id: 'agy-dp-text' });
+      for (const [val, lbl] of [
+        ['#ffffff', 'Trắng nét (#FFF)'],
+        ['#fef3c7', 'Kem ấm (#FEF3C7)'],
+        ['#e0f2fe', 'Xanh sáng (#E0F2FE)'],
+        ['#fce7f3', 'Hồng sáng (#FCE7F3)'],
+      ]) {
+        const opt = el('option', { value: val }, lbl);
+        selText.appendChild(opt);
+      }
+      selText.addEventListener('change', () => saveChatPatch({ chatTextColor: selText.value }));
+      rText.appendChild(selText);
+      body.appendChild(rText);
+
+      // Row 3: Dimming
+      const rDim = el('div', { style: 'display:flex;flex-direction:column;gap:3px;' });
+      const dimLbl = el('div', { class: 'agy-dp-row' });
+      dimLbl.appendChild(el('span', null, `Độ tối nền ${appTitle}`));
+      const dimValEl = el('span', { id: 'agy-dp-dim-val' }, `${dimPct}%`);
+      dimLbl.appendChild(dimValEl);
+      const rngDim = el('input', { type: 'range', id: 'agy-dp-dim', min: '15', max: '92', style: 'width:100%;' });
+      rngDim.addEventListener('input', () => { dimValEl.textContent = `${rngDim.value}%`; });
+      rngDim.addEventListener('change', () => saveChatPatch({ [dimKey]: parseInt(rngDim.value, 10) }));
+      rDim.appendChild(dimLbl);
+      rDim.appendChild(rngDim);
+      body.appendChild(rDim);
+
+      // Row 4: Bubble Opacity
+      const rBub = el('div', { style: 'display:flex;flex-direction:column;gap:3px;' });
+      const bubLbl = el('div', { class: 'agy-dp-row' });
+      bubLbl.appendChild(el('span', null, 'Độ đậm khung chat'));
+      const bubValEl = el('span', { id: 'agy-dp-bub-val' }, `${bubblePct}%`);
+      bubLbl.appendChild(bubValEl);
+      const rngBub = el('input', { type: 'range', id: 'agy-dp-bub', min: '45', max: '95', style: 'width:100%;' });
+      rngBub.addEventListener('input', () => { bubValEl.textContent = `${rngBub.value}%`; });
+      rngBub.addEventListener('change', () => saveChatPatch({ chatBubbleOpacity: parseInt(rngBub.value, 10) }));
+      rBub.appendChild(bubLbl);
+      rBub.appendChild(rngBub);
+      body.appendChild(rBub);
+
+      // Row 5: Pick local file + filter tabs
+      const rTools = el('div', { class: 'agy-dp-row', style: 'gap:6px;' });
+      const fileInp = el('input', { type: 'file', id: 'agy-dp-file', accept: 'video/*,image/*', style: 'display:none;' });
+      const btnUpload = el('button', { class: 'agy-dp-btn', type: 'button', style: 'flex:1;' }, '+ Chọn ảnh / video từ máy');
+      btnUpload.addEventListener('click', () => fileInp.click());
+      fileInp.addEventListener('change', async () => {
+        const f = fileInp.files && fileInp.files[0];
+        if (!f || !mediaBase) return;
+        btnUpload.textContent = 'Đang tải...';
+        try {
+          const resp = await fetch(`${mediaBase}/upload?name=${encodeURIComponent(f.name)}`, {
+            method: 'POST',
+            body: f,
+          });
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data && data.url) {
+              const patch = { [bgKey]: data.url };
+              if (data.kind === 'video') patch[liveKey] = true;
+              saveChatPatch(patch);
+            }
+          }
+        } catch (_) {}
+        btnUpload.textContent = '+ Chọn ảnh / video từ máy';
+        fileInp.value = '';
+      });
+      rTools.appendChild(fileInp);
+      rTools.appendChild(btnUpload);
+      body.appendChild(rTools);
+
+      const rTabs = el('div', { style: 'display:flex;gap:5px;' });
+      for (const [fKey, fLbl] of [['all', 'Tất cả'], ['video', 'Video động'], ['image', 'Ảnh tĩnh']]) {
+        const tb = el('button', { class: 'agy-dp-btn', type: 'button', 'data-filter': fKey, style: 'flex:1;' }, fLbl);
+        tb.addEventListener('click', () => {
+          dock.dataset.filter = fKey;
+          syncDockState();
+        });
+        rTabs.appendChild(tb);
+      }
+      body.appendChild(rTabs);
+
+      const listEl = el('div', { class: 'agy-dp-list', id: 'agy-dp-list' });
+      body.appendChild(listEl);
+
+      panel.appendChild(body);
+      dock.appendChild(panel);
+      dock.appendChild(toggle);
+      dock.dataset.filter = 'all';
+      document.body.appendChild(dock);
+    }
+
+    function syncDockState() {
+      const latest = (window.__AGY_CHAT_CTX__ && window.__AGY_CHAT_CTX__.config) || cfg;
+      const activeList = (window.__AGY_CHAT_CTX__ && Array.isArray(window.__AGY_CHAT_CTX__.mediaList))
+        ? window.__AGY_CHAT_CTX__.mediaList
+        : mediaList;
+      const curCustom = String(latest[bgKey] || '');
+      const curLive = latest[liveKey] !== undefined ? latest[liveKey] === true : latest.chatLiveVideo !== false;
+      const curDim = Number.isFinite(Number(latest[dimKey])) ? Number(latest[dimKey]) : dimPct;
+      const curBub = Number.isFinite(Number(latest.chatBubbleOpacity)) ? Number(latest.chatBubbleOpacity) : bubblePct;
+      const curText = String(latest.chatTextColor || '#ffffff');
+      const fMode = dock.dataset.filter || 'all';
+
+      const chkLive = document.getElementById('agy-dp-live');
+      if (chkLive) chkLive.checked = curLive;
+      const selText = document.getElementById('agy-dp-text');
+      if (selText) selText.value = curText;
+      const rngDim = document.getElementById('agy-dp-dim');
+      const dimVal = document.getElementById('agy-dp-dim-val');
+      if (rngDim) rngDim.value = String(curDim);
+      if (dimVal) dimVal.textContent = `${curDim}%`;
+      const rngBub = document.getElementById('agy-dp-bub');
+      const bubVal = document.getElementById('agy-dp-bub-val');
+      if (rngBub) rngBub.value = String(curBub);
+      if (bubVal) bubVal.textContent = `${curBub}%`;
+      const btnSync = document.getElementById('agy-dp-sync');
+      if (btnSync) btnSync.classList.toggle('active', !curCustom);
+
+      dock.querySelectorAll('[data-filter]').forEach((b) => {
+        b.classList.toggle('active', b.getAttribute('data-filter') === fMode);
+      });
+
+      const listEl = document.getElementById('agy-dp-list');
+      if (!listEl) return;
+      listEl.textContent = '';
+      const filtered = activeList.filter((it) => fMode === 'all' || it.kind === fMode);
+      for (const item of filtered) {
+        const isAct = curCustom === item.url;
+        const btn = el('button', { class: `agy-dp-item${isAct ? ' active' : ''}`, type: 'button', title: item.name });
+        const nameSpan = el('span', { style: 'overflow:hidden;text-overflow:ellipsis;white-space:nowrap;' }, (isAct ? '✓ ' : '') + item.name);
+        const tagSpan = el('span', { class: `agy-dp-tag${item.kind === 'video' ? ' vid' : ''}` }, item.kind === 'video' ? 'VIDEO' : 'IMG');
+        btn.appendChild(nameSpan);
+        btn.appendChild(tagSpan);
+        btn.addEventListener('click', () => {
+          const patch = { [bgKey]: item.url };
+          if (item.kind === 'video') patch[liveKey] = true;
+          saveChatPatch(patch);
+        });
+        listEl.appendChild(btn);
+      }
+    }
+
+    syncDockState();
   }
 
   function ensureObserver() {
@@ -653,6 +1053,9 @@
         timer = null;
         if (document.body && !document.getElementById(BG_ID)) {
           ensureBackdropDom();
+        }
+        if (document.body && !document.getElementById(DOCK_ID)) {
+          ensureDockDom();
         }
         if (!document.getElementById(STYLE_ID)) {
           ensureStyleEl();
@@ -666,6 +1069,7 @@
   function applyDom() {
     ensureStyleEl();
     ensureBackdropDom();
+    ensureDockDom();
     ensureObserver();
   }
 

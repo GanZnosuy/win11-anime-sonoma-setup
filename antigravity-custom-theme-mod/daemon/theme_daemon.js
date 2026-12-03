@@ -564,6 +564,50 @@ function buildInjectedSource() {
     return `window.__AGY_MEDIA_BASE_URL__ = ${JSON.stringify(mediaBase)};\nwindow.__AGY_INITIAL_CONFIG__ = ${cfgJson};\nwindow.__AGY_USER_MEDIA__ = ${mediaListJson};\n${payloadCode}`;
 }
 
+function scanAllChatMedia() {
+    const out = [];
+    const seen = new Set();
+    const pushDir = (dirPath, prefix, sourceLabel) => {
+        if (!dirPath || !fs.existsSync(dirPath)) return;
+        let entries = [];
+        try {
+            entries = fs.readdirSync(dirPath, { withFileTypes: true });
+        } catch (_) {
+            return;
+        }
+        for (const entry of entries) {
+            if (!entry.isFile()) continue;
+            const kind = getMediaKind(entry.name);
+            if (kind !== 'video' && kind !== 'image') continue;
+            const url = `${prefix}/${encodeURIComponent(entry.name)}`;
+            if (seen.has(url)) continue;
+            seen.add(url);
+            out.push({
+                url,
+                name: stripMediaTimestamp(entry.name),
+                kind,
+                source: sourceLabel,
+            });
+        }
+    };
+    const um = scanUserMedia();
+    for (const v of um.videos) {
+        if (!seen.has(v.url)) {
+            seen.add(v.url);
+            out.push({ url: v.url, name: v.name, kind: 'video', source: 'Tải lên' });
+        }
+    }
+    for (const i of um.images) {
+        if (!seen.has(i.url)) {
+            seen.add(i.url);
+            out.push({ url: i.url, name: i.name, kind: 'image', source: 'Tải lên' });
+        }
+    }
+    pushDir(DOWNLOADS_VIDEO_DIR, 'downloads_video', 'Downloads/Video');
+    pushDir(THEMES_ASSETS_DIR, 'assets', 'Gốc');
+    return out;
+}
+
 function buildChatInjectedSource(appName) {
     if (!fs.existsSync(CHAT_PAYLOAD_PATH)) return null;
     const cfg = readConfig();
@@ -574,7 +618,8 @@ function buildChatInjectedSource(appName) {
         }
     } catch (_) {}
     const mediaBase = mediaPort ? `http://127.0.0.1:${mediaPort}` : '';
-    const ctx = JSON.stringify({ app: appName, mediaBase, config: cfg, themes });
+    const mediaList = scanAllChatMedia();
+    const ctx = JSON.stringify({ app: appName, mediaBase, config: cfg, themes, mediaList });
     const code = fs.readFileSync(CHAT_PAYLOAD_PATH, 'utf8');
     return `window.__AGY_CHAT_CTX__ = ${ctx};\n${code}`;
 }
@@ -786,7 +831,7 @@ async function scanPages() {
                 return url.includes('discord.com');
             },
             () => buildChatInjectedSource('discord'),
-            false,
+            true,
             'discord',
         );
 
@@ -800,7 +845,7 @@ async function scanPages() {
                 return url.includes('pc-dist/index.html');
             },
             () => buildChatInjectedSource('zalo'),
-            false,
+            true,
             'zalo',
         );
     } finally {
