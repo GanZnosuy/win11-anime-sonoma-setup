@@ -159,8 +159,8 @@
     .media-meta { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
     .media-title { font-size: 12.5px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: #fff; }
     .media-sub { font-size: 11px; color: var(--text-muted); display: flex; justify-content: space-between; }
-    .media-actions { display: flex; gap: 6px; margin-top: 4px; }
-    .media-btn { flex: 1; padding: 5px; font-size: 11.5px; font-weight: 600; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.08); color: #fff; cursor: pointer; text-align: center; }
+    .media-actions { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 4px; }
+    .media-btn { flex: 1 1 auto; min-width: 54px; padding: 5px 6px; font-size: 11px; font-weight: 600; border-radius: 6px; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.08); color: #fff; cursor: pointer; text-align: center; }
     .media-btn:hover { background: var(--primary); color: #0b0f19; border-color: var(--primary); }
     .media-btn.danger:hover { background: #ef4444; color: #fff; border-color: #ef4444; }
     .preview-box { border-radius: 14px; overflow: hidden; border: 1px solid var(--card-border); position: relative; height: 230px; background: #000; }
@@ -244,6 +244,22 @@
       <div class="switch-row"><span>Âm thanh Voice khi hoàn thành Task</span><label class="switch"><input type="checkbox" id="chkVoice" checked><span class="slider"></span></label></div>
       <div class="switch-row"><span>Đồng bộ nền &amp; kính mờ Discord</span><label class="switch"><input type="checkbox" id="chkDiscord" checked><span class="slider"></span></label></div>
       <div class="switch-row"><span>Đồng bộ nền &amp; kính mờ Zalo</span><label class="switch"><input type="checkbox" id="chkZalo" checked><span class="slider"></span></label></div>
+      <div class="ctrl-group" style="padding: 10px 12px; border-radius: 10px; background: rgba(15, 23, 42, 0.55); border: 1px solid rgba(168, 85, 247, 0.24);">
+        <label style="color: #e9d5ff; font-weight: 700;">Đọc chữ &amp; độ tối riêng (Discord / Zalo)</label>
+        <label>Màu chữ đoạn chat</label>
+        <select id="selChatTextColor">
+          <option value="#ffffff">Trắng sắc nét (#FFFFFF — Dễ đọc nhất)</option>
+          <option value="#fef3c7">Kem ấm nhẹ (#FEF3C7 — Dịu mắt)</option>
+          <option value="#e0f2fe">Xanh băng sáng (#E0F2FE)</option>
+          <option value="#fce7f3">Hồng phấn sáng (#FCE7F3)</option>
+        </select>
+        <label>Độ đậm khung tin nhắn <span id="valChatBubble" style="color: var(--secondary);">76%</span></label>
+        <div class="range-slider"><input type="range" id="rngChatBubble" min="45" max="95" value="76" oninput="document.getElementById('valChatBubble').textContent = this.value + '%';"></div>
+        <label>Độ tối nền Discord <span id="valDiscordDim" style="color: var(--secondary);">54%</span></label>
+        <div class="range-slider"><input type="range" id="rngDiscordDim" min="15" max="92" value="54" oninput="document.getElementById('valDiscordDim').textContent = this.value + '%';"></div>
+        <label>Độ tối nền Zalo <span id="valZaloDim" style="color: var(--secondary);">54%</span></label>
+        <div class="range-slider"><input type="range" id="rngZaloDim" min="15" max="92" value="54" oninput="document.getElementById('valZaloDim').textContent = this.value + '%';"></div>
+      </div>
       <div class="ctrl-group">
         <label>Lời chào màn hình chờ (mỗi dòng 1 câu)</label>
         <textarea id="txtGreetings" rows="2" style="background: rgba(0, 0, 0, 0.45); border: 1px solid rgba(255, 255, 255, 0.14); color: #fff; padding: 8px 10px; border-radius: 9px; font-family: inherit; font-size: 13px; resize: vertical; outline: none;">Chào chủ nhân, chủ nhân muốn hỏi gì nào</textarea>
@@ -281,6 +297,17 @@
           <input type="text" id="inpBootUser" placeholder="Tên hiển thị (vd: Vương)" style="width:140px;padding:5px 9px;font-size:12px;">
           <input type="password" id="inpBootPin" placeholder="Đổi mã PIN mới..." style="width:140px;padding:5px 9px;font-size:12px;">
           <button class="tab-btn" onclick="saveBootSecurity(true)">Lưu PIN &amp; Tên</button>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;padding:11px 14px;border-radius:12px;background:rgba(20,16,38,0.72);border:1px solid rgba(168,85,247,0.30);margin-bottom:16px;">
+        <div style="font-size:12.5px;font-weight:700;color:#e9d5ff;">Nền riêng từng ứng dụng (Chọn ở thẻ ảnh/video bên dưới)</div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;">
+          <span style="color:#c7d2fe;">Discord: <strong id="discordBgLabel" style="color:#fff;">Theo Antigravity</strong></span>
+          <button class="tab-btn" style="padding:4px 10px;font-size:11px;" onclick="setChatAppWallpaper('discord', '')">Theo Antigravity</button>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:12px;">
+          <span style="color:#bae6fd;">Zalo: <strong id="zaloBgLabel" style="color:#fff;">Theo Antigravity</strong></span>
+          <button class="tab-btn" style="padding:4px 10px;font-size:11px;" onclick="setChatAppWallpaper('zalo', '')">Theo Antigravity</button>
         </div>
       </div>
       <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
@@ -360,9 +387,20 @@
         document.getElementById('chkVoice').checked = currentConfig.taskVoiceEnabled !== false;
         document.getElementById('chkDiscord').checked = currentConfig.discordThemeEnabled !== false;
         document.getElementById('chkZalo').checked = currentConfig.zaloThemeEnabled !== false;
+        document.getElementById('selChatTextColor').value = currentConfig.chatTextColor || '#ffffff';
+        const cbVal = Number.isFinite(Number(currentConfig.chatBubbleOpacity)) ? Number(currentConfig.chatBubbleOpacity) : 76;
+        document.getElementById('rngChatBubble').value = cbVal;
+        document.getElementById('valChatBubble').textContent = cbVal + '%';
+        const dDim = Number.isFinite(Number(currentConfig.discordDimming)) ? Number(currentConfig.discordDimming) : 54;
+        document.getElementById('rngDiscordDim').value = dDim;
+        document.getElementById('valDiscordDim').textContent = dDim + '%';
+        const zDim = Number.isFinite(Number(currentConfig.zaloDimming)) ? Number(currentConfig.zaloDimming) : 54;
+        document.getElementById('rngZaloDim').value = zDim;
+        document.getElementById('valZaloDim').textContent = zDim + '%';
         document.getElementById('txtGreetings').value = (currentConfig.customGreetings || ['Chào chủ nhân, chủ nhân muốn hỏi gì nào']).join('\n');
         updateFontSample();
         updateActivePreview();
+        updateChatBgStatus();
       } catch (e) { showToast('Lỗi khi tải cấu hình'); }
     }
 
@@ -414,6 +452,22 @@
       txt.textContent = url
         ? ('Nền riêng Boot: ' + url.split('/').pop())
         : ('Đang đồng bộ theo nền app: ' + (activeUrl ? activeUrl.split('/').pop() : 'Mặc định'));
+    }
+
+    function updateChatBgStatus() {
+      const dEl = document.getElementById('discordBgLabel');
+      const zEl = document.getElementById('zaloBgLabel');
+      if (dEl) dEl.textContent = currentConfig.discordCustomBg ? currentConfig.discordCustomBg.split('/').pop() : 'Theo Antigravity';
+      if (zEl) zEl.textContent = currentConfig.zaloCustomBg ? currentConfig.zaloCustomBg.split('/').pop() : 'Theo Antigravity';
+    }
+
+    async function setChatAppWallpaper(app, url) {
+      if (app === 'discord') currentConfig.discordCustomBg = url || '';
+      else if (app === 'zalo') currentConfig.zaloCustomBg = url || '';
+      updateChatBgStatus();
+      renderMedia();
+      const label = app === 'discord' ? 'Discord' : 'Zalo';
+      await applySettings(url ? ('✓ Đã đặt nền riêng ' + label + ': ' + url.split('/').pop()) : ('✓ Đã đồng bộ ' + label + ' theo Antigravity'));
     }
 
     async function setBootWallpaper(url, kind) {
@@ -534,13 +588,15 @@
       grid.innerHTML = filtered.map(item => {
         const isLive = currentConfig.customVideo === item.url || currentConfig.customWp === item.url;
         const isBoot = (currentConfig.bootWpUrl && currentConfig.bootWpUrl === item.url) || (!currentConfig.bootWpUrl && isLive);
+        const isDiscordBg = currentConfig.discordCustomBg && currentConfig.discordCustomBg === item.url;
+        const isZaloBg = currentConfig.zaloCustomBg && currentConfig.zaloCustomBg === item.url;
         const mediaSrc = '/media/' + item.url;
         const thumbSrc = '/thumb/' + item.url;
         let thumbHtml = item.kind === 'video'
           ? `<div style="position:relative;height:145px;background:#090b12;" onmouseenter="hoverPlayVideo(this, '${mediaSrc}')" onmouseleave="hoverStopVideo(this)"><img class="media-thumb" loading="lazy" decoding="async" src="${thumbSrc}" alt="${item.name}" /><span style="position:absolute;top:8px;left:8px;background:rgba(168,85,247,0.88);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:6px;pointer-events:none;z-index:2;">▶ LIVE</span></div>`
           : (item.kind === 'image' ? `<img class="media-thumb" src="${mediaSrc}" alt="${item.name}" loading="lazy" decoding="async"/>` : `<div class="media-thumb" style="display:flex;align-items:center;justify-content:center;color:var(--primary);font-size:32px;">Audio</div>`);
         const bootBtn = (item.kind === 'video' || item.kind === 'image')
-          ? `<button class="media-btn" style="${isBoot ? 'border-color:#38bdf8;color:#bae6fd;background:rgba(56,189,248,0.18);' : ''}" onclick="event.stopPropagation(); setBootWallpaper('${item.url}', '${item.kind}')">${isBoot ? '✓ Nền Boot' : 'Nền Boot'}</button><button class="media-btn" style="${currentConfig.bootAvatarUrl === item.url ? 'border-color:#a855f7;color:#e9d5ff;background:rgba(168,85,247,0.18);' : ''}" onclick="event.stopPropagation(); setBootAvatar('${item.url}')">${currentConfig.bootAvatarUrl === item.url ? '✓ Avatar' : 'Avatar'}</button>`
+          ? `<button class="media-btn" style="${isBoot ? 'border-color:#38bdf8;color:#bae6fd;background:rgba(56,189,248,0.18);' : ''}" onclick="event.stopPropagation(); setBootWallpaper('${item.url}', '${item.kind}')">${isBoot ? '✓ Boot' : 'Boot'}</button><button class="media-btn" style="${isDiscordBg ? 'border-color:#818cf8;color:#e0e7ff;background:rgba(99,102,241,0.28);' : ''}" onclick="event.stopPropagation(); setChatAppWallpaper('discord', '${item.url}')">${isDiscordBg ? '✓ Discord' : 'Discord'}</button><button class="media-btn" style="${isZaloBg ? 'border-color:#38bdf8;color:#e0f2fe;background:rgba(14,165,233,0.28);' : ''}" onclick="event.stopPropagation(); setChatAppWallpaper('zalo', '${item.url}')">${isZaloBg ? '✓ Zalo' : 'Zalo'}</button><button class="media-btn" style="${currentConfig.bootAvatarUrl === item.url ? 'border-color:#a855f7;color:#e9d5ff;background:rgba(168,85,247,0.18);' : ''}" onclick="event.stopPropagation(); setBootAvatar('${item.url}')">${currentConfig.bootAvatarUrl === item.url ? '✓ Avatar' : 'Avatar'}</button>`
           : '';
         return `
           <div class="media-card ${isLive ? 'active-selected' : ''}" style="cursor: pointer;" onclick="selectMedia('${item.url}', '${item.kind}')">
@@ -606,6 +662,12 @@
         taskVoiceEnabled: document.getElementById('chkVoice').checked,
         discordThemeEnabled: document.getElementById('chkDiscord').checked,
         zaloThemeEnabled: document.getElementById('chkZalo').checked,
+        discordCustomBg: currentConfig.discordCustomBg || '',
+        zaloCustomBg: currentConfig.zaloCustomBg || '',
+        discordDimming: parseInt(document.getElementById('rngDiscordDim').value, 10),
+        zaloDimming: parseInt(document.getElementById('rngZaloDim').value, 10),
+        chatTextColor: document.getElementById('selChatTextColor').value || '#ffffff',
+        chatBubbleOpacity: parseInt(document.getElementById('rngChatBubble').value, 10),
         wpMode: document.getElementById('selWpMode').value || currentConfig.wpMode || 'video',
         customVideo: currentConfig.customVideo || '',
         customWp: currentConfig.customWp || '',

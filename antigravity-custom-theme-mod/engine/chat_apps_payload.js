@@ -78,11 +78,20 @@
   const liveVideo = cfg.chatLiveVideo === true;
   const rawVideo = cfg.customVideo || theme.wallpaperVideo || '';
   const rawImage = cfg.customWp || theme.wallpaper || '';
+  const appCustomBg =
+    appName === 'discord'
+      ? String(cfg.discordCustomBg || '').trim()
+      : appName === 'zalo'
+        ? String(cfg.zaloCustomBg || '').trim()
+        : '';
 
   let mediaUrl = '';
   let mediaIsVideo = false;
   if (wpEnabled) {
-    if (wpMode === 'video' && rawVideo) {
+    if (appCustomBg) {
+      mediaUrl = resolveMediaUrl(appCustomBg);
+      mediaIsVideo = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(mediaUrl);
+    } else if (wpMode === 'video' && rawVideo) {
       mediaUrl = resolveMediaUrl(rawVideo);
       mediaIsVideo = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(mediaUrl);
     } else if (rawImage) {
@@ -94,9 +103,28 @@
     }
   }
 
-  const dimPct = Number.isFinite(Number(cfg.dimming)) ? Math.max(0, Math.min(92, Number(cfg.dimming))) : 45;
+  const rawAppDim =
+    appName === 'discord'
+      ? cfg.discordDimming
+      : appName === 'zalo'
+        ? cfg.zaloDimming
+        : cfg.dimming;
+  const dimPct = Number.isFinite(Number(rawAppDim))
+    ? Math.max(0, Math.min(92, Number(rawAppDim)))
+    : 54;
   const dimAlpha = (dimPct / 100).toFixed(2);
   const blurPx = Number.isFinite(Number(cfg.glassBlur)) ? Math.max(0, Math.min(20, Number(cfg.glassBlur))) : 4;
+  const chatTextColor = /^#[0-9a-f]{3,8}$/i.test(String(cfg.chatTextColor || '').trim())
+    ? String(cfg.chatTextColor).trim()
+    : '#ffffff';
+  const chatSubColor = '#e2e8f0';
+  const chatMutedColor = '#cbd5e1';
+  const bubblePct = Number.isFinite(Number(cfg.chatBubbleOpacity))
+    ? Math.max(40, Math.min(95, Number(cfg.chatBubbleOpacity)))
+    : 76;
+  const bubbleAlpha = (bubblePct / 100).toFixed(2);
+  const bubbleMeAlpha = Math.min(0.95, bubblePct / 100 + 0.10).toFixed(2);
+  const laneAlpha = Math.max(0.28, Math.min(0.80, bubblePct / 100 - 0.28)).toFixed(2);
   const overlayRgb = theme.overlayRgb || '10, 8, 20';
   const primary = theme.primary || '#c084fc';
   const secondary = theme.secondary || '#f472b6';
@@ -391,9 +419,19 @@
       --card-secondary-pressed-bg: ${selectedBg} !important;
       --background-floating: ${modalBg} !important;
       --background-modifier-selected: ${selectedBg} !important;
-      --background-modifier-hover: rgba(255, 255, 255, 0.08) !important;
+      --background-modifier-hover: rgba(255, 255, 255, 0.10) !important;
       --brand-500: ${primary} !important;
-      --text-link: ${primary} !important;
+      --text-normal: ${chatTextColor} !important;
+      --text-default: ${chatTextColor} !important;
+      --header-primary: #ffffff !important;
+      --header-secondary: ${chatSubColor} !important;
+      --text-muted: ${chatMutedColor} !important;
+      --channels-default: ${chatSubColor} !important;
+      --interactive-normal: ${chatSubColor} !important;
+      --interactive-hover: #ffffff !important;
+      --interactive-active: #ffffff !important;
+      --channel-icon: ${chatSubColor} !important;
+      --text-link: #7dd3fc !important;
       --scrollbar-thin-thumb: ${borderColor} !important;
       --scrollbar-auto-thumb: ${borderColor} !important;
     }
@@ -411,13 +449,13 @@
       background-image: none !important;
     }
     [class*="wrapper_"][class*="guilds_"], nav[class*="guilds_"] {
-      background: rgba(${overlayRgb}, 0.52) !important;
+      background: rgba(10, 10, 18, 0.68) !important;
       background-image: none !important;
       border-right: 1px solid ${borderColor} !important;
     }
     [class*="sidebar_"], [class*="sidebarList_"], [class*="panels_"],
     [class*="members_"], [class*="membersWrap_"], [class*="nowPlayingColumn_"] {
-      background: rgba(${overlayRgb}, 0.44) !important;
+      background: rgba(10, 10, 18, 0.62) !important;
       background-image: none !important;
       border-color: ${borderColor} !important;
     }
@@ -425,27 +463,54 @@
       background-image: none !important;
     }
     [class*="chat_"] > section[class*="title_"], [class*="title_"][class*="container_"] {
-      background: rgba(${overlayRgb}, 0.44) !important;
+      background: rgba(10, 10, 18, 0.64) !important;
       border-bottom: 1px solid ${borderColor} !important;
     }
+    [class*="messagesWrapper_"], [class*="peopleList_"] {
+      background: rgba(8, 10, 18, ${laneAlpha}) !important;
+    }
+    [class*="messageListItem_"] > [class*="message_"],
+    [class*="message_"][class*="cozy_"] {
+      background: rgba(10, 12, 22, ${bubbleAlpha}) !important;
+      border: 1px solid rgba(255, 255, 255, 0.08) !important;
+      border-radius: 10px !important;
+      margin: 4px 12px 4px 10px !important;
+      padding-top: 6px !important;
+      padding-bottom: 6px !important;
+    }
+    [class*="message_"]:hover {
+      background: rgba(16, 18, 32, ${bubbleMeAlpha}) !important;
+    }
+    [class*="markup_"], [class*="messageContent_"],
+    [class*="repliedTextPreview_"], [class*="embedDescription_"] {
+      color: ${chatTextColor} !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
+    }
+    [class*="timestamp_"], [class*="edited_"], [class*="subtext_"],
+    [class*="activityText_"] {
+      color: ${chatMutedColor} !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.80) !important;
+    }
+    [class*="name_"], [class*="channelName_"], [class*="username_"],
+    [class*="title_"], [class*="headerText_"], [class*="peopleListItem_"] {
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
+    }
     [class*="itemCard_"] {
-      background: ${panelBg} !important;
+      background: rgba(12, 14, 24, ${bubbleAlpha}) !important;
       border: 1px solid ${borderColor} !important;
     }
     [class*="channelTextArea_"] [class*="scrollableContainer_"],
     form[class*="form_"] [class*="channelTextArea_"] {
-      background: rgba(${overlayRgb}, 0.66) !important;
+      background: rgba(10, 12, 22, 0.84) !important;
       border: 1px solid ${borderColor} !important;
       border-radius: 14px !important;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.25) !important;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.35) !important;
+      color: ${chatTextColor} !important;
     }
     [class*="menu_"], [class*="popout_"], [class*="root_"][role="dialog"],
     [class*="modal_"], [class*="userPopoutOuter_"] {
       background: ${modalBg} !important;
       border: 1px solid ${borderColor} !important;
-    }
-    [class*="message_"]:hover {
-      background: rgba(255, 255, 255, 0.045) !important;
     }
     ::selection { background: ${primary} !important; color: #0b0f19 !important; }
     ${fontRule}
@@ -455,46 +520,52 @@
     html, body, :root, :root .dark, :root .light {
       background: transparent !important;
       --bg-default: transparent !important;
-      --surface-background: rgba(${overlayRgb}, 0.34) !important;
-      --surface-background-subtle: rgba(${overlayRgb}, 0.44) !important;
-      --surface-alt: ${panelBg} !important;
+      --surface-background: rgba(10, 10, 18, 0.52) !important;
+      --surface-background-subtle: rgba(10, 10, 18, 0.62) !important;
+      --surface-alt: rgba(12, 14, 24, ${bubbleAlpha}) !important;
       --surface-background-overlay: ${modalBg} !important;
-      --layer-background: rgba(${overlayRgb}, 0.38) !important;
-      --layer-background-subtle: rgba(${overlayRgb}, 0.48) !important;
-      --layer-background-hover: rgba(255, 255, 255, 0.08) !important;
+      --layer-background: rgba(10, 10, 18, 0.56) !important;
+      --layer-background-subtle: rgba(10, 10, 18, 0.64) !important;
+      --layer-background-hover: rgba(255, 255, 255, 0.10) !important;
       --layer-background-selected: ${selectedBg} !important;
-      --layer-background-CSC: rgba(${overlayRgb}, 0.26) !important;
-      --layer-background-pinned: rgba(${overlayRgb}, 0.52) !important;
-      --layer-background-leftmenu: rgba(${overlayRgb}, 0.64) !important;
-      --layer-background-leftmenu-hover: rgba(255, 255, 255, 0.12) !important;
+      --layer-background-CSC: rgba(10, 10, 18, 0.42) !important;
+      --layer-background-pinned: rgba(10, 10, 18, 0.68) !important;
+      --layer-background-leftmenu: rgba(10, 10, 18, 0.72) !important;
+      --layer-background-leftmenu-hover: rgba(255, 255, 255, 0.14) !important;
       --layer-background-leftmenu-selected: ${selectedBg} !important;
-      --layer-background-navbar-normal: rgba(${overlayRgb}, 0.64) !important;
-      --layer-background-navbar-hover: rgba(255, 255, 255, 0.12) !important;
+      --layer-background-navbar-normal: rgba(10, 10, 18, 0.72) !important;
+      --layer-background-navbar-hover: rgba(255, 255, 255, 0.14) !important;
       --layer-background-navbar-selected: ${selectedBg} !important;
-      --text-primary: #f8fafc !important;
-      --text-secondary: rgba(226, 232, 240, 0.78) !important;
-      --text-placeholder: rgba(203, 213, 225, 0.58) !important;
-      --text-information: ${primary} !important;
+      --text-primary: ${chatTextColor} !important;
+      --text-secondary: ${chatSubColor} !important;
+      --text-secondary5: ${chatSubColor} !important;
+      --text-placeholder: ${chatMutedColor} !important;
+      --text-information: #7dd3fc !important;
       --text-mention: ${secondary} !important;
-      --icon-primary: #f1f5f9 !important;
-      --icon-secondary: rgba(226, 232, 240, 0.78) !important;
+      --icon-primary: #f8fafc !important;
+      --icon-secondary: ${chatSubColor} !important;
       --border: ${borderColor} !important;
       --border-subtle: ${borderColor} !important;
-      --divider: rgba(255, 255, 255, 0.10) !important;
-      --divider-subtle: rgba(255, 255, 255, 0.06) !important;
+      --divider: rgba(255, 255, 255, 0.12) !important;
+      --divider-subtle: rgba(255, 255, 255, 0.08) !important;
       --floating-menu: ${modalBg} !important;
-      --reaction-background: ${panelBg} !important;
-      --bg-message-info: rgba(${overlayRgb}, 0.70) !important;
-      --input-grey: rgba(${overlayRgb}, 0.66) !important;
-      --input-white: rgba(${overlayRgb}, 0.66) !important;
-      --input-field-bg-filled: rgba(${overlayRgb}, 0.66) !important;
-      --input-field-bg-filled-hover: rgba(${overlayRgb}, 0.78) !important;
-      --N0: rgba(${overlayRgb}, 0.42) !important;
-      --N10: rgba(${overlayRgb}, 0.50) !important;
-      --N20: rgba(${overlayRgb}, 0.58) !important;
-      --white: rgba(${overlayRgb}, 0.42) !important;
+      --reaction-background: rgba(12, 14, 24, ${bubbleAlpha}) !important;
+      --bg-message-info: rgba(10, 12, 22, 0.78) !important;
+      --input-grey: rgba(10, 12, 22, 0.80) !important;
+      --input-white: rgba(10, 12, 22, 0.80) !important;
+      --input-field-bg-filled: rgba(10, 12, 22, 0.80) !important;
+      --input-field-bg-filled-hover: rgba(16, 18, 32, 0.88) !important;
+      --N0: rgba(10, 10, 18, 0.62) !important;
+      --N10: rgba(12, 14, 24, 0.68) !important;
+      --N20: rgba(14, 16, 28, 0.74) !important;
+      --N50: ${chatMutedColor} !important;
+      --N60: ${chatMutedColor} !important;
+      --N70: ${chatSubColor} !important;
+      --N80: ${chatSubColor} !important;
+      --N90: ${chatTextColor} !important;
+      --white: rgba(10, 10, 18, 0.62) !important;
       --background: transparent !important;
-      --layer-background-subtile: rgba(${overlayRgb}, 0.48) !important;
+      --layer-background-subtile: rgba(10, 10, 18, 0.64) !important;
     }
     #app, #app-page, #container, #chatOnboard, .chat-onboard {
       background: transparent !important;
@@ -505,43 +576,57 @@
       z-index: 1 !important;
     }
     #titleBar, .titlebar {
-      background: rgba(${overlayRgb}, 0.62) !important;
+      background: rgba(10, 10, 18, 0.74) !important;
       border-bottom: 1px solid ${borderColor} !important;
-      color: #f8fafc !important;
+      color: #ffffff !important;
     }
     #sidebarNav {
-      background: rgba(${overlayRgb}, 0.62) !important;
+      background: rgba(10, 10, 18, 0.72) !important;
       border-right: 1px solid ${borderColor} !important;
     }
     #conversationList, #conversationListId, .conv-list-compact, .conv-list-semi-compact {
-      background: rgba(${overlayRgb}, 0.44) !important;
+      background: rgba(10, 10, 18, 0.66) !important;
       border-right: 1px solid ${borderColor} !important;
     }
     #chatView, .message-view, .chat-content, .chat-view-body, #messageView {
-      background: transparent !important;
-      background-color: transparent !important;
+      background: rgba(8, 10, 18, ${laneAlpha}) !important;
     }
     .chat-header, #header, .header-chat {
-      background: rgba(${overlayRgb}, 0.48) !important;
+      background: rgba(10, 10, 18, 0.70) !important;
       border-bottom: 1px solid ${borderColor} !important;
     }
     .chat-box-bar, .chat-input-container, #chatInput {
-      background: rgba(${overlayRgb}, 0.64) !important;
+      background: rgba(10, 12, 22, 0.84) !important;
       border-top: 1px solid ${borderColor} !important;
+      color: ${chatTextColor} !important;
     }
-    .card, .card--text, .bubble-message {
-      background: ${panelBg} !important;
-      border: 1px solid rgba(255, 255, 255, 0.12) !important;
-      color: #f8fafc !important;
+    .card, .card--text, .bubble-message, .msg-item .card {
+      background: rgba(12, 14, 24, ${bubbleAlpha}) !important;
+      border: 1px solid rgba(255, 255, 255, 0.14) !important;
+      color: ${chatTextColor} !important;
     }
-    .card.me, .card--text.me, .bubble-message.me {
-      background: linear-gradient(135deg, rgba(${overlayRgb}, 0.78), ${selectedBg}) !important;
+    .card.me, .card--text.me, .bubble-message.me, .msg-item .card.me {
+      background: linear-gradient(135deg, rgba(${overlayRgb}, ${bubbleMeAlpha}), rgba(28, 20, 52, ${bubbleMeAlpha})) !important;
       border: 1px solid ${borderColor} !important;
+      color: ${chatTextColor} !important;
+    }
+    .card .text, .card--text .text, .bubble-message .text, .msg-item .text,
+    .conv-item-title, .conv-item-body, .header-title, #richInput, .rich-input,
+    .chat-onboard, .chat-onboard span, .chat-onboard div {
+      color: ${chatTextColor} !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85) !important;
+    }
+    .card-send-time, .msg-item .time, .conv-item-time, .truncate-2 {
+      color: ${chatMutedColor} !important;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.80) !important;
+    }
+    .card a, .bubble-message a, .text-is-link {
+      color: #7dd3fc !important;
     }
     .zmenu, .popover-v2, .zl-modal__dialog, .context-menu {
       background: ${modalBg} !important;
       border: 1px solid ${borderColor} !important;
-      color: #f8fafc !important;
+      color: ${chatTextColor} !important;
     }
     ${fontRule}
   `;
