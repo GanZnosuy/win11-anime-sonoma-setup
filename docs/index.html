@@ -1,677 +1,2019 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-variant="prism">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>AetherGlass — Cross-Application Backdrop &amp; Optical Glass Compositor</title>
-  <meta name="description" content="AetherGlass: Hệ thống đổi hình nền động 4K &amp; kính mờ quang học đa ứng dụng (Windows 11 Shell, Antigravity IDE, Discord, Zalo) không sửa app.asar, siêu nhẹ RAM." />
+  <meta name="description" content="AetherGlass: Đổi hình nền động 4K &amp; kính mờ quang học cho mọi ứng dụng Windows (Antigravity, Discord, Zalo, Windows Shell &amp; Sonoma Boot) siêu nhẹ RAM, không sửa app gốc." />
   <meta property="og:title" content="AetherGlass — Cross-Application Backdrop &amp; Optical Glass Compositor" />
-  <meta property="og:description" content="Universal App Backdrop &amp; Glassmorphism Compositor · 4K Live Video · Brightness &amp; Scrim Controls · Windhawk 25.9 MB RAM" />
+  <meta property="og:description" content="Đổi nền động 4K đa ứng dụng · Hiệu ứng kính mờ · Bộ chỉnh sáng/tối trực quan · Cài đặt 1 chạm" />
   <meta property="og:image" content="images/hero-banner.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070912;
-      --bg-elev: rgba(15, 23, 42, 0.72);
-      --bg-card: rgba(17, 24, 39, 0.66);
-      --border: rgba(255, 255, 255, 0.11);
-      --border-hi: rgba(125, 211, 252, 0.42);
-      --text: #f8fafc;
-      --muted: #94a3b8;
+      --bg: #050811;
+      --bg-radial-1: rgba(56, 189, 248, 0.16);
+      --bg-radial-2: rgba(167, 139, 250, 0.16);
+      --bg-radial-3: rgba(244, 114, 182, 0.12);
+      --surface: rgba(11, 15, 29, 0.72);
+      --surface-strong: rgba(9, 13, 26, 0.90);
+      --surface-soft: rgba(255, 255, 255, 0.07);
+      --header-bg: rgba(7, 10, 20, 0.82);
+      --border: rgba(255, 255, 255, 0.16);
+      --border-hi: rgba(56, 189, 248, 0.58);
+      --text: #ffffff;
+      --text-muted: #cbd5e1;
       --accent: #38bdf8;
       --violet: #a78bfa;
       --pink: #f472b6;
       --green: #34d399;
+      --code-bg: rgba(4, 8, 22, 0.92);
+      --code-fg: #e0f2fe;
+      --pill-bg: rgba(255, 255, 255, 0.10);
+      --pill-fg: #f1f5f9;
+      --pill-cyan-bg: rgba(56, 189, 248, 0.18);
+      --pill-cyan-fg: #bae6fd;
+      --pill-green-bg: rgba(52, 211, 153, 0.18);
+      --pill-green-fg: #a7f3d0;
+      --pill-pink-bg: rgba(244, 114, 182, 0.20);
+      --pill-pink-fg: #fbcfe8;
+      --shadow: 0 22px 64px rgba(0, 0, 0, 0.50);
+      --sheen: rgba(125, 211, 252, 0.20);
+      --hero-grad: linear-gradient(96deg, #ffffff 0%, #bae6fd 52%, #fbcfe8 100%);
+      --btn-grad: linear-gradient(135deg, #0284c7, #7c3aed);
+      --glass-blur: 14px;
+      --display: "Space Grotesk", "Be Vietnam Pro", system-ui, sans-serif;
+      --sans: "Be Vietnam Pro", "Segoe UI", system-ui, sans-serif;
       --mono: "JetBrains Mono", Consolas, ui-monospace, monospace;
-      --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, -apple-system, sans-serif;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--sans); }
+
+    html[data-variant="daylight"] {
+      --bg: #eef4fb;
+      --bg-radial-1: rgba(14, 165, 233, 0.15);
+      --bg-radial-2: rgba(124, 58, 237, 0.11);
+      --bg-radial-3: rgba(236, 72, 153, 0.10);
+      --surface: rgba(255, 255, 255, 0.86);
+      --surface-strong: rgba(255, 255, 255, 0.96);
+      --surface-soft: rgba(15, 23, 42, 0.06);
+      --header-bg: rgba(241, 246, 253, 0.90);
+      --border: rgba(15, 23, 42, 0.15);
+      --border-hi: rgba(2, 132, 199, 0.55);
+      --text: #0f172a;
+      --text-muted: #334155;
+      --accent: #0369a1;
+      --violet: #6d28d9;
+      --pink: #be185d;
+      --green: #047857;
+      --code-bg: #0f172a;
+      --code-fg: #e0f2fe;
+      --pill-bg: rgba(15, 23, 42, 0.08);
+      --pill-fg: #1e293b;
+      --pill-cyan-bg: rgba(2, 132, 199, 0.14);
+      --pill-cyan-fg: #0369a1;
+      --pill-green-bg: rgba(5, 150, 105, 0.14);
+      --pill-green-fg: #047857;
+      --pill-pink-bg: rgba(219, 39, 119, 0.14);
+      --pill-pink-fg: #9d174d;
+      --shadow: 0 20px 52px rgba(15, 23, 42, 0.10);
+      --sheen: rgba(2, 132, 199, 0.14);
+      --hero-grad: linear-gradient(96deg, #0f172a 0%, #0369a1 52%, #6d28d9 100%);
+      --btn-grad: linear-gradient(135deg, #0284c7, #6d28d9);
+    }
+
+    html[data-variant="sakura"] {
+      --bg: #0e0614;
+      --bg-radial-1: rgba(244, 114, 182, 0.22);
+      --bg-radial-2: rgba(192, 132, 252, 0.18);
+      --bg-radial-3: rgba(251, 191, 36, 0.10);
+      --surface: rgba(24, 10, 28, 0.76);
+      --surface-strong: rgba(20, 8, 24, 0.92);
+      --surface-soft: rgba(255, 235, 248, 0.08);
+      --header-bg: rgba(17, 7, 23, 0.85);
+      --border: rgba(249, 168, 212, 0.22);
+      --border-hi: rgba(244, 114, 182, 0.62);
+      --text: #ffffff;
+      --text-muted: #f3e8ff;
+      --accent: #f472b6;
+      --violet: #d8b4fe;
+      --pink: #fcd34d;
+      --green: #6ee7b7;
+      --code-bg: rgba(14, 5, 20, 0.94);
+      --code-fg: #fce7f3;
+      --pill-bg: rgba(249, 168, 212, 0.14);
+      --pill-fg: #fae8ff;
+      --pill-cyan-bg: rgba(244, 114, 182, 0.20);
+      --pill-cyan-fg: #fbcfe8;
+      --pill-green-bg: rgba(52, 211, 153, 0.18);
+      --pill-green-fg: #a7f3d0;
+      --pill-pink-bg: rgba(251, 191, 36, 0.20);
+      --pill-pink-fg: #fef08a;
+      --shadow: 0 24px 68px rgba(8, 2, 14, 0.60);
+      --sheen: rgba(244, 114, 182, 0.22);
+      --hero-grad: linear-gradient(96deg, #ffffff 0%, #fbcfe8 50%, #fde68a 100%);
+      --btn-grad: linear-gradient(135deg, #db2777, #9333ea);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      transition: background-color 260ms ease, color 260ms ease;
+    }
     body {
       min-height: 100vh;
+      overflow-x: clip;
+      line-height: 1.62;
       background:
-        radial-gradient(1000px 620px at 12% 4%, rgba(99, 102, 241, 0.22), transparent 60%),
-        radial-gradient(900px 560px at 88% 18%, rgba(236, 72, 153, 0.15), transparent 60%),
-        radial-gradient(900px 600px at 50% 92%, rgba(56, 189, 248, 0.14), transparent 65%),
+        radial-gradient(960px 580px at 10% 4%, var(--bg-radial-1), transparent 60%),
+        radial-gradient(880px 540px at 90% 18%, var(--bg-radial-2), transparent 60%),
+        radial-gradient(920px 600px at 50% 88%, var(--bg-radial-3), transparent 65%),
         var(--bg);
-      line-height: 1.55;
+      position: relative;
     }
     a { color: inherit; text-decoration: none; }
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 24px; }
+    button, input, select { font-family: inherit; }
+
+    #scrollBeam {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 100%;
+      transform-origin: 0 50%;
+      transform: scaleX(0);
+      background: linear-gradient(90deg, var(--accent), var(--violet), var(--pink));
+      box-shadow: 0 0 12px var(--accent);
+      z-index: 90;
+      pointer-events: none;
+    }
+
+    #aetherCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.88;
+      transition: opacity 260ms ease;
+    }
+    body.fx-off #aetherCanvas { opacity: 0; }
+
+    .wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 22px;
+      position: relative;
+      z-index: 2;
+    }
 
     header {
-      position: sticky; top: 0; z-index: 40;
-      backdrop-filter: blur(18px);
-      background: rgba(7, 9, 18, 0.78);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(calc(var(--glass-blur) + 4px)) saturate(140%);
+      -webkit-backdrop-filter: blur(calc(var(--glass-blur) + 4px)) saturate(140%);
+      background: var(--header-bg);
       border-bottom: 1px solid var(--border);
     }
-    .nav { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 16px; }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; letter-spacing: -0.01em; }
+    .nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 64px;
+      gap: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--display);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      color: var(--text);
+    }
     .brand-dot {
-      width: 28px; height: 28px; border-radius: 9px;
-      background: linear-gradient(135deg, var(--accent), var(--violet), var(--pink));
-      display: grid; place-items: center; font-size: 13px; color: #fff; font-weight: 800;
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--btn-grad);
+      display: grid;
+      place-items: center;
+      font-size: 12.5px;
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: 0 6px 18px rgba(56, 189, 248, 0.25);
     }
-    .nav-links { display: flex; align-items: center; gap: 20px; font-size: 14px; color: var(--muted); }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      padding: 4px 2px;
+      transition: color 150ms ease;
+    }
     .nav-links a:hover { color: var(--text); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .variant-chip {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: border-color 150ms ease, background 150ms ease;
+    }
+    .variant-chip:hover { border-color: var(--border-hi); }
+    .variant-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
     .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      padding: 10px 18px; border-radius: 12px; font-size: 14px; font-weight: 600;
-      border: 1px solid var(--border); background: rgba(255, 255, 255, 0.06);
-      color: var(--text); cursor: pointer; transition: 160ms ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      cursor: pointer;
+      transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1), border-color 160ms ease, background 160ms ease, filter 160ms ease;
+      will-change: transform;
     }
-    .btn:hover { border-color: var(--border-hi); background: rgba(255, 255, 255, 0.11); transform: translateY(-1px); }
-    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 9px; }
+    .btn:hover {
+      border-color: var(--border-hi);
+      background: var(--surface);
+    }
+    .btn-sm { padding: 7px 13px; font-size: 12.5px; border-radius: 9px; }
     .btn-primary {
-      background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+      background: var(--btn-grad);
       border-color: transparent;
-      box-shadow: 0 10px 28px rgba(56, 189, 248, 0.25);
+      color: #ffffff;
+      box-shadow: 0 10px 26px rgba(14, 165, 233, 0.25);
     }
-    .btn-primary:hover { filter: brightness(1.08); }
+    .btn-primary:hover {
+      filter: brightness(1.08);
+      background: var(--btn-grad);
+      border-color: transparent;
+    }
 
-    .hero { padding: 54px 0 36px; text-align: center; }
-    .badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-bottom: 18px; }
+    /* Specular Glass Surface */
+    .glass-card {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      backdrop-filter: blur(var(--glass-blur)) saturate(135%);
+      -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(135%);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease;
+    }
+    .glass-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 50%), var(--sheen), transparent 65%);
+      transition: opacity 220ms ease;
+      z-index: 1;
+    }
+    body:not(.tilt-off) .glass-card:hover::before { opacity: 1; }
+    .glass-card > * { position: relative; z-index: 2; }
+    body.tilt-off .tilt-card { transform: none !important; }
+
+    /* Hero */
+    .hero {
+      padding: 46px 0 32px;
+      text-align: center;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 9px;
+      margin-bottom: 18px;
+    }
     .pill {
-      font-size: 12px; font-weight: 650; letter-spacing: 0.04em;
-      padding: 6px 13px; border-radius: 999px;
-      background: rgba(255, 255, 255, 0.06); border: 1px solid var(--border); color: #cbd5e1;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      color: var(--pill-fg);
     }
-    .pill.green { background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.35); color: #6ee7b7; }
-    .pill.cyan { background: rgba(56, 189, 248, 0.14); border-color: rgba(56, 189, 248, 0.35); color: #7dd3fc; }
-    .pill.pink { background: rgba(244, 114, 182, 0.15); border-color: rgba(244, 114, 182, 0.38); color: #f9a8d4; }
+    .pill.cyan { background: var(--pill-cyan-bg); border-color: rgba(56, 189, 248, 0.38); color: var(--pill-cyan-fg); }
+    .pill.green { background: var(--pill-green-bg); border-color: rgba(52, 211, 153, 0.38); color: var(--pill-green-fg); }
+    .pill.pink { background: var(--pill-pink-bg); border-color: rgba(244, 114, 182, 0.40); color: var(--pill-pink-fg); }
+
     h1 {
-      font-size: clamp(32px, 5vw, 56px); line-height: 1.08; font-weight: 800; letter-spacing: -0.03em;
-      background: linear-gradient(95deg, #ffffff 0%, #bae6fd 52%, #f5d0fe 100%);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 16px;
+      font-family: var(--display);
+      font-size: clamp(30px, 4.5vw, 52px);
+      line-height: 1.1;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: var(--hero-grad);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 0 auto 16px;
+      max-width: 960px;
     }
-    .lead { max-width: 800px; margin: 0 auto 28px; font-size: 17px; color: var(--muted); }
-    .hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-bottom: 34px; }
-    .hero-frame {
-      border-radius: 22px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.14);
-      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.6); background: #0b1020;
+    .lead {
+      max-width: 780px;
+      margin: 0 auto 24px;
+      font-size: 16.5px;
+      color: var(--text-muted);
     }
-    .hero-frame img { width: 100%; display: block; }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 30px;
+    }
+    .hero-banner-card {
+      padding: 6px;
+      border-radius: 22px;
+      margin-top: 12px;
+    }
+    .hero-banner-card img {
+      width: 100%;
+      display: block;
+      border-radius: 16px;
+      cursor: zoom-in;
+    }
 
-    section { padding: 54px 0; }
-    .sec-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 24px; }
-    .sec-head h2 { font-size: 28px; font-weight: 750; letter-spacing: -0.02em; }
-    .sec-head p { color: var(--muted); font-size: 15px; max-width: 640px; }
-
-    .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 18px; }
-    .fcard {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 22px;
-      backdrop-filter: blur(12px);
+    section { padding: 44px 0; }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 22px;
     }
-    .fcard .k { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 8px; }
-    .fcard h3 { font-size: 18px; margin-bottom: 8px; }
-    .fcard p { font-size: 14px; color: var(--muted); }
-
-    /* Antigravity Effects Showcase */
-    .fx-layout { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; align-items: stretch; }
-    .fx-demo {
-      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
-      display: flex; flex-direction: column; justify-content: space-between;
+    .sec-head h2 {
+      font-family: var(--display);
+      font-size: clamp(23px, 2.7vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
     }
-    .fx-demo img { width: 100%; display: block; aspect-ratio: 16/9; object-fit: cover; cursor: zoom-in; background: #05070e; }
-    .fx-demo-cap { padding: 16px 20px; border-top: 1px solid var(--border); }
-    .fx-demo-cap strong { display: block; font-size: 15.5px; margin-bottom: 4px; }
-    .fx-demo-cap span { font-size: 13.5px; color: var(--muted); }
-    .fx-list { display: grid; gap: 12px; }
-    .fx-card {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 15px; padding: 14px 16px;
+    .sec-head p {
+      color: var(--text-muted);
+      font-size: 15px;
+      max-width: 680px;
     }
-    .fx-card strong { display: flex; justify-content: space-between; align-items: center; font-size: 14.5px; margin-bottom: 4px; }
-    .fx-card strong code { font-family: var(--mono); font-size: 11.5px; color: #c4b5fd; background: rgba(167,139,250,0.14); padding: 2px 7px; border-radius: 6px; }
-    .fx-card p { font-size: 13px; color: var(--muted); }
-
-    /* Presets Grid */
-    .presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-top: 22px; }
-    .preset {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
-      display: flex; flex-direction: column;
+    .sec-head code, .fcard code, .box code {
+      font-family: var(--mono);
+      font-size: 0.88em;
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      color: var(--text);
     }
-    .preset img { width: 100%; height: 170px; object-fit: cover; display: block; cursor: zoom-in; }
-    .preset-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; justify-content: space-between; }
-    .preset-body h4 { font-size: 16px; }
-    .preset-body p { font-size: 13px; color: var(--muted); }
-    .preset-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    /* Voice Audio Pack */
-    .voices-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 14px; }
-    .voice-card {
-      background: var(--bg-card); border: 1px solid var(--border); border-radius: 16px; padding: 16px 18px;
-      display: flex; flex-direction: column; gap: 10px;
+    /* Interactive Workbench */
+    .wb-shell {
+      padding: 18px;
+      border-radius: 22px;
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(290px, 0.95fr);
+      gap: 18px;
+      align-items: stretch;
+      text-align: left;
     }
-    .voice-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
-    .voice-title { font-weight: 650; font-size: 14.5px; }
-    .voice-meta { font-size: 12px; color: var(--muted); font-family: var(--mono); }
-    audio { width: 100%; height: 36px; filter: invert(0.92) hue-rotate(180deg); border-radius: 8px; }
+    .wb-stage-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .wb-app-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .wb-tab {
+      padding: 7px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: 150ms ease;
+    }
+    .wb-tab.active, .wb-tab:hover {
+      color: var(--text);
+      border-color: var(--border-hi);
+      background: var(--pill-cyan-bg);
+    }
 
-    /* Showcase Gallery */
-    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+    .wb-viewport {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      min-height: 410px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: #080b14;
+      display: flex;
+      flex-direction: column;
+      color: #ffffff;
+    }
+    .wb-wp-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: filter 100ms linear;
+    }
+    .wb-scrim {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+    .wb-chrome {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      flex: 1;
+    }
+    .wb-titlebar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 9px 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+    .wb-dots { display: flex; gap: 6px; align-items: center; }
+    .wb-dots span { width: 10px; height: 10px; border-radius: 99px; display: inline-block; }
+    .wb-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 166px minmax(0, 1fr);
+      min-height: 350px;
+    }
+    .wb-sidebar {
+      padding: 12px 10px;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+    .wb-nav-item {
+      padding: 7px 9px;
+      border-radius: 8px;
+      background: rgba(8, 10, 20, 0.42);
+      color: #f8fafc;
+      font-weight: 500;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    }
+    .wb-nav-item.hot {
+      background: rgba(56, 189, 248, 0.34);
+      border: 1px solid rgba(186, 230, 253, 0.48);
+      color: #ffffff;
+      font-weight: 700;
+    }
+    .wb-main {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      position: relative;
+    }
+    .wb-chat-stream {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .wb-msg {
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 13px;
+      line-height: 1.5;
+      color: #ffffff;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
+    }
+    .wb-quote {
+      margin-bottom: 7px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border-left: 3px solid #f472b6;
+      font-size: 12px;
+      color: #f8fafc;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.92);
+    }
+    .wb-inputbar {
+      padding: 9px 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      font-size: 12.5px;
+      color: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+    }
+    .wb-dock-pill {
+      align-self: flex-end;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(10, 14, 28, 0.88);
+      border: 1px solid rgba(192, 132, 252, 0.55);
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .wb-boot-view {
+      grid-column: 1 / -1;
+      padding: 28px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 14px;
+    }
+    .wb-boot-avatar {
+      width: 72px;
+      height: 72px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 2px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .wb-controls {
+      padding: 16px;
+      border-radius: 16px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+    .wb-ctrl-title {
+      font-size: 14px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: var(--text);
+    }
+    .wb-btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .wb-preset-btn.active {
+      background: var(--pill-cyan-bg);
+      border-color: var(--border-hi);
+      color: var(--text);
+    }
+    .wb-wp-thumbs {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .wb-thumb {
+      border-radius: 9px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      cursor: pointer;
+      height: 46px;
+      padding: 0;
+      background: #0b1020;
+    }
+    .wb-thumb.active { border-color: var(--accent); box-shadow: 0 0 12px rgba(56, 189, 248, 0.35); }
+    .wb-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .wb-swatches {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 7px;
+    }
+    .wb-swatch {
+      padding: 7px 6px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+    .wb-swatch.active { border-color: var(--accent); background: var(--pill-cyan-bg); }
+    .wb-swatch i { width: 9px; height: 9px; border-radius: 99px; display: inline-block; }
+
+    .slider-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .slider-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+    .slider-meta strong { color: var(--text); font-family: var(--mono); font-size: 12px; }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    /* Feature & Highlight Grids */
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 16px;
+    }
+    .fcard { padding: 20px; }
+    .fcard .k {
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .fcard h3 { font-size: 18px; margin-bottom: 8px; color: var(--text); }
+    .fcard p { font-size: 14.2px; color: var(--text-muted); }
+    .ram-meter {
+      height: 6px;
+      border-radius: 99px;
+      background: var(--surface-soft);
+      overflow: hidden;
+      margin-top: 12px;
+    }
+    .ram-meter span {
+      display: block;
+      height: 100%;
+      border-radius: 99px;
+      background: var(--btn-grad);
+      width: 0;
+      transition: width 900ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Visual Step Guide */
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(245px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .step-card { padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+    .step-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--btn-grad);
+      color: #ffffff;
+      font-family: var(--display);
+      font-weight: 700;
+      font-size: 15px;
+      display: grid;
+      place-items: center;
+    }
+    .step-card h3 { font-size: 17px; color: var(--text); }
+    .step-card p { font-size: 14px; color: var(--text-muted); }
+
+    /* Showcase Tabs & Stage */
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
     .tab {
-      padding: 8px 14px; border-radius: 10px; border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.04); color: var(--muted); font-size: 13.5px; font-weight: 600;
-      cursor: pointer; transition: 140ms ease;
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 150ms ease;
     }
-    .tab.active, .tab:hover { color: var(--text); border-color: var(--border-hi); background: rgba(56, 189, 248, 0.14); }
-    .stage {
-      background: var(--bg-elev); border: 1px solid var(--border); border-radius: 20px; overflow: hidden;
-      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.45);
+    .tab.active, .tab:hover {
+      color: var(--text);
+      border-color: var(--border-hi);
+      background: var(--pill-cyan-bg);
     }
-    .stage img { width: 100%; display: block; max-height: 660px; object-fit: contain; background: #06080f; cursor: zoom-in; }
+    .stage { border-radius: 20px; overflow: hidden; }
+    .stage img {
+      width: 100%;
+      display: block;
+      max-height: 640px;
+      object-fit: contain;
+      background: #06080f;
+      cursor: zoom-in;
+      transition: opacity 220ms ease;
+    }
     .stage-bar {
-      padding: 16px 22px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
       border-top: 1px solid var(--border);
     }
-    .stage-bar strong { font-size: 15px; display: block; }
-    .stage-bar span { font-size: 13.5px; color: var(--muted); }
+    .stage-bar strong { font-size: 15.5px; display: block; color: var(--text); }
+    .stage-bar span { font-size: 13.8px; color: var(--text-muted); }
 
-    /* Windhawk Catalog */
-    .mods-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }
-    .search {
-      padding: 9px 14px; border-radius: 11px; border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.85); color: var(--text); font-size: 14px; min-width: 240px; outline: none;
+    /* Presets & Voices */
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 16px;
     }
-    .search:focus { border-color: var(--accent); }
-    .mods-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px; }
-    .mod-item {
-      padding: 13px 15px; border-radius: 14px; background: var(--bg-card); border: 1px solid var(--border);
-      display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    .preset { display: flex; flex-direction: column; }
+    .preset img {
+      width: 100%;
+      height: 186px;
+      object-fit: cover;
+      display: block;
+      cursor: zoom-in;
     }
-    .mod-id { font-family: var(--mono); font-size: 12.5px; font-weight: 600; color: #e2e8f0; word-break: break-word; }
-    .mod-desc { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
-    .state { font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; white-space: nowrap; }
-    .state.on { background: rgba(52, 211, 153, 0.14); color: #6ee7b7; border: 1px solid rgba(52, 211, 153, 0.35); }
-    .state.off { background: rgba(148, 163, 184, 0.12); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.25); }
+    .preset-body {
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      flex: 1;
+      justify-content: space-between;
+    }
+    .preset-body h4 { font-size: 16.5px; color: var(--text); }
+    .preset-body p { font-size: 13.8px; color: var(--text-muted); }
+    .preset-actions { display: flex; gap: 8px; flex-wrap: wrap; }
 
-    /* Setup & Commands */
-    .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
-    .box { background: var(--bg-card); border: 1px solid var(--border); border-radius: 18px; padding: 22px; }
-    .box h3 { font-size: 18px; margin-bottom: 12px; }
+    .voice-viz-wrap {
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    #voiceViz {
+      width: min(100%, 420px);
+      height: 44px;
+      display: block;
+    }
+    .voices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(285px, 1fr));
+      gap: 14px;
+    }
+    .voice-card {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .voice-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .voice-title { font-weight: 700; font-size: 14.5px; color: var(--text); }
+    .voice-meta { font-size: 12px; color: var(--text-muted); font-family: var(--mono); }
+    audio { width: 100%; height: 36px; border-radius: 8px; }
+
+    /* Setup & Rollback */
+    .two-col {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 18px;
+    }
+    .box { padding: 22px; }
+    .box h3 { font-size: 18px; margin-bottom: 12px; color: var(--text); }
     .code-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      background: rgba(2, 6, 23, 0.85); border: 1px solid var(--border); border-radius: 12px;
-      padding: 11px 14px; font-family: var(--mono); font-size: 12.5px; color: #bae6fd; margin: 10px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--code-fg);
+      margin: 10px 0;
       overflow-x: auto;
     }
     .copy-btn {
-      flex-shrink: 0; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.08); color: var(--text); font-size: 12px; cursor: pointer;
+      flex-shrink: 0;
+      padding: 5px 10px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.10);
+      color: #ffffff;
+      font-size: 12px;
+      cursor: pointer;
     }
     .copy-btn:hover { border-color: var(--accent); }
-    ul.clean { list-style: none; display: grid; gap: 8px; font-size: 14px; color: var(--muted); }
-    ul.clean code { font-family: var(--mono); color: #e2e8f0; background: rgba(255,255,255,0.08); padding: 2px 6px; border-radius: 6px; font-size: 12.5px; }
-
-    .lightbox {
-      position: fixed; inset: 0; z-index: 100; display: none; place-items: center; padding: 24px;
-      background: rgba(3, 6, 15, 0.9); backdrop-filter: blur(8px);
-    }
-    .lightbox.open { display: grid; }
-    .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 14px; border: 1px solid var(--border); }
+    ul.clean { list-style: none; display: grid; gap: 9px; font-size: 14px; color: var(--text-muted); }
 
     footer {
-      border-top: 1px solid var(--border); padding: 28px 0 42px; color: var(--muted); font-size: 13.5px;
-      display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
+      border-top: 1px solid var(--border);
+      padding: 26px 0 56px;
+      color: var(--text-muted);
+      font-size: 13.5px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
     }
-    @media (max-width: 860px) {
-      .fx-layout { grid-template-columns: 1fr; }
+
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 540ms cubic-bezier(0.22, 1, 0.36, 1), transform 540ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Floating Optical HUD */
+    #aetherHud {
+      position: fixed;
+      right: 18px;
+      bottom: 18px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+    }
+    #hudToggle {
+      height: 38px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border-hi);
+      background: var(--surface-strong);
+      color: var(--text);
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      backdrop-filter: blur(16px);
+      box-shadow: var(--shadow);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    #hudPanel {
+      width: 292px;
+      padding: 15px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--surface-strong);
+      backdrop-filter: blur(22px) saturate(145%);
+      box-shadow: var(--shadow);
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+    #hudPanel.open { display: flex; }
+    .hud-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 12.5px;
+      color: var(--text);
+    }
+    .hud-variants {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .hud-var-btn {
+      padding: 6px 4px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hud-var-btn.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--pill-cyan-bg);
+    }
+
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      display: none;
+      place-items: center;
+      padding: 22px;
+      background: rgba(3, 6, 15, 0.90);
+      backdrop-filter: blur(10px);
+    }
+    .lightbox.open { display: grid; }
+    .lightbox img {
+      max-width: 95vw;
+      max-height: 90vh;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+    #toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translate(-50%, 16px);
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--surface-strong);
+      border: 1px solid var(--border-hi);
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 200ms ease, transform 200ms ease;
+      z-index: 110;
+    }
+    #toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+    @media (max-width: 960px) {
+      .wb-shell { grid-template-columns: 1fr; }
       .nav-links { display: none; }
-      .hero { padding-top: 34px; }
+    }
+    @media (max-width: 600px) {
+      .wrap { padding: 0 14px; }
+      .nav { gap: 8px; flex-wrap: wrap; padding: 8px 0; min-height: 54px; }
+      .brand { font-size: 14.5px; gap: 8px; }
+      .brand-sub { display: none; }
+      .nav-actions { gap: 6px; margin-left: auto; }
+      .variant-chip { white-space: nowrap; font-size: 11.5px; padding: 5px 9px; }
+      .nav-actions .btn-sm { white-space: nowrap; font-size: 11.5px; padding: 6px 10px; }
+      .wb-body { grid-template-columns: 1fr; }
+      .wb-sidebar { display: none; }
+      .hero { padding-top: 24px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      #aetherCanvas { display: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .glass-card, .btn { transition: none !important; transform: none !important; }
     }
   </style>
 </head>
 <body>
+  <div id="scrollBeam" aria-hidden="true"></div>
+  <canvas id="aetherCanvas" aria-hidden="true"></canvas>
+
   <header>
     <div class="wrap nav">
       <a class="brand" href="#top">
         <span class="brand-dot">AG</span>
-        <span>AetherGlass Compositor</span>
+        <span>AetherGlass <span class="brand-sub">Compositor</span></span>
       </a>
-      <nav class="nav-links">
-        <a href="#ram-benchmark">Siêu Nhẹ RAM</a>
-        <a href="#showcase">Minh hoạ</a>
-        <a href="#antigravity-effects">Hiệu ứng Antigravity</a>
-        <a href="#voices">Giọng nói MP3</a>
-        <a href="#windhawk">23 Mods</a>
-        <a href="#fps-optimizer">1-File FPS</a>
+      <nav class="nav-links" aria-label="Điều hướng chính">
+        <a href="#workbench">Thử Kính mờ</a>
+        <a href="#highlights">Điểm nổi bật</a>
+        <a href="#guide">Hướng dẫn hình ảnh</a>
+        <a href="#presets">Preset &amp; Voice</a>
+        <a href="#setup">Cài đặt</a>
       </nav>
-      <a class="btn btn-primary" href="https://github.com/GanZnosuy/win11-anime-sonoma-setup" target="_blank" rel="noopener">GitHub Repo</a>
+      <div class="nav-actions">
+        <button class="variant-chip" id="headerVariantBtn" type="button" title="Chuyển tông sáng/tối trang web">
+          <span class="variant-dot"></span>
+          <span id="headerVariantLabel">Prism Obsidian</span>
+        </button>
+        <a class="btn btn-sm btn-primary btn-mag" href="https://github.com/GanZnosuy/win11-anime-sonoma-setup" target="_blank" rel="noopener">GitHub Repo</a>
+      </div>
     </div>
   </header>
 
   <main id="top" class="wrap">
-    <section class="hero">
+    <section class="hero reveal visible">
       <div class="badges">
         <span class="pill cyan">AETHERGLASS · CROSS-APP BACKDROP COMPOSITOR</span>
-        <span class="pill green">WINDHAWK 23 MODS: CHỈ 25.9 MB RAM</span>
-        <span class="pill pink">PER-APP LIVE VIDEO · OPTICAL GLASS · ZERO ASAR PATCH</span>
-        <span class="pill">CHƠI GAME NGẦM KHÔNG TERMINAL</span>
+        <span class="pill green">SIÊU NHẸ · CHỈ ~26 MB RAM</span>
+        <span class="pill pink">VIDEO 4K ĐỘNG · CHỈNH SÁNG TỐI RIÊNG TỪNG APP</span>
+        <span class="pill">CHẾ ĐỘ CHƠI GAME TĂNG FPS</span>
       </div>
-      <h1>AetherGlass — Đổi nền động &amp; kính mờ cho mọi ứng dụng Windows</h1>
+      <h1>AetherGlass — Đổi nền động 4K &amp; kính mờ cho mọi ứng dụng Windows</h1>
       <p class="lead">
-        Kiến trúc đồng bộ hình nền động 4K &amp; kính mờ quang học đa ứng dụng (<strong>Antigravity IDE, Discord, Zalo, Windows 11 Shell &amp; Sonoma Boot Screen</strong>) không sửa <code>app.asar</code>: chỉnh riêng nền, <strong>độ sáng (60–150%)</strong>, <strong>lớp phủ (0–85%)</strong>, <strong>độ đục khung UI</strong> ngay trong từng cửa sổ app với <strong>Windhawk 23 mods chỉ 25.9 MB RAM</strong>.
+        Tuỳ biến hình nền video/ảnh tĩnh và hiệu ứng kính mờ sang trọng cho <strong>Windows 11, màn hình khởi động Sonoma, Antigravity, Discord &amp; Zalo</strong>. Chỉnh độ sáng, độ trong suốt và màu chữ riêng từng ứng dụng chỉ với vài cú bấm chuột, hoàn toàn không can thiệp file cài đặt gốc.
       </p>
       <div class="hero-actions">
-        <a class="btn btn-primary" href="https://github.com/GanZnosuy/win11-anime-sonoma-setup/archive/refs/heads/main.zip">Tải gói cài đặt (.zip)</a>
-        <a class="btn" href="#ram-benchmark">Xem mức RAM thực tế</a>
-        <a class="btn" href="#voices">Nghe &amp; tải Voice MP3</a>
+        <a class="btn btn-primary btn-mag" href="https://github.com/GanZnosuy/win11-anime-sonoma-setup/archive/refs/heads/main.zip">Tải gói cài đặt (.zip)</a>
+        <a class="btn btn-mag" href="#workbench">Thử trình chỉnh sáng/tối</a>
+        <a class="btn btn-mag" href="#guide">Xem hướng dẫn trực quan</a>
       </div>
-      <div class="hero-frame">
-        <img src="images/hero-banner.png" alt="Win11 Anime Sonoma + Windhawk Hero Banner" />
+      <div class="glass-card hero-banner-card tilt-card">
+        <img src="images/hero-banner.png" alt="Minh họa tổng quan AetherGlass" data-zoom="images/hero-banner.png" />
       </div>
     </section>
 
-    <section id="ram-benchmark">
+    <section id="workbench" class="reveal">
       <div class="sec-head">
         <div>
-          <h2>Ngốn Cực Ít RAM — Đo thực tế trên Windows 11 (2560×1440)</h2>
-          <p>Viết bằng Rust / Pure Win32 &amp; Node gốc không bloat: đẹp như macOS + anime nhưng nhẹ hơn cả 1 tab trình duyệt.</p>
+          <h2>Mô phỏng đổi nền &amp; chỉnh sáng tối trực tiếp</h2>
+          <p>Thử đổi ứng dụng, ảnh nền mẫu và kéo thanh trượt độ sáng/trong suốt để xem trước cảm giác hiển thị thực tế.</p>
+        </div>
+      </div>
+
+      <div class="glass-card wb-shell">
+        <div class="wb-stage-wrap">
+          <div class="wb-app-tabs" id="wbAppTabs">
+            <button class="wb-tab active" type="button" data-app="discord">App Chat Nhóm</button>
+            <button class="wb-tab" type="button" data-app="zalo">App Nhắn Tin (Quote)</button>
+            <button class="wb-tab" type="button" data-app="antigravity">Workspace Làm Việc</button>
+            <button class="wb-tab" type="button" data-app="boot">Màn Hình Khởi Động</button>
+          </div>
+
+          <div class="wb-viewport" id="wbViewport">
+            <img class="wb-wp-img" id="wbWpImg" src="images/poster-gemini-chan.webp" alt="Hình nền xem trước" />
+            <div class="wb-scrim" id="wbScrim"></div>
+            <div class="wb-chrome" id="wbChrome"></div>
+          </div>
+        </div>
+
+        <div class="wb-controls">
+          <div class="wb-ctrl-title">
+            <span>Bảng tinh chỉnh nhanh</span>
+            <span class="pill cyan" id="wbPresetLabel">Sáng trong</span>
+          </div>
+
+          <div class="wb-btn-row">
+            <button class="btn btn-sm wb-preset-btn active" type="button" data-preset="bright">Sáng trong</button>
+            <button class="btn btn-sm wb-preset-btn" type="button" data-preset="balanced">Cân bằng</button>
+            <button class="btn btn-sm wb-preset-btn" type="button" data-preset="dark">Tối dễ đọc</button>
+          </div>
+
+          <div>
+            <div class="slider-meta" style="margin-bottom:6px;"><span>Chọn nền mẫu</span><strong id="wbWpName">Gemini-chan</strong></div>
+            <div class="wb-wp-thumbs" id="wbWpThumbs">
+              <button class="wb-thumb active" type="button" data-img="images/poster-gemini-chan.webp" data-name="Gemini-chan"><img src="images/poster-gemini-chan.webp" alt="Gemini-chan" /></button>
+              <button class="wb-thumb" type="button" data-img="images/poster-furina.webp" data-name="Furina"><img src="images/poster-furina.webp" alt="Furina" /></button>
+              <button class="wb-thumb" type="button" data-img="images/poster-wlop-cosmic.webp" data-name="WLOP 2K"><img src="images/poster-wlop-cosmic.webp" alt="WLOP Cosmic" /></button>
+              <button class="wb-thumb" type="button" data-img="images/sonoma-welcome-live.png" data-name="Sonoma Live"><img src="images/sonoma-welcome-live.png" alt="Sonoma Welcome" /></button>
+            </div>
+          </div>
+
+          <div>
+            <div class="slider-meta" style="margin-bottom:6px;"><span>Tông màu kính</span><strong id="wbTintName">Sakura Pink</strong></div>
+            <div class="wb-swatches" id="wbSwatches">
+              <button class="wb-swatch active" type="button" data-rgb="38, 16, 36" data-tname="Sakura Pink"><i style="background:#f472b6;"></i>Sakura</button>
+              <button class="wb-swatch" type="button" data-rgb="10, 28, 44" data-tname="Ice Cyan"><i style="background:#38bdf8;"></i>Cyan</button>
+              <button class="wb-swatch" type="button" data-rgb="12, 24, 52" data-tname="Deep Azure"><i style="background:#60a5fa;"></i>Azure</button>
+              <button class="wb-swatch" type="button" data-rgb="10, 12, 24" data-tname="Obsidian"><i style="background:#94a3b8;"></i>Slate</button>
+            </div>
+          </div>
+
+          <div class="slider-field">
+            <div class="slider-meta"><span>Độ sáng ảnh nền</span><strong id="wbValBright">115%</strong></div>
+            <input type="range" id="wbBright" min="60" max="150" value="115" />
+          </div>
+          <div class="slider-field">
+            <div class="slider-meta"><span>Lớp phủ tối</span><strong id="wbValDim">18%</strong></div>
+            <input type="range" id="wbDim" min="0" max="85" value="18" />
+          </div>
+          <div class="slider-field">
+            <div class="slider-meta"><span>Độ đục khung giao diện</span><strong id="wbValGlass">28%</strong></div>
+            <input type="range" id="wbGlass" min="10" max="90" value="28" />
+          </div>
+          <div class="slider-field">
+            <div class="slider-meta"><span>Độ mờ kính (Blur)</span><strong id="wbValBlur">10px</strong></div>
+            <input type="range" id="wbBlur" min="0" max="24" value="10" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="highlights" class="reveal">
+      <div class="sec-head">
+        <div>
+          <h2>Tại sao nên dùng AetherGlass?</h2>
+          <p>Tối ưu trải nghiệm hình ảnh cho desktop nhưng giữ RAM ở mức thấp nhất trên Windows 11.</p>
         </div>
       </div>
       <div class="features">
-        <div class="fcard">
-          <div class="k">25.9 MB Working Set · 4.5 MB Private</div>
-          <h3>Windhawk v1.7.3 (23 Mods)</h3>
-          <p>Toàn bộ Luminosity Dock, Start Menu, Notification, Settings Styler &amp; Windows Animations hook native C++ — chỉ tốn <code>25.9 MB</code> tổng cộng.</p>
+        <div class="glass-card tilt-card fcard">
+          <div class="k">Đa ứng dụng độc lập</div>
+          <h3>Đổi nền riêng cho từng App</h3>
+          <p>Chọn ảnh hoặc video 4K khác nhau cho mỗi ứng dụng (IDE, Discord, Zalo, màn hình khởi động) hoặc bấm đồng bộ toàn hệ thống chỉ với 1 nút.</p>
+          <div class="ram-meter"><span data-fill="88%"></span></div>
         </div>
-        <div class="fcard">
-          <div class="k">95.9 MB Lúc Boot → 0 MB Trên Desktop</div>
-          <h3>Sonoma Boot Welcome (Win32)</h3>
-          <p>Chạy qua <code>Winlogon\Userinit</code> bằng Rust + Win32 API. Vào Desktop là giải phóng sạch <code>0 MB</code> RAM &amp; tự kill FFmpeg pipe ngay lập tức.</p>
+        <div class="glass-card tilt-card fcard">
+          <div class="k">Dễ đọc &amp; Sáng trong</div>
+          <h3>Kính mờ tự cân bằng chữ</h3>
+          <p>Nền kính ăn theo tông màu ảnh nền nhưng giữ chữ trắng/kem sắc nét kể cả trong khung trả lời tin nhắn, đi kèm 3 preset Sáng trong / Cân bằng / Tối.</p>
+          <div class="ram-meter"><span data-fill="94%"></span></div>
         </div>
-        <div class="fcard">
-          <div class="k">66.8 MB Working Set · Zero Deps</div>
-          <h3>Antigravity Theme Daemon</h3>
-          <p>Tiêm theme qua CDP không cần <code>node_modules</code>, dùng <code>syncPrebakedGlass</code> &amp; tắt giải mã video khi sang ảnh tĩnh để giữ RAM cực thấp.</p>
+        <div class="glass-card tilt-card fcard">
+          <div class="k">Shell ~25.9 MB · Boot về 0 MB</div>
+          <h3>Siêu nhẹ, không giật lag</h3>
+          <p>Taskbar &amp; Start Menu kính mờ phong cách macOS dùng tổng cộng ~<span class="count-up" data-target="25.9" data-dec="1">25.9</span> MB RAM; màn hình chào 24fps tự giải phóng sạch về 0 MB khi vào Desktop.</p>
+          <div class="ram-meter"><span data-fill="26%"></span></div>
         </div>
-        <div class="fcard">
-          <div class="k">28.7 MB RAM · Zero Terminal Window</div>
-          <h3>Silent Game Mode [2]</h3>
-          <p>Bấm <code>[2] Chơi game</code> là chạy ngầm hoàn toàn (<code>CREATE_NO_WINDOW</code>), không bật terminal đen; tự tắt Governor về <code>0 MB</code> khi chọn <code>[1] Làm việc</code>.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="fps-optimizer">
-      <div class="sec-head">
-        <div>
-          <h2>Tích hợp 1-File Tăng FPS (<code>TOI_UU_PC_FPS.bat</code>)</h2>
-          <p>Chế độ <code>[2] Chơi game</code> trên màn chào Sonoma tự chạy ngầm không hiện terminal; ngoài ra có 1 file gộp trên Desktop khi cần chỉnh tay.</p>
-        </div>
-      </div>
-      <div class="features">
-        <div class="fcard">
-          <div class="k">Tự động khi bấm [2] Chơi game</div>
-          <h3>Chạy Ngầm Không Terminal</h3>
-          <p>Kích hoạt qua Scheduled Task nâng quyền (<code>Antigravity_Game_Boost</code>) hoặc PowerShell <code>-Silent -WindowStyle Hidden</code> — zero cửa sổ cmd đen, zero UAC popup.</p>
-        </div>
-        <div class="fcard">
-          <div class="k">Kernel + TCP + SignalRGB Kill</div>
-          <h3>MMCSS Gaming &amp; IFEO Priority</h3>
-          <p>Bật <code>GPU Priority=8</code>, tắt Nagle TCP, tắt <code>SysMain</code> / <code>DiagTrack</code> / <code>SignalRgb.Service</code>, dọn <code>NVIDIA DXCache</code> mà vẫn giữ Secure Boot ON.</p>
-        </div>
-        <div class="fcard">
-          <div class="k">PUBG + Valorant Safe</div>
-          <h3>Patch INI &amp; E-Core Governor</h3>
-          <p>Tự patch <code>GameUserSettings.ini</code> (backup <code>.pre_autofix_backup</code>), ép Chrome/Discord/OBS sang E-Cores, dọn Standby RAM dưới 6 GB.</p>
-        </div>
-        <div class="fcard">
-          <div class="k">Option [4] · Trả lại mặc định</div>
-          <h3>Khôi phục Chế độ Làm Việc</h3>
-          <p>Tắt Governor <code>0.5ms</code>, trả các app về full luồng CPU &amp; Power Plan Balanced an toàn — không chạm Startup hay phiên Chrome/Antigravity.</p>
+        <div class="glass-card tilt-card fcard">
+          <div class="k">An toàn hệ thống</div>
+          <h3>Không sửa file gốc · Gỡ 1 chạm</h3>
+          <p>Giữ nguyên Secure Boot ON, không chỉnh sửa tệp cài đặt gốc của Discord hay Zalo. Kèm sẵn chế độ [2] Chơi game tăng FPS chạy ngầm và nút hoàn tác về mặc định.</p>
+          <div class="ram-meter"><span data-fill="100%"></span></div>
         </div>
       </div>
     </section>
 
-    <section id="showcase">
+    <section id="guide" class="reveal">
       <div class="sec-head">
         <div>
-          <h2>Minh hoạ thực tế</h2>
-          <p>Chọn từng tab bên dưới để xem màn hình boot, khoá PIN, Theme Studio và IDE động; bấm vào ảnh để phóng to.</p>
+          <h2>Hướng dẫn sử dụng kèm hình ảnh thực tế</h2>
+          <p>Chỉ cần 4 bước đơn giản; bấm từng tab minh hoạ bên dưới hoặc bấm vào ảnh để phóng to xem chi tiết.</p>
+        </div>
+      </div>
+
+      <div class="steps-grid">
+        <div class="glass-card tilt-card step-card">
+          <div class="step-num">1</div>
+          <h3>Cài đặt tự động</h3>
+          <p>Tải thư mục dự án về máy, chuột phải file <code>SETUP_ALL_IN_ONE.bat</code> và chọn <strong>Run as administrator</strong> để tự cấu hình toàn bộ.</p>
+        </div>
+        <div class="glass-card tilt-card step-card">
+          <div class="step-num">2</div>
+          <h3>Chọn chế độ khi bật máy</h3>
+          <p>Trên màn chào Sonoma, bấm phím <strong>1</strong> để vào chế độ Làm việc, bấm <strong>2</strong> để bật Game Boost mượt FPS, hoặc <strong>ESC</strong> vào thẳng Desktop.</p>
+        </div>
+        <div class="glass-card tilt-card step-card">
+          <div class="step-num">3</div>
+          <h3>Quản lý nền trong Studio</h3>
+          <p>Mở Theme Studio để kéo thả video/ảnh mới, đặt nền riêng cho Boot/IDE/Discord/Zalo, cắt avatar tròn và bật khoá PIN tuỳ chọn.</p>
+        </div>
+        <div class="glass-card tilt-card step-card">
+          <div class="step-num">4</div>
+          <h3>Chỉnh nhanh ngay trong App</h3>
+          <p>Trong Discord hoặc Zalo, bấm nút <strong>✦ Nền</strong> ở góc dưới phải để đổi video, chỉnh độ sáng ảnh nền và độ trong suốt ngay lập tức.</p>
         </div>
       </div>
 
       <div class="tabs" role="tablist">
-        <button class="tab active" data-img="images/sonoma-welcome-live.png" data-title="Màn hình Chào Sonoma Live Video (24fps)" data-desc="Ngày giờ macOS Sonoma góc trên trái, phát voice anime ngẫu nhiên, phím [1] Làm việc / [2] Chơi game / ESC.">Sonoma Live Welcome</button>
-        <button class="tab" data-img="images/sonoma-lock-pin.png" data-title="Màn hình Khoá Avatar Tròn & Frosted PIN Pill" data-desc="Tuỳ chọn bật khoá SHA-256 trong Theme Studio; avatar cắt tròn SDF chống răng cưa và phím thoát khẩn cấp Shift+F12.">Avatar &amp; PIN Lock</button>
-        <button class="tab" data-img="images/antigravity-demo.webp" data-title="Antigravity Custom Theme Mod (Animated Demo)" data-desc="Video nền 4K chạy trực tiếp trong IDE Antigravity kèm hiệu ứng kính mờ, Sketch Reveal và bong bóng chat nhân vật anime.">Antigravity IDE Động</button>
-        <button class="tab" data-img="images/theme-studio-ui.png" data-title="Antigravity Anime Theme Studio (WebView2 + Rust)" data-desc="Chọn video/ảnh nền cho cả IDE lẫn Boot Welcome, cắt avatar 256×256, bật/tắt PIN Sonoma và xem thử trực tiếp.">Theme Studio UI</button>
-        <button class="tab" data-img="images/windhawk-architecture.png" data-title="Windhawk v1.7.3 (23 Mods) & Quy trình Cài đặt" data-desc="Taskbar Luminosity Dock, Start Menu Styler, Notification & Settings Styler, Windows Animations và luồng Setup All-in-One.">Windhawk &amp; Pipeline</button>
+        <button class="tab active" type="button" data-img="images/sonoma-welcome-live.png" data-title="Bước 2: Màn hình Chào Sonoma Live (24fps)" data-desc="Chọn nhanh [1] Làm việc, [2] Chơi game tối ưu FPS hoặc ESC vào Desktop; tự phát câu chào anime nhẹ nhàng.">Màn hình Chào Boot</button>
+        <button class="tab" type="button" data-img="images/sonoma-lock-pin.png" data-title="Tuỳ chọn: Khoá PIN &amp; Avatar tròn" data-desc="Có thể bật/tắt khoá PIN bảo mật trong Studio; hỗ trợ tổ hợp phím Shift+F12 để thoát khẩn cấp.">Khoá PIN &amp; Avatar</button>
+        <button class="tab" type="button" data-img="images/theme-studio-ui.png" data-title="Bước 3: Giao diện Theme Studio" data-desc="Kéo thả ảnh/video/MP3, gắn nền riêng cho từng ứng dụng, chỉnh độ sáng, lớp phủ và xem trước trực tiếp.">Theme Studio UI</button>
+        <button class="tab" type="button" data-img="images/antigravity-demo.webp" data-title="Hiệu ứng thực tế: Nền động 4K &amp; Vẽ nét (Animated)" data-desc="Hình nền video 4K chạy trực tiếp phía sau lớp kính mờ trong suốt kết hợp hiệu ứng vẽ nét khi mở app.">Demo Hiệu ứng Động</button>
+        <button class="tab" type="button" data-img="images/windhawk-architecture.png" data-title="Bước 1: Tổng quan bộ Dock Windhawk &amp; Setup" data-desc="Taskbar bo tròn kiểu Dock Sonoma, Start Menu kính mờ và quy trình cài đặt tự động chỉ trong 1 file.">Dock &amp; Quy trình Setup</button>
       </div>
 
-      <div class="stage">
-        <img id="stageImg" src="images/sonoma-welcome-live.png" alt="Preview Screenshot" title="Bấm để phóng to" />
+      <div class="glass-card stage">
+        <img id="stageImg" src="images/sonoma-welcome-live.png" alt="Ảnh minh hoạ hướng dẫn" title="Bấm để phóng to" />
         <div class="stage-bar">
           <div>
-            <strong id="stageTitle">Màn hình Chào Sonoma Live Video (24fps)</strong>
-            <span id="stageDesc">Ngày giờ macOS Sonoma góc trên trái, phát voice anime ngẫu nhiên, phím [1] Làm việc / [2] Chơi game / ESC.</span>
+            <strong id="stageTitle">Bước 2: Màn hình Chào Sonoma Live (24fps)</strong>
+            <span id="stageDesc">Chọn nhanh [1] Làm việc, [2] Chơi game tối ưu FPS hoặc ESC vào Desktop; tự phát câu chào anime nhẹ nhàng.</span>
           </div>
-          <a class="btn" id="stageOpen" href="images/sonoma-welcome-live.png" target="_blank" rel="noopener">Mở ảnh gốc</a>
+          <a class="btn btn-sm btn-mag" id="stageOpen" href="images/sonoma-welcome-live.png" target="_blank" rel="noopener">Mở ảnh gốc</a>
         </div>
       </div>
     </section>
 
-    <section id="antigravity-effects">
+    <section id="presets" class="reveal">
       <div class="sec-head">
         <div>
-          <h2>Chi tiết Hiệu ứng Antigravity Theme Mod</h2>
-          <p>Hoạt động theo kiến trúc 2 lớp <code>theme_daemon.js</code> (CDP) + <code>engine/core.js</code>, không chạm vào <code>app.asar</code> gốc.</p>
-        </div>
-      </div>
-
-      <div class="fx-layout">
-        <div class="fx-demo">
-          <img src="images/antigravity-demo.webp" alt="Antigravity Custom Theme Animated Demo" data-zoom="images/antigravity-demo.webp" />
-          <div class="fx-demo-cap">
-            <strong>Live Preview: Antigravity IDE Theme Injection (WebP 227 frames)</strong>
-            <span>Nền video 4K + kính mờ dựng sẵn (`syncPrebakedGlass`) + giao diện chat bo tròn mượt khi gõ và hoàn thành tác vụ.</span>
-          </div>
-        </div>
-        <div class="fx-list">
-          <div class="fx-card">
-            <strong>Sketch Reveal v2 <code>edge tracing</code></strong>
-            <p>Trích xuất đường nét trực tiếp từ khung hình video/ảnh nền hiện tại bằng thuật toán biên cạnh đa kênh màu rồi loang màu mượt trước khi hiện UI.</p>
-          </div>
-          <div class="fx-card">
-            <strong>Starfield Boot HUD <code>bootIntro</code></strong>
-            <p>Màn hình khởi động bên trong Antigravity IDE kèm âm thanh điều hướng, có thể bật/tắt hoặc chạy lại từ Studio.</p>
-          </div>
-          <div class="fx-card">
-            <strong>4K Live Wallpaper Streaming <code>Range 206</code></strong>
-            <p>Media Server cục bộ phát video theo byte range; tự giải phóng bộ giải mã video khi chuyển sang chế độ ảnh tĩnh để tiết kiệm RAM.</p>
-          </div>
-          <div class="fx-card">
-            <strong>Font bo tròn Tiếng Việt &amp; Custom Greeting <code>Quicksand / Mali</code></strong>
-            <p>Nhúng font viết tay/bo tròn offline `.woff2` chuẩn dấu tiếng Việt, hỗ trợ lời chào nổi và giữ thanh cuộn ngang cho bảng Markdown rộng.</p>
-          </div>
-          <div class="fx-card">
-            <strong>Task-Completion Voice &amp; Avatar WebP <code>tawa_voice</code></strong>
-            <p>Tự động nén ảnh đại diện User/Agent sang WebP và phát ngẫu nhiên câu thoại anime mỗi khi AI xử lý xong một tác vụ.</p>
-          </div>
-          <div class="fx-card">
-            <strong>Đồng bộ Discord &amp; Zalo <code>CDP 9223 / 9224</code></strong>
-            <p>Chia sẻ trực tiếp nền video Anime, hiệu ứng kính mờ, bảng màu và font bo tròn Tiếng Việt sang Discord &amp; Zalo từ <code>antigravity-theme-studio.exe</code> mà không chỉnh sửa <code>app.asar</code> gốc.</p>
-          </div>
+          <h2>Bộ hình nền &amp; Âm thanh đi kèm</h2>
+          <p>Có sẵn video 4K, ảnh nền 2K sắc nét và 5 giọng thoại thông báo để dùng ngay sau khi cài đặt.</p>
         </div>
       </div>
 
       <div class="presets">
-        <div class="preset">
+        <div class="glass-card tilt-card preset">
           <img src="images/poster-gemini-chan.webp" alt="Gemini-chan Live" data-zoom="images/poster-gemini-chan.webp" />
           <div class="preset-body">
             <div>
               <h4>Gemini-chan Live (Mặc định)</h4>
-              <p>Tông tím Neon Cosmic kèm video nền 4K tuyết rơi <code>wallpapergeminichan.mp4</code> (15.27 MB).</p>
+              <p>Tông tím Neon kết hợp video nền 4K tuyết rơi mượt mà.</p>
             </div>
             <div class="preset-actions">
-              <a class="btn btn-sm btn-primary" href="https://github.com/GanZnosuy/win11-anime-sonoma-setup/raw/main/antigravity-custom-theme-mod/themes/assets/wallpapergeminichan.mp4" target="_blank" rel="noopener">Tải Video MP4</a>
-              <a class="btn btn-sm" href="images/poster-gemini-chan.webp" download="gemini-chan-poster.webp">Tải Poster</a>
+              <a class="btn btn-sm btn-primary btn-mag" href="https://github.com/GanZnosuy/win11-anime-sonoma-setup/raw/main/antigravity-custom-theme-mod/themes/assets/wallpapergeminichan.mp4" target="_blank" rel="noopener">Tải Video MP4</a>
+              <a class="btn btn-sm" href="images/poster-gemini-chan.webp" download="gemini-chan-poster.webp">Tải Ảnh</a>
             </div>
           </div>
         </div>
-        <div class="preset">
+        <div class="glass-card tilt-card preset">
           <img src="images/poster-furina.webp" alt="Furina Live" data-zoom="images/poster-furina.webp" />
           <div class="preset-body">
             <div>
               <h4>Furina Live</h4>
-              <p>Tông xanh thuỷ ấn kèm video động mượt <code>furina-bg.mp4</code> (4.62 MB).</p>
+              <p>Tông xanh thuỷ ấn dịu mắt kèm video nền động dung lượng gọn.</p>
             </div>
             <div class="preset-actions">
-              <a class="btn btn-sm btn-primary" href="https://github.com/GanZnosuy/win11-anime-sonoma-setup/raw/main/antigravity-custom-theme-mod/themes/assets/furina-bg.mp4" target="_blank" rel="noopener">Tải Video MP4</a>
-              <a class="btn btn-sm" href="images/poster-furina.webp" download="furina-poster.webp">Tải Poster</a>
+              <a class="btn btn-sm btn-primary btn-mag" href="https://github.com/GanZnosuy/win11-anime-sonoma-setup/raw/main/antigravity-custom-theme-mod/themes/assets/furina-bg.mp4" target="_blank" rel="noopener">Tải Video MP4</a>
+              <a class="btn btn-sm" href="images/poster-furina.webp" download="furina-poster.webp">Tải Ảnh</a>
             </div>
           </div>
         </div>
-        <div class="preset">
+        <div class="glass-card tilt-card preset">
           <img src="images/poster-wlop-cosmic.webp" alt="WLOP Cosmic" data-zoom="images/poster-wlop-cosmic.webp" />
           <div class="preset-body">
             <div>
-              <h4>WLOP Cosmic (+ 5 Theme tĩnh khác)</h4>
-              <p>Nền 2K sắc nét cùng góc SVG, kèm Midnight Obsidian, Sakura Marin Pink, Rei Ice Cyan, Crimson Blossom, Twilight Violet.</p>
+              <h4>WLOP Cosmic (+5 Bảng màu khác)</h4>
+              <p>Hỗ trợ Sakura Marin Pink, Rei Ice Cyan, Midnight Obsidian, Crimson Blossom và Twilight Violet.</p>
             </div>
             <div class="preset-actions">
-              <a class="btn btn-sm btn-primary" href="images/poster-wlop-cosmic.webp" download="wlop_cosmic_2k.webp">Tải Ảnh 2K</a>
-              <a class="btn btn-sm" href="https://github.com/GanZnosuy/win11-anime-sonoma-setup/raw/main/boot/defaults/welcome_bg.mp4" target="_blank" rel="noopener">Tải Boot Video</a>
+              <a class="btn btn-sm btn-primary btn-mag" href="images/poster-wlop-cosmic.webp" download="wlop_cosmic_2k.webp">Tải Ảnh 2K</a>
+              <a class="btn btn-sm" href="https://github.com/GanZnosuy/win11-anime-sonoma-setup/raw/main/boot/defaults/welcome_bg.mp4" target="_blank" rel="noopener">Tải Video Boot</a>
             </div>
           </div>
         </div>
       </div>
+
+      <div id="voices" style="margin-top:34px;">
+        <div class="sec-head" style="margin-bottom:16px;">
+          <div>
+            <h2>Nghe thử &amp; Tải Bộ Voice Anime</h2>
+            <p>5 tệp MP3 dùng cho lời chào khi mở máy và thông báo khi AI hoàn thành tác vụ.</p>
+          </div>
+          <button class="btn btn-primary btn-mag" id="btnRandomVoice" type="button">Phát ngẫu nhiên 1 Voice</button>
+        </div>
+
+        <div class="glass-card voice-viz-wrap">
+          <div>
+            <strong style="display:block;font-size:14px;color:var(--text);">Dải sóng âm thanh</strong>
+            <span id="voiceNowLabel" style="font-size:13px;color:var(--text-muted);">Bấm nút Play trên bất kỳ thẻ nào để nghe thử</span>
+          </div>
+          <canvas id="voiceViz" width="420" height="44" aria-hidden="true"></canvas>
+        </div>
+
+        <div class="voices-grid">
+          <div class="glass-card tilt-card voice-card">
+            <div class="voice-top">
+              <span class="voice-title">Voice Chào Mừng #1</span>
+              <span class="voice-meta">62 KB</span>
+            </div>
+            <audio controls preload="metadata" src="media/voice/tawa_voice1.mp3"></audio>
+            <div><a class="btn btn-sm" href="media/voice/tawa_voice1.mp3" download="tawa_voice1.mp3">Tải MP3</a></div>
+          </div>
+          <div class="glass-card tilt-card voice-card">
+            <div class="voice-top">
+              <span class="voice-title">Voice Chào Mừng #2</span>
+              <span class="voice-meta">43 KB</span>
+            </div>
+            <audio controls preload="metadata" src="media/voice/tawa_voice2.mp3"></audio>
+            <div><a class="btn btn-sm" href="media/voice/tawa_voice2.mp3" download="tawa_voice2.mp3">Tải MP3</a></div>
+          </div>
+          <div class="glass-card tilt-card voice-card">
+            <div class="voice-top">
+              <span class="voice-title">Voice Chào Mừng #3</span>
+              <span class="voice-meta">26 KB</span>
+            </div>
+            <audio controls preload="metadata" src="media/voice/tawa_voice3.mp3"></audio>
+            <div><a class="btn btn-sm" href="media/voice/tawa_voice3.mp3" download="tawa_voice3.mp3">Tải MP3</a></div>
+          </div>
+          <div class="glass-card tilt-card voice-card">
+            <div class="voice-top">
+              <span class="voice-title">Voice Chào Mừng #4</span>
+              <span class="voice-meta">69 KB</span>
+            </div>
+            <audio controls preload="metadata" src="media/voice/tawa_voice4.mp3"></audio>
+            <div><a class="btn btn-sm" href="media/voice/tawa_voice4.mp3" download="tawa_voice4.mp3">Tải MP3</a></div>
+          </div>
+          <div class="glass-card tilt-card voice-card">
+            <div class="voice-top">
+              <span class="voice-title">Voice Báo Xong Việc</span>
+              <span class="voice-meta">69 KB</span>
+            </div>
+            <audio controls preload="metadata" src="media/voice/tawa_voice_task_1.mp3"></audio>
+            <div><a class="btn btn-sm" href="media/voice/tawa_voice_task_1.mp3" download="tawa_voice_task_1.mp3">Tải MP3</a></div>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <section id="voices">
+    <section id="setup" class="reveal">
       <div class="sec-head">
         <div>
-          <h2>Nghe thử &amp; Tải Bộ Giọng Nói Anime (`.mp3`)</h2>
-          <p>Toàn bộ 5 file âm thanh dùng cho màn chào khi mở Windows và thông báo hoàn thành tác vụ trong Antigravity.</p>
-        </div>
-        <button class="btn btn-primary" id="btnRandomVoice">Phát ngẫu nhiên 1 Voice</button>
-      </div>
-
-      <div class="voices-grid">
-        <div class="voice-card">
-          <div class="voice-top">
-            <span class="voice-title">Boot Greeting Voice #1</span>
-            <span class="voice-meta">tawa_voice1.mp3 · 62 KB</span>
-          </div>
-          <audio controls preload="metadata" src="media/voice/tawa_voice1.mp3"></audio>
-          <div><a class="btn btn-sm" href="media/voice/tawa_voice1.mp3" download="tawa_voice1.mp3">Tải xuống MP3</a></div>
-        </div>
-        <div class="voice-card">
-          <div class="voice-top">
-            <span class="voice-title">Boot Greeting Voice #2</span>
-            <span class="voice-meta">tawa_voice2.mp3 · 43 KB</span>
-          </div>
-          <audio controls preload="metadata" src="media/voice/tawa_voice2.mp3"></audio>
-          <div><a class="btn btn-sm" href="media/voice/tawa_voice2.mp3" download="tawa_voice2.mp3">Tải xuống MP3</a></div>
-        </div>
-        <div class="voice-card">
-          <div class="voice-top">
-            <span class="voice-title">Boot Greeting Voice #3</span>
-            <span class="voice-meta">tawa_voice3.mp3 · 26 KB</span>
-          </div>
-          <audio controls preload="metadata" src="media/voice/tawa_voice3.mp3"></audio>
-          <div><a class="btn btn-sm" href="media/voice/tawa_voice3.mp3" download="tawa_voice3.mp3">Tải xuống MP3</a></div>
-        </div>
-        <div class="voice-card">
-          <div class="voice-top">
-            <span class="voice-title">Boot Greeting Voice #4</span>
-            <span class="voice-meta">tawa_voice4.mp3 · 69 KB</span>
-          </div>
-          <audio controls preload="metadata" src="media/voice/tawa_voice4.mp3"></audio>
-          <div><a class="btn btn-sm" href="media/voice/tawa_voice4.mp3" download="tawa_voice4.mp3">Tải xuống MP3</a></div>
-        </div>
-        <div class="voice-card">
-          <div class="voice-top">
-            <span class="voice-title">Antigravity Task Complete Voice</span>
-            <span class="voice-meta">tawa_voice_task_1.mp3 · 69 KB</span>
-          </div>
-          <audio controls preload="metadata" src="media/voice/tawa_voice_task_1.mp3"></audio>
-          <div><a class="btn btn-sm" href="media/voice/tawa_voice_task_1.mp3" download="tawa_voice_task_1.mp3">Tải xuống MP3</a></div>
-        </div>
-      </div>
-    </section>
-
-    <section id="windhawk">
-      <div class="sec-head">
-        <div>
-          <h2>Danh sách 23 Windhawk Mods đi kèm</h2>
-          <p>Gồm 19 mod đang bật (<strong>ACTIVE</strong>) và 4 mod biên dịch sẵn ở chế độ chờ (<strong>STANDBY</strong>).</p>
-        </div>
-      </div>
-      <div class="mods-toolbar">
-        <div class="tabs" id="modFilters" style="margin-bottom:0">
-          <button class="tab active" data-filter="all">Tất cả (23)</button>
-          <button class="tab" data-filter="active">Active (19)</button>
-          <button class="tab" data-filter="standby">Standby (4)</button>
-        </div>
-        <input id="modSearch" class="search" type="search" placeholder="Tìm tên mod (vd: taskbar, animation)..." />
-      </div>
-      <div class="mods-grid" id="modsGrid"></div>
-    </section>
-
-    <section id="setup">
-      <div class="sec-head">
-        <div>
-          <h2>Cài đặt 1-Click &amp; Khôi phục gốc</h2>
-          <p>Dùng biến môi trường <code>%USERPROFILE%</code>, chạy được trên mọi máy Windows 11 sạch.</p>
+          <h2>Cài đặt &amp; Khôi phục gốc nhanh</h2>
+          <p>Toàn bộ mã nguồn chi tiết nằm trên GitHub; người dùng phổ thông chỉ cần chạy 1 tệp cài đặt duy nhất.</p>
         </div>
       </div>
       <div class="two-col">
-        <div class="box">
-          <h3>Cài đặt toàn bộ</h3>
+        <div class="glass-card box">
+          <h3>Tải về &amp; Cài đặt</h3>
           <div class="code-row">
             <span id="cmdClone">git clone https://github.com/GanZnosuy/win11-anime-sonoma-setup.git</span>
-            <button class="copy-btn" data-copy="cmdClone">Copy</button>
+            <button class="copy-btn" type="button" data-copy="cmdClone">Copy</button>
           </div>
-          <p style="font-size:14px;color:var(--muted);margin:10px 0 12px;">
-            Mở thư mục vừa tải → chuột phải <strong><code>SETUP_ALL_IN_ONE.bat</code></strong> → <strong>Run as administrator</strong>.
-          </p>
-          <div class="code-row">
-            <span id="cmdFlags">.\setup_all_in_one.ps1 -SkipPubg -DirectToPin</span>
-            <button class="copy-btn" data-copy="cmdFlags">Copy</button>
-          </div>
-          <ul class="clean">
-            <li>• <code>-SkipWindhawk</code> / <code>-SkipBoot</code> / <code>-SkipAntigravityTheme</code> / <code>-SkipPubg</code></li>
-            <li>• <code>-OverwriteBootAssets</code> ghi đè video/avatar boot mặc định</li>
-            <li>• <code>-DirectToPin</code> bật <code>NoLockScreen=1</code> vào thẳng ô nhập PIN Windows</li>
+          <ul class="clean" style="margin-top:12px;">
+            <li>• <strong>Bước 1:</strong> Tải bằng Git hoặc nút <strong>Tải gói cài đặt (.zip)</strong> ở đầu trang rồi giải nén.</li>
+            <li>• <strong>Bước 2:</strong> Chuột phải <code>SETUP_ALL_IN_ONE.bat</code> → <strong>Run as administrator</strong>.</li>
+            <li>• <strong>Bước 3:</strong> Mở <strong>Theme Studio</strong> hoặc bấm nút <strong>✦ Nền</strong> ngay trong Discord/Zalo để tinh chỉnh theo ý thích.</li>
           </ul>
         </div>
-        <div class="box" id="rollback">
-          <h3>Phím tắt &amp; Rollback an toàn</h3>
-          <ul class="clean" style="margin-bottom:14px;">
-            <li>• Phím <code>1</code> trên màn chào: <strong>Làm việc</strong> (Chrome + Theme Daemon)</li>
-            <li>• Phím <code>2</code> trên màn chào: <strong>Chơi game</strong> (tắt daemon nền, tối ưu FPS)</li>
-            <li>• Phím <code>ESC</code> / <code>Enter</code>: vào thẳng Desktop</li>
-            <li>• Phím <code>Shift + F12</code>: thoát khẩn cấp nếu đang bật màn khoá PIN phụ</li>
+        <div class="glass-card box" id="rollback">
+          <h3>Phím tắt &amp; Gỡ cài đặt</h3>
+          <ul class="clean">
+            <li>• Phím <code>1</code> khi bật máy: <strong>Chế độ Làm việc</strong> (đầy đủ hiệu ứng nền đa app).</li>
+            <li>• Phím <code>2</code> khi bật máy: <strong>Chế độ Chơi game</strong> (tự tối ưu FPS chạy ngầm không hiện cửa sổ đen).</li>
+            <li>• Phím <code>ESC</code> / <code>Enter</code>: Bỏ qua nhanh màn chào để vào Desktop.</li>
+            <li>• Phím <code>Shift + F12</code>: Thoát nhanh màn hình khoá PIN phụ khi cần.</li>
+            <li>• <strong>Khôi phục nguyên bản Windows 100%:</strong> Chuột phải <code>UNINSTALL_ROLLBACK_ADMIN.bat</code> → <strong>Run as administrator</strong>.</li>
           </ul>
-          <p style="font-size:14px;color:var(--muted);">
-            <strong>Khôi phục gốc 100%:</strong> chuột phải <strong><code>UNINSTALL_ROLLBACK_ADMIN.bat</code></strong> → <strong>Run as administrator</strong> để trả lại <code>Winlogon\Userinit</code>, vòng xoay boot và LockScreen mặc định của Windows.
-          </p>
         </div>
       </div>
     </section>
 
     <footer>
-      <div>Win11 Anime Sonoma + Windhawk + Antigravity Suite · Ultra-Low RAM · MIT License</div>
+      <div>AetherGlass — Cross-Application Backdrop &amp; Optical Glass Compositor · MIT License</div>
       <div><a href="https://github.com/GanZnosuy/win11-anime-sonoma-setup" target="_blank" rel="noopener">github.com/GanZnosuy/win11-anime-sonoma-setup</a></div>
     </footer>
   </main>
 
-  <div class="lightbox" id="lightbox" title="Click để đóng">
-    <img id="lightboxImg" src="" alt="Full preview" />
+  <div id="aetherHud">
+    <div id="hudPanel" aria-label="Tuỳ chọn hiển thị trang web">
+      <div class="hud-row">
+        <strong>AetherGlass Optical HUD</strong>
+        <button class="btn btn-sm" id="hudCloseBtn" type="button" style="padding:3px 9px;">×</button>
+      </div>
+      <div>
+        <div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Giao diện sáng / tối</div>
+        <div class="hud-variants" id="hudVariants">
+          <button class="hud-var-btn active" type="button" data-v="prism">Prism</button>
+          <button class="hud-var-btn" type="button" data-v="daylight">Daylight</button>
+          <button class="hud-var-btn" type="button" data-v="sakura">Sakura</button>
+        </div>
+      </div>
+      <div class="slider-field">
+        <div class="slider-meta"><span>Độ mờ kính toàn trang</span><strong id="hudBlurVal">14px</strong></div>
+        <input type="range" id="hudBlurRange" min="6" max="24" value="14" />
+      </div>
+      <label class="hud-row" style="cursor:pointer;">
+        <span>Hiệu ứng ánh sáng nền</span>
+        <input type="checkbox" id="hudFxCheck" checked />
+      </label>
+      <label class="hud-row" style="cursor:pointer;">
+        <span>Nghiêng 3D &amp; ánh viền</span>
+        <input type="checkbox" id="hudTiltCheck" checked />
+      </label>
+    </div>
+    <button id="hudToggle" type="button">✦ Tuỳ chỉnh giao diện</button>
   </div>
 
+  <div class="lightbox" id="lightbox" title="Click hoặc nhấn ESC để đóng">
+    <img id="lightboxImg" src="" alt="Full preview" />
+  </div>
+  <div id="toast" role="status" aria-live="polite"></div>
+
   <script>
-    const MODS = [
-      { id: "windows-11-taskbar-styler", on: true, desc: "Luminosity_variant_Dock · clickThroughTaskbar" },
-      { id: "windows-11-start-menu-styler", on: true, desc: "Start Menu kính mờ phong cách macOS" },
-      { id: "windows-11-notification-center-styler", on: true, desc: "Notification & Quick Settings trong suốt" },
-      { id: "windows-11-settings-styler", on: true, desc: "Giao diện Settings Windows 11 glass blur" },
-      { id: "windows-11-start-menu-buttons", on: true, desc: "Tuỳ biến nút & phím tắt trên Start Menu" },
-      { id: "taskbar-dock-animation-plus", on: true, desc: "Hiệu ứng phóng to/nảy icon Dock mượt" },
-      { id: "taskbar-autohide-instant-show", on: true, desc: "Hiện Dock tức thì không độ trễ" },
-      { id: "taskbar-autohide-better", on: true, desc: "Ẩn thanh Dock ổn định hơn khi rê chuột" },
-      { id: "taskbar-auto-hide-when-maximized", on: true, desc: "Tự ẩn Dock khi phóng to cửa sổ" },
-      { id: "taskbar-volume-control", on: true, desc: "Cuộn chuột trên Taskbar để tăng/giảm âm lượng" },
-      { id: "windows-animations", on: true, desc: "Tinh chỉnh tốc độ & easing mở/đóng cửa sổ" },
-      { id: "nilesoft-shell-animator", on: true, desc: "Hiệu ứng fade/slide cho menu chuột phải" },
-      { id: "winui-context-menu-animation", on: true, desc: "Animation mượt cho context menu WinUI" },
-      { id: "shell-flyout-positions", on: true, desc: "Canh vị trí bảng flyout chuẩn với Dock" },
-      { id: "invisible-borders", on: true, desc: "Ẩn viền cửa sổ thừa sắc nét hơn" },
-      { id: "chrome-wheel-scroll-tabs", on: true, desc: "Cuộn chuột trên thanh tab Chrome để chuyển tab" },
-      { id: "explorer-details-better-file-sizes", on: true, desc: "Hiển thị kích thước thư mục/file chi tiết trong Explorer" },
-      { id: "open-in-admin-terminal", on: true, desc: "Mở nhanh Windows Terminal quyền Admin" },
-      { id: "remove-fullscreen-popup-chrome", on: true, desc: "Tắt banner thông báo thoát toàn màn hình Chrome" },
-      { id: "file-explorer-content-animation", on: false, desc: "Hiệu ứng chuyển trang trong Explorer (Standby)" },
-      { id: "mac-magnifying-cursor", on: false, desc: "Phóng to con trỏ khi lắc chuột (Standby)" },
-      { id: "macos-minimize-animation", on: false, desc: "Hiệu ứng thu nhỏ kiểu macOS Genie (Standby)" },
-      { id: "neko-cat", on: false, desc: "Mèo anime chạy theo con trỏ chuột (Standby)" }
-    ];
+    (() => {
+      const root = document.documentElement;
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+      }
 
-    const stageImg = document.getElementById("stageImg");
-    const stageTitle = document.getElementById("stageTitle");
-    const stageDesc = document.getElementById("stageDesc");
-    const stageOpen = document.getElementById("stageOpen");
-    const lightbox = document.getElementById("lightbox");
-    const lightboxImg = document.getElementById("lightboxImg");
+      // 1. Variant & Optical HUD
+      const VARIANT_LABELS = {
+        prism: "Prism Obsidian",
+        daylight: "Crystal Daylight",
+        sakura: "Sakura Aurora"
+      };
+      const VARIANT_ORDER = ["prism", "daylight", "sakura"];
+      const headerVarBtn = document.getElementById("headerVariantBtn");
+      const headerVarLbl = document.getElementById("headerVariantLabel");
+      const hudToggle = document.getElementById("hudToggle");
+      const hudPanel = document.getElementById("hudPanel");
+      const hudCloseBtn = document.getElementById("hudCloseBtn");
+      const hudBlurRange = document.getElementById("hudBlurRange");
+      const hudBlurVal = document.getElementById("hudBlurVal");
+      const hudFxCheck = document.getElementById("hudFxCheck");
+      const hudTiltCheck = document.getElementById("hudTiltCheck");
 
-    document.querySelectorAll("#showcase .tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#showcase .tab").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        stageImg.src = btn.dataset.img;
-        stageOpen.href = btn.dataset.img;
-        stageTitle.textContent = btn.dataset.title;
-        stageDesc.textContent = btn.dataset.desc;
+      function applyVariant(v) {
+        const next = VARIANT_LABELS[v] ? v : "prism";
+        root.setAttribute("data-variant", next);
+        if (headerVarLbl) headerVarLbl.textContent = VARIANT_LABELS[next];
+        document.querySelectorAll("#hudVariants .hud-var-btn").forEach((b) => {
+          b.classList.toggle("active", b.dataset.v === next);
+        });
+        try { localStorage.setItem("ag_variant", next); } catch {}
+      }
+
+      try {
+        const savedVar = localStorage.getItem("ag_variant");
+        if (savedVar && VARIANT_LABELS[savedVar]) applyVariant(savedVar);
+        const savedBlur = localStorage.getItem("ag_blur");
+        if (savedBlur) {
+          const bNum = Math.max(6, Math.min(24, parseInt(savedBlur, 10) || 14));
+          root.style.setProperty("--glass-blur", bNum + "px");
+          if (hudBlurRange) hudBlurRange.value = String(bNum);
+          if (hudBlurVal) hudBlurVal.textContent = bNum + "px";
+        }
+      } catch {}
+
+      if (headerVarBtn) {
+        headerVarBtn.addEventListener("click", () => {
+          const cur = root.getAttribute("data-variant") || "prism";
+          const idx = VARIANT_ORDER.indexOf(cur);
+          const nxt = VARIANT_ORDER[(idx + 1) % VARIANT_ORDER.length];
+          applyVariant(nxt);
+          showToast("Giao diện: " + VARIANT_LABELS[nxt]);
+        });
+      }
+      if (hudToggle && hudPanel) {
+        hudToggle.addEventListener("click", () => hudPanel.classList.toggle("open"));
+      }
+      if (hudCloseBtn && hudPanel) {
+        hudCloseBtn.addEventListener("click", () => hudPanel.classList.remove("open"));
+      }
+      document.querySelectorAll("#hudVariants .hud-var-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          applyVariant(btn.dataset.v);
+          showToast("Giao diện: " + VARIANT_LABELS[btn.dataset.v]);
+        });
       });
-    });
+      if (hudBlurRange) {
+        hudBlurRange.addEventListener("input", () => {
+          const val = hudBlurRange.value + "px";
+          root.style.setProperty("--glass-blur", val);
+          if (hudBlurVal) hudBlurVal.textContent = val;
+          try { localStorage.setItem("ag_blur", hudBlurRange.value); } catch {}
+        });
+      }
+      if (hudFxCheck) {
+        hudFxCheck.addEventListener("change", () => {
+          document.body.classList.toggle("fx-off", !hudFxCheck.checked);
+        });
+      }
+      if (hudTiltCheck) {
+        hudTiltCheck.addEventListener("change", () => {
+          document.body.classList.toggle("tilt-off", !hudTiltCheck.checked);
+        });
+      }
 
-    function openZoom(src) {
-      lightboxImg.src = src;
-      lightbox.classList.add("open");
-    }
-    stageImg.addEventListener("click", () => openZoom(stageImg.src));
-    document.querySelectorAll("[data-zoom]").forEach((el) => {
-      el.addEventListener("click", () => openZoom(el.dataset.zoom));
-    });
-    lightbox.addEventListener("click", () => lightbox.classList.remove("open"));
+      // 2. Scroll Progress Beam
+      const scrollBeam = document.getElementById("scrollBeam");
+      let scrollTicking = false;
+      function updateScrollBeam() {
+        scrollTicking = false;
+        const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const pct = Math.max(0, Math.min(1, window.scrollY / max));
+        if (scrollBeam) scrollBeam.style.transform = `scaleX(${pct.toFixed(4)})`;
+      }
+      window.addEventListener("scroll", () => {
+        if (!scrollTicking) {
+          scrollTicking = true;
+          requestAnimationFrame(updateScrollBeam);
+        }
+      }, { passive: true });
+      updateScrollBeam();
 
-    // Random voice player button
-    document.getElementById("btnRandomVoice").addEventListener("click", () => {
-      const audios = Array.from(document.querySelectorAll("#voices audio"));
-      if (!audios.length) return;
-      audios.forEach((a) => { a.pause(); a.currentTime = 0; });
-      const pick = audios[Math.floor(Math.random() * audios.length)];
-      pick.play().catch(() => {});
-    });
+      // 3. Ambient Aurora & Prism Particles Canvas
+      const canvas = document.getElementById("aetherCanvas");
+      const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let ptrX = 0.5;
+      let ptrY = 0.3;
+      if (canvas && !reducedMotion) {
+        const ctx = canvas.getContext("2d");
+        let w = 0;
+        let h = 0;
+        const motes = Array.from({ length: 26 }, (_, i) => ({
+          x: Math.random(),
+          y: Math.random(),
+          vx: (Math.random() - 0.5) * 0.00024,
+          vy: -0.00012 - Math.random() * 0.00024,
+          r: 1.3 + (i % 4) * 0.85,
+          a: 0.16 + Math.random() * 0.34
+        }));
+        function resizeCanvas() {
+          const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+          w = window.innerWidth;
+          h = window.innerHeight;
+          canvas.width = Math.floor(w * dpr);
+          canvas.height = Math.floor(h * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resizeCanvas();
+        window.addEventListener("resize", resizeCanvas, { passive: true });
+        let t = 0;
+        function renderLoop() {
+          requestAnimationFrame(renderLoop);
+          if (document.hidden || document.body.classList.contains("fx-off")) return;
+          t += 0.008;
+          ctx.clearRect(0, 0, w, h);
+          const v = root.getAttribute("data-variant") || "prism";
+          const palette = v === "daylight"
+            ? ["rgba(14,165,233,0.13)", "rgba(124,58,237,0.10)", "rgba(2,132,199,0.22)"]
+            : v === "sakura"
+              ? ["rgba(244,114,182,0.16)", "rgba(192,132,252,0.14)", "rgba(251,191,36,0.24)"]
+              : ["rgba(56,189,248,0.13)", "rgba(167,139,250,0.13)", "rgba(244,114,182,0.22)"];
 
-    let curFilter = "all";
-    const modsGrid = document.getElementById("modsGrid");
-    const modSearch = document.getElementById("modSearch");
+          const ox = w * (0.28 + Math.sin(t) * 0.08 + (ptrX - 0.5) * 0.08);
+          const oy = h * (0.28 + Math.cos(t * 0.8) * 0.07 + (ptrY - 0.5) * 0.06);
+          const g1 = ctx.createRadialGradient(ox, oy, 10, ox, oy, Math.max(w, h) * 0.44);
+          g1.addColorStop(0, palette[0]);
+          g1.addColorStop(1, "transparent");
+          ctx.fillStyle = g1;
+          ctx.fillRect(0, 0, w, h);
 
-    function renderMods() {
-      const q = modSearch.value.trim().toLowerCase();
-      const list = MODS.filter((m) => {
-        if (curFilter === "active" && !m.on) return false;
-        if (curFilter === "standby" && m.on) return false;
-        if (q && !m.id.toLowerCase().includes(q) && !m.desc.toLowerCase().includes(q)) return false;
-        return true;
-      });
-      modsGrid.innerHTML = list.map((m) => `
-        <div class="mod-item">
-          <div>
-            <div class="mod-id">${m.id}</div>
-            <div class="mod-desc">${m.desc}</div>
+          const ox2 = w * (0.72 + Math.cos(t * 0.7) * 0.08);
+          const oy2 = h * (0.62 + Math.sin(t * 0.9) * 0.07);
+          const g2 = ctx.createRadialGradient(ox2, oy2, 10, ox2, oy2, Math.max(w, h) * 0.42);
+          g2.addColorStop(0, palette[1]);
+          g2.addColorStop(1, "transparent");
+          ctx.fillStyle = g2;
+          ctx.fillRect(0, 0, w, h);
+
+          for (const m of motes) {
+            m.x = (m.x + m.vx + 1) % 1;
+            m.y = (m.y + m.vy + 1) % 1;
+            ctx.beginPath();
+            ctx.arc(m.x * w, m.y * h, m.r, 0, Math.PI * 2);
+            ctx.fillStyle = palette[2];
+            ctx.globalAlpha = m.a;
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+        }
+        requestAnimationFrame(renderLoop);
+      }
+
+      // 4. Specular Sheen + 3D Tilt + Magnetic Buttons
+      const finePtr = window.matchMedia && window.matchMedia("(pointer: fine)").matches;
+      if (finePtr && !reducedMotion) {
+        window.addEventListener("pointermove", (e) => {
+          ptrX = e.clientX / Math.max(1, window.innerWidth);
+          ptrY = e.clientY / Math.max(1, window.innerHeight);
+        }, { passive: true });
+
+        document.querySelectorAll(".glass-card").forEach((card) => {
+          card.addEventListener("pointermove", (e) => {
+            const rect = card.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            card.style.setProperty("--mx", x + "px");
+            card.style.setProperty("--my", y + "px");
+            if (card.classList.contains("tilt-card") && !document.body.classList.contains("tilt-off")) {
+              const rx = (((y / rect.height) - 0.5) * -5.0).toFixed(2);
+              const ry = (((x / rect.width) - 0.5) * 5.0).toFixed(2);
+              card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
+            }
+          });
+          card.addEventListener("pointerleave", () => {
+            card.style.transform = "";
+          });
+        });
+
+        document.querySelectorAll(".btn-mag").forEach((btn) => {
+          btn.addEventListener("pointermove", (e) => {
+            const rect = btn.getBoundingClientRect();
+            const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.14;
+            const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.18;
+            btn.style.transform = `translate(${dx.toFixed(1)}px, ${dy.toFixed(1)}px)`;
+          });
+          btn.addEventListener("pointerleave", () => {
+            btn.style.transform = "";
+          });
+        });
+      }
+
+      // 5. Scroll Reveal + Counters + Meters
+      function animateCounter(el) {
+        if (el.dataset.counted === "1") return;
+        el.dataset.counted = "1";
+        const target = parseFloat(el.dataset.target || "0");
+        const dec = parseInt(el.dataset.dec || "0", 10);
+        const start = performance.now();
+        const dur = 680;
+        function tick(now) {
+          const p = Math.min(1, (now - start) / dur);
+          const eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = (target * eased).toFixed(dec);
+          if (p < 1) requestAnimationFrame(tick);
+          else el.textContent = target.toFixed(dec);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      const reveals = document.querySelectorAll(".reveal");
+      if ("IntersectionObserver" in window && !reducedMotion) {
+        const io = new IntersectionObserver((entries) => {
+          for (const ent of entries) {
+            if (!ent.isIntersecting) continue;
+            ent.target.classList.add("visible");
+            ent.target.querySelectorAll(".count-up").forEach(animateCounter);
+            ent.target.querySelectorAll(".ram-meter span").forEach((bar) => {
+              bar.style.width = bar.dataset.fill || "40%";
+            });
+            io.unobserve(ent.target);
+          }
+        }, { threshold: 0.08 });
+        reveals.forEach((el) => io.observe(el));
+      } else {
+        reveals.forEach((el) => el.classList.add("visible"));
+        document.querySelectorAll(".ram-meter span").forEach((bar) => {
+          bar.style.width = bar.dataset.fill || "40%";
+        });
+      }
+
+      // 6. Interactive Workbench (Purely fictional generic demo samples)
+      const wbState = {
+        app: "discord",
+        rgb: "38, 16, 36",
+        bright: 115,
+        dim: 18,
+        glass: 28,
+        blur: 10
+      };
+      const wbWpImg = document.getElementById("wbWpImg");
+      const wbScrim = document.getElementById("wbScrim");
+      const wbChrome = document.getElementById("wbChrome");
+      const wbBright = document.getElementById("wbBright");
+      const wbDim = document.getElementById("wbDim");
+      const wbGlass = document.getElementById("wbGlass");
+      const wbBlur = document.getElementById("wbBlur");
+      const wbValBright = document.getElementById("wbValBright");
+      const wbValDim = document.getElementById("wbValDim");
+      const wbValGlass = document.getElementById("wbValGlass");
+      const wbValBlur = document.getElementById("wbValBlur");
+      const wbPresetLabel = document.getElementById("wbPresetLabel");
+
+      function clampA(n, minVal) {
+        return Math.max(minVal || 0.14, Math.min(0.92, n)).toFixed(2);
+      }
+
+      function renderWorkbench() {
+        const g = wbState.glass / 100;
+        const paneA = clampA(Math.max(0.24, g), 0.24);
+        const listA = clampA(Math.max(0.14, g - 0.08), 0.14);
+        const headA = clampA(g + 0.10, 0.28);
+        const inputA = clampA(g + 0.20, 0.34);
+        const quoteA = clampA(g + 0.36, 0.48);
+        const bubA = clampA(g + 0.26, 0.36);
+        const rgb = wbState.rgb;
+        const dimTop = (wbState.dim * 0.65 / 100).toFixed(2);
+        const dimEdge = (wbState.dim / 100).toFixed(2);
+
+        if (wbWpImg) {
+          wbWpImg.style.filter = `brightness(${(wbState.bright / 100).toFixed(2)}) saturate(1.06)`;
+        }
+        if (wbScrim) {
+          wbScrim.style.background = `radial-gradient(circle at 50% 35%, rgba(${rgb}, ${dimTop}) 0%, rgba(${rgb}, ${dimEdge}) 100%)`;
+        }
+        if (!wbChrome) return;
+
+        const barStyle = `background:rgba(${rgb},${headA});backdrop-filter:blur(${wbState.blur}px);`;
+        const sideStyle = `background:rgba(${rgb},${paneA});backdrop-filter:blur(${wbState.blur}px);`;
+        const msgStyle = `background:rgba(${rgb},${bubA});backdrop-filter:blur(${wbState.blur}px);`;
+        const quoteStyle = `background:rgba(${rgb},${quoteA});`;
+        const inStyle = `background:rgba(${rgb},${inputA});backdrop-filter:blur(${wbState.blur}px);`;
+
+        if (wbState.app === "boot") {
+          wbChrome.innerHTML = `
+            <div class="wb-titlebar" style="${barStyle}">
+              <div class="wb-dots"><span style="background:#ef4444"></span><span style="background:#f59e0b"></span><span style="background:#10b981"></span></div>
+              <span>Màn hình Chào Sonoma Live</span>
+              <span>Shift+F12 thoát khẩn cấp</span>
+            </div>
+            <div class="wb-body">
+              <div class="wb-boot-view">
+                <img class="wb-boot-avatar" src="images/poster-gemini-chan.webp" alt="Avatar minh họa" />
+                <div style="font-family:var(--display);font-size:24px;font-weight:700;color:#ffffff;text-shadow:0 2px 14px rgba(0,0,0,0.8);">Xin chào · 09:30</div>
+                <div style="padding:10px 18px;border-radius:14px;border:1px solid rgba(255,255,255,0.28);${sideStyle}font-size:13px;color:#ffffff;">
+                  <strong>[1] Làm việc</strong> &nbsp;·&nbsp; <strong>[2] Chơi game (Tăng FPS)</strong>
+                </div>
+              </div>
+            </div>`;
+          return;
+        }
+
+        const appMeta = {
+          discord: {
+            title: "App Chat Nhóm · Nền riêng & Kính mờ",
+            nav: ["# creative-lounge", "# setup-showcase", "# chill-music", "Voice Room"],
+            qAuthor: "Alex",
+            qBody: "Thử preset Sáng trong nhìn nền rõ mà chữ vẫn cực kỳ nổi.",
+            m1: "Hình nền động 4K phát trực tiếp phía sau, có thể kéo sáng tối từng app.",
+            m2: "Hỗ trợ chọn video hoặc ảnh tĩnh riêng biệt cho từng ứng dụng.",
+            dock: "✦ Nền App",
+            hint: "Nhập tin nhắn ví dụ..."
+          },
+          zalo: {
+            title: "App Nhắn Tin · Tương phản khung trả lời",
+            nav: ["Studio Design", "Project Alpha", "Media Hub", "Ghi chú nhanh"],
+            qAuthor: "Mina",
+            qBody: "Tin nhắn mẫu: Đổi sang kính mờ sáng trong nhìn dịu mắt hơn hẳn!",
+            m1: "Khung trích dẫn (Quote) tự tăng độ đậm vừa đủ để chữ trắng luôn dễ đọc.",
+            m2: "Không làm tối đen màn hình như overlay truyền thống.",
+            dock: "✦ Nền App",
+            hint: "Nhập tin nhắn thử nghiệm..."
+          },
+          antigravity: {
+            title: "Workspace Làm Việc · Hiệu ứng Đồng bộ",
+            nav: ["Workspace UI", "Media Gallery", "Glass Controls", "Audio Voice"],
+            qAuthor: "Trạng thái mẫu",
+            qBody: "Nền video 4K và font chữ bo tròn đang đồng bộ toàn hệ thống.",
+            m1: "Kính mờ giữ nguyên màu chủ đạo của hình nền bạn vừa chọn.",
+            m2: "Mọi thay đổi áp dụng ngay mà không cần khởi động lại ứng dụng.",
+            dock: "✦ Theme Studio",
+            hint: "Khung nhập liệu kính mờ..."
+          }
+        }[wbState.app];
+
+        wbChrome.innerHTML = `
+          <div class="wb-titlebar" style="${barStyle}">
+            <div class="wb-dots"><span style="background:#ef4444"></span><span style="background:#f59e0b"></span><span style="background:#10b981"></span></div>
+            <span>${appMeta.title}</span>
+            <span>Sáng ${wbState.bright}% · Đục ${wbState.glass}%</span>
           </div>
-          <span class="state ${m.on ? "on" : "off"}">${m.on ? "ACTIVE" : "STANDBY"}</span>
-        </div>
-      `).join("");
-    }
+          <div class="wb-body">
+            <aside class="wb-sidebar" style="${sideStyle}">
+              ${appMeta.nav.map((n, i) => `<div class="wb-nav-item ${i === 0 ? "hot" : ""}"><span>${n}</span></div>`).join("")}
+            </aside>
+            <div class="wb-main" style="background:rgba(${rgb},${listA});">
+              <div class="wb-chat-stream">
+                <div class="wb-msg" style="${msgStyle}">
+                  <div class="wb-quote" style="${quoteStyle}"><strong>${appMeta.qAuthor}:</strong> ${appMeta.qBody}</div>
+                  <div>${appMeta.m1}</div>
+                </div>
+                <div class="wb-msg" style="${msgStyle}">${appMeta.m2}</div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:8px;">
+                <div class="wb-dock-pill">${appMeta.dock}</div>
+                <div class="wb-inputbar" style="${inStyle}">
+                  <span>${appMeta.hint}</span>
+                  <span style="font-family:var(--mono);font-size:11px;color:#bae6fd;">LIVE</span>
+                </div>
+              </div>
+            </div>
+          </div>`;
+      }
 
-    document.querySelectorAll("#modFilters .tab").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#modFilters .tab").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        curFilter = btn.dataset.filter;
-        renderMods();
+      function syncWbInputs(label) {
+        if (wbBright) wbBright.value = String(wbState.bright);
+        if (wbDim) wbDim.value = String(wbState.dim);
+        if (wbGlass) wbGlass.value = String(wbState.glass);
+        if (wbBlur) wbBlur.value = String(wbState.blur);
+        if (wbValBright) wbValBright.textContent = wbState.bright + "%";
+        if (wbValDim) wbValDim.textContent = wbState.dim + "%";
+        if (wbValGlass) wbValGlass.textContent = wbState.glass + "%";
+        if (wbValBlur) wbValBlur.textContent = wbState.blur + "px";
+        if (wbPresetLabel && label) wbPresetLabel.textContent = label;
+        renderWorkbench();
+      }
+
+      document.querySelectorAll("#wbAppTabs .wb-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#wbAppTabs .wb-tab").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          wbState.app = btn.dataset.app;
+          renderWorkbench();
+        });
       });
-    });
-    modSearch.addEventListener("input", renderMods);
-    renderMods();
-
-    document.querySelectorAll(".copy-btn").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const el = document.getElementById(btn.dataset.copy);
+      document.querySelectorAll("#wbWpThumbs .wb-thumb").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#wbWpThumbs .wb-thumb").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          if (wbWpImg) wbWpImg.src = btn.dataset.img;
+          const nm = document.getElementById("wbWpName");
+          if (nm) nm.textContent = btn.dataset.name;
+        });
+      });
+      document.querySelectorAll("#wbSwatches .wb-swatch").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#wbSwatches .wb-swatch").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          wbState.rgb = btn.dataset.rgb;
+          const tn = document.getElementById("wbTintName");
+          if (tn) tn.textContent = btn.dataset.tname;
+          renderWorkbench();
+        });
+      });
+      const WB_PRESETS = {
+        bright:   { bright: 115, dim: 18, glass: 28, blur: 10, label: "Sáng trong" },
+        balanced: { bright: 105, dim: 28, glass: 40, blur: 14, label: "Cân bằng" },
+        dark:     { bright: 92,  dim: 52, glass: 64, blur: 18, label: "Tối dễ đọc" }
+      };
+      document.querySelectorAll(".wb-preset-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".wb-preset-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const p = WB_PRESETS[btn.dataset.preset];
+          if (!p) return;
+          Object.assign(wbState, { bright: p.bright, dim: p.dim, glass: p.glass, blur: p.blur });
+          syncWbInputs(p.label);
+        });
+      });
+      [
+        [wbBright, "bright"],
+        [wbDim, "dim"],
+        [wbGlass, "glass"],
+        [wbBlur, "blur"]
+      ].forEach(([el, key]) => {
         if (!el) return;
-        try {
-          await navigator.clipboard.writeText(el.textContent.trim());
-          const old = btn.textContent;
-          btn.textContent = "Copied!";
-          setTimeout(() => { btn.textContent = old; }, 1400);
-        } catch {}
+        el.addEventListener("input", () => {
+          wbState[key] = parseInt(el.value, 10);
+          document.querySelectorAll(".wb-preset-btn").forEach((b) => b.classList.remove("active"));
+          syncWbInputs("Tuỳ chỉnh");
+        });
       });
-    });
+      syncWbInputs("Sáng trong");
+
+      // 7. Visual Guide Tabs & Lightbox
+      const stageImg = document.getElementById("stageImg");
+      const stageTitle = document.getElementById("stageTitle");
+      const stageDesc = document.getElementById("stageDesc");
+      const stageOpen = document.getElementById("stageOpen");
+      const lightbox = document.getElementById("lightbox");
+      const lightboxImg = document.getElementById("lightboxImg");
+
+      document.querySelectorAll("#guide .tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll("#guide .tab").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          if (stageImg) {
+            stageImg.style.opacity = "0.35";
+            stageImg.src = btn.dataset.img;
+            setTimeout(() => { stageImg.style.opacity = "1"; }, 90);
+          }
+          if (stageOpen) stageOpen.href = btn.dataset.img;
+          if (stageTitle) stageTitle.textContent = btn.dataset.title;
+          if (stageDesc) stageDesc.textContent = btn.dataset.desc;
+        });
+      });
+
+      function openZoom(src) {
+        if (!lightbox || !lightboxImg || !src) return;
+        lightboxImg.src = src;
+        lightbox.classList.add("open");
+      }
+      if (stageImg) stageImg.addEventListener("click", () => openZoom(stageImg.src));
+      document.querySelectorAll("[data-zoom]").forEach((el) => {
+        el.addEventListener("click", () => openZoom(el.dataset.zoom));
+      });
+      if (lightbox) lightbox.addEventListener("click", () => lightbox.classList.remove("open"));
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && lightbox && lightbox.classList.contains("open")) {
+          lightbox.classList.remove("open");
+        }
+      });
+
+      // 8. Voice Spectrum Visualizer + Random Player
+      const audios = Array.from(document.querySelectorAll("#voices audio"));
+      const voiceViz = document.getElementById("voiceViz");
+      const voiceNowLabel = document.getElementById("voiceNowLabel");
+      const btnRandomVoice = document.getElementById("btnRandomVoice");
+      let activeAudio = null;
+      let audioCtx = null;
+      let activeAnalyser = null;
+      const connectedNodes = new WeakMap();
+
+      function attachAnalyser(a) {
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return null;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+          if (connectedNodes.has(a)) return connectedNodes.get(a);
+          const src = audioCtx.createMediaElementSource(a);
+          const an = audioCtx.createAnalyser();
+          an.fftSize = 64;
+          src.connect(an);
+          an.connect(audioCtx.destination);
+          connectedNodes.set(a, an);
+          return an;
+        } catch {
+          return null;
+        }
+      }
+
+      audios.forEach((a) => {
+        a.addEventListener("play", () => {
+          audios.forEach((other) => {
+            if (other !== a && !other.paused) other.pause();
+          });
+          activeAudio = a;
+          activeAnalyser = attachAnalyser(a);
+          const card = a.closest(".voice-card");
+          const ttl = card ? card.querySelector(".voice-title")?.textContent : "Voice MP3";
+          if (voiceNowLabel) voiceNowLabel.textContent = "Đang phát: " + ttl;
+        });
+        a.addEventListener("ended", () => {
+          if (activeAudio === a) activeAudio = null;
+        });
+      });
+
+      if (btnRandomVoice) {
+        btnRandomVoice.addEventListener("click", () => {
+          if (!audios.length) return;
+          audios.forEach((a) => { a.pause(); a.currentTime = 0; });
+          const pick = audios[Math.floor(Math.random() * audios.length)];
+          pick.play().catch(() => {});
+        });
+      }
+
+      if (voiceViz && !reducedMotion) {
+        const vctx = voiceViz.getContext("2d");
+        const bins = new Uint8Array(32);
+        let phase = 0;
+        function drawViz() {
+          requestAnimationFrame(drawViz);
+          if (document.hidden) return;
+          const W = voiceViz.width;
+          const H = voiceViz.height;
+          vctx.clearRect(0, 0, W, H);
+          const playing = activeAudio && !activeAudio.paused;
+          let useReal = false;
+          if (playing && activeAnalyser) {
+            activeAnalyser.getByteFrequencyData(bins);
+            useReal = bins.some((v) => v > 2);
+          }
+          phase += playing ? 0.16 : 0.03;
+          const count = 28;
+          const bw = (W - (count - 1) * 4) / count;
+          const grad = vctx.createLinearGradient(0, 0, W, 0);
+          grad.addColorStop(0, "#38bdf8");
+          grad.addColorStop(0.5, "#a78bfa");
+          grad.addColorStop(1, "#f472b6");
+          vctx.fillStyle = grad;
+          for (let i = 0; i < count; i++) {
+            let amp = 0.12 + 0.06 * Math.sin(phase + i * 0.45);
+            if (playing) {
+              amp = useReal
+                ? Math.max(0.14, bins[i] / 255)
+                : 0.25 + 0.65 * Math.abs(Math.sin(phase * 1.3 + i * 0.52));
+            }
+            const bh = Math.max(4, amp * (H - 6));
+            const x = i * (bw + 4);
+            const y = (H - bh) / 2;
+            vctx.beginPath();
+            vctx.roundRect ? vctx.roundRect(x, y, bw, bh, 3) : vctx.rect(x, y, bw, bh);
+            vctx.fill();
+          }
+        }
+        requestAnimationFrame(drawViz);
+      }
+
+      // 9. Copy Commands
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const el = document.getElementById(btn.dataset.copy);
+          if (!el) return;
+          try {
+            await navigator.clipboard.writeText(el.textContent.trim());
+            const old = btn.textContent;
+            btn.textContent = "Copied!";
+            showToast("Đã sao chép lệnh");
+            setTimeout(() => { btn.textContent = old; }, 1400);
+          } catch {}
+        });
+      });
+    })();
   </script>
 </body>
 </html>
