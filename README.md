@@ -1,20 +1,29 @@
-# Win11 Anime Sonoma + Windhawk & Antigravity Suite
+# AetherGlass — Cross-Application Backdrop & Optical Glass Compositor
 
 <p align="center">
-  <img src="docs/images/hero-banner.png" alt="Win11 Anime Sonoma + Windhawk Suite Banner" width="100%" />
+  <img src="docs/images/hero-banner.png" alt="AetherGlass — Cross-Application Backdrop & Optical Glass Compositor Banner" width="100%" />
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Windows%2011-Anime%20Sonoma%20UI-EC4899?style=for-the-badge&logo=windows11&logoColor=white" />
+  <img src="https://img.shields.io/badge/AetherGlass-Universal%20App%20Backdrop-EC4899?style=for-the-badge&logo=windows11&logoColor=white" />
+  <img src="https://img.shields.io/badge/Optical%20Glass-Brightness%20%26%20Scrim%20HUD-38BDF8?style=for-the-badge" />
   <img src="https://img.shields.io/badge/Windhawk-25.9%20MB%20RAM%20(23%20Mods)-8B5CF6?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Secure%20Boot-ON%20(Vanguard%20Safe)-10B981?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Game%20Mode-Zero%20Terminal%20Silent-38BDF8?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Non--Invasive%20CDP-Zero%20asar%20Patch-10B981?style=for-the-badge" />
   <img src="https://img.shields.io/badge/License-MIT-0EA5E9?style=for-the-badge" />
 </p>
 
-> **Trang Web Giới Thiệu & Nghe/Tải Voice Anime:** https://ganznosuy.github.io/win11-anime-sonoma-setup/
+> **Showcase & Voice Pack:** https://ganznosuy.github.io/win11-anime-sonoma-setup/
 
-Bộ tuỳ biến **Windows 11 phong cách Anime macOS Sonoma** nhẹ tối đa (giữ **Secure Boot ON 100%**): màn hình chào **Video 24fps Pure Win32**, khoá **PIN & Avatar tròn**, **Windhawk 23 Mods (`Luminosity Dock`)**, hiệu ứng **Antigravity IDE Theme Studio + Voice MP3** (tự động **đồng bộ nền video + kính mờ sang Discord `9223` & Zalo `9224`** không sửa `app.asar`), tích hợp luôn gói **1-File Tăng FPS (`TOI_UU_PC_FPS.bat`)** tự động kích hoạt **không hiện cửa sổ terminal** khi chọn **`[2] Chơi game`**.
+**AetherGlass** là hệ thống tùy biến & đồng bộ **hình nền động / ảnh tĩnh và kính mờ quang học (Optical Glassmorphism) cho mọi ứng dụng** trên Windows 11 mà **không sửa file cài đặt gốc (`app.asar`)**: phủ từ **Windows 11 Shell & Lock/Boot Screen (`Pure Win32 24fps` + `Windhawk 23 Mods`)** tới **Antigravity IDE**, **Discord (`9223`)**, **Zalo (`9224`)** và các ứng dụng Electron/Chromium qua **Chrome DevTools Protocol (CDP)**.
+
+### Khả năng cốt lõi đa ứng dụng (Cross-Application Surface Layer)
+- **Đổi nền độc lập hoặc đồng bộ cho mọi app:** Mỗi ứng dụng (Antigravity IDE, Discord, Zalo, Boot Welcome) có thể chạy **video MP4/WebM 4K hoặc ảnh tĩnh riêng**, hỗ trợ nút đồng bộ tức thì và kéo thả tải media trực tiếp.
+- **Điều chỉnh độ sáng, lớp phủ & độ trong suốt theo thời gian thực:** Bảng điều khiển nổi trong từng app (`#agy-chat-dock`) và **AetherGlass / Theme Studio (Rust + WebView2)** cung cấp 3 chế độ nhanh (**Sáng trong**, **Cân bằng**, **Tối dễ đọc**) cùng 4 thanh trượt độc lập:
+  - **Độ sáng ảnh nền** (`60–150%` — bộ lọc quang học trực tiếp lên `<video>` / `<img>`)
+  - **Lớp phủ tối (Scrim)** (`0–85%` — radial vignette theo bảng màu `overlayRgb` của theme)
+  - **Độ đục khung UI (Glass Opacity)** (`10–90%` — đồng bộ sidebar, header, khung nhập liệu, khung quote)
+  - **Độ đậm tin nhắn & màu chữ** (`20–92%`, kèm chọn màu chữ chống chói `#FFF` / `#FEF3C7` / `#E0F2FE` / `#FCE7F3`)
+- **Màn hình chào & khóa PIN Pure Win32 + Game Boost không terminal:** Tích hợp **Sonoma Boot Welcome (`24fps` + Avatar tròn + SHA-256 PIN)**, **Windhawk 23 Mods (`25.9 MB RAM`)** và **1-File Tăng FPS (`TOI_UU_PC_FPS.bat`)** chạy ngầm `CREATE_NO_WINDOW` khi chọn `[2] Chơi game`.
 
 ---
 
