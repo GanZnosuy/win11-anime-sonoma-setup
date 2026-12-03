@@ -169,6 +169,7 @@
       padding: 0 22px;
       position: relative;
       z-index: 2;
+      overflow-x: clip;
     }
 
     header {
@@ -373,7 +374,7 @@
       cursor: zoom-in;
     }
 
-    section { padding: 44px 0; }
+    section { padding: 44px 0; overflow-x: clip; }
     .sec-head {
       display: flex;
       flex-wrap: wrap;
@@ -491,7 +492,36 @@
       flex: 1;
       display: grid;
       grid-template-columns: 166px minmax(0, 1fr);
-      min-height: 350px;
+      min-height: 360px;
+    }
+    .wb-body.has-rail {
+      grid-template-columns: 44px 156px minmax(0, 1fr);
+    }
+    .wb-rail {
+      padding: 10px 6px;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .wb-rail-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #f8fafc;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+    .wb-rail-ico.active {
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: 0 4px 14px rgba(56, 189, 248, 0.35);
     }
     .wb-sidebar {
       padding: 12px 10px;
@@ -529,14 +559,89 @@
       gap: 10px;
     }
     .wb-msg {
-      padding: 11px 13px;
+      padding: 10px 12px;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.18);
-      font-size: 13px;
-      line-height: 1.5;
+      font-size: 12.8px;
+      line-height: 1.48;
       color: #ffffff;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92);
     }
+    .wb-msg.me {
+      align-self: flex-end;
+      max-width: 86%;
+      border-color: rgba(125, 211, 252, 0.48);
+    }
+    .wb-msg-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 4px;
+      font-size: 12px;
+    }
+    .wb-av {
+      width: 21px;
+      height: 21px;
+      border-radius: 999px;
+      display: inline-grid;
+      place-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #ffffff;
+      flex-shrink: 0;
+      text-shadow: none;
+    }
+    .wb-time {
+      margin-left: auto;
+      font-size: 10.5px;
+      color: #cbd5e1;
+      font-family: var(--mono);
+    }
+    .wb-conv-item {
+      padding: 6px 7px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(8, 10, 20, 0.36);
+      color: #f8fafc;
+    }
+    .wb-conv-item.hot {
+      background: rgba(56, 189, 248, 0.30);
+      border: 1px solid rgba(186, 230, 253, 0.45);
+    }
+    .wb-conv-meta { min-width: 0; flex: 1; }
+    .wb-conv-name { font-size: 11.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wb-conv-sub { font-size: 10.5px; color: #cbd5e1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .wb-badge {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+    }
+    .pair-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+    .mini-app-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .mini-app-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .mini-app-head h3 { font-size: 17px; color: var(--text); }
+    .mini-vp { min-height: 335px; }
+    .mini-vp .wb-body { min-height: 290px; }
     .wb-quote {
       margin-bottom: 7px;
       padding: 8px 10px;
@@ -868,14 +973,23 @@
       gap: 12px;
     }
 
-    .reveal {
+    .reveal-item {
       opacity: 0;
-      transform: translateY(18px);
-      transition: opacity 540ms cubic-bezier(0.22, 1, 0.36, 1), transform 540ms cubic-bezier(0.22, 1, 0.36, 1);
+      filter: blur(6px);
+      will-change: transform, opacity, filter;
+      transition:
+        opacity 760ms cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0ms),
+        transform 780ms cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0ms),
+        filter 720ms cubic-bezier(0.16, 1, 0.3, 1) var(--rd, 0ms);
     }
-    .reveal.visible {
+    .reveal-item[data-reveal="left"] { transform: translate3d(-72px, 14px, 0) scale(0.97); }
+    .reveal-item[data-reveal="right"] { transform: translate3d(72px, 14px, 0) scale(0.97); }
+    .reveal-item[data-reveal="up"] { transform: translate3d(0, 52px, 0) scale(0.96); }
+    .reveal-item[data-reveal="zoom"] { transform: translate3d(0, 28px, 0) scale(0.92); }
+    .reveal-item.visible {
       opacity: 1;
-      transform: translateY(0);
+      filter: blur(0);
+      transform: translate3d(0, 0, 0) scale(1);
     }
 
     /* Floating Optical HUD */
@@ -985,7 +1099,7 @@
     #toast.show { opacity: 1; transform: translate(-50%, 0); }
 
     @media (max-width: 960px) {
-      .wb-shell { grid-template-columns: 1fr; }
+      .wb-shell, .pair-grid { grid-template-columns: 1fr; }
       .nav-links { display: none; }
     }
     @media (max-width: 600px) {
@@ -996,13 +1110,15 @@
       .nav-actions { gap: 6px; margin-left: auto; }
       .variant-chip { white-space: nowrap; font-size: 11.5px; padding: 5px 9px; }
       .nav-actions .btn-sm { white-space: nowrap; font-size: 11.5px; padding: 6px 10px; }
-      .wb-body { grid-template-columns: 1fr; }
-      .wb-sidebar { display: none; }
+      .wb-body, .wb-body.has-rail { grid-template-columns: 1fr; }
+      .wb-rail, .wb-sidebar { display: none; }
+      .reveal-item[data-reveal="left"] { transform: translate3d(-32px, 12px, 0) scale(0.98); }
+      .reveal-item[data-reveal="right"] { transform: translate3d(32px, 12px, 0) scale(0.98); }
       .hero { padding-top: 24px; }
     }
     @media (prefers-reduced-motion: reduce) {
       #aetherCanvas { display: none !important; }
-      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .reveal-item { opacity: 1 !important; filter: none !important; transform: none !important; transition: none !important; }
       .glass-card, .btn { transition: none !important; transform: none !important; }
     }
   </style>
@@ -1035,7 +1151,7 @@
   </header>
 
   <main id="top" class="wrap">
-    <section class="hero reveal visible">
+    <section class="hero">
       <div class="badges">
         <span class="pill cyan">AETHERGLASS · CROSS-APP BACKDROP COMPOSITOR</span>
         <span class="pill green">SIÊU NHẸ · CHỈ ~26 MB RAM</span>
@@ -1049,27 +1165,27 @@
       <div class="hero-actions">
         <a class="btn btn-primary btn-mag" href="https://github.com/GanZnosuy/win11-anime-sonoma-setup/archive/refs/heads/main.zip">Tải gói cài đặt (.zip)</a>
         <a class="btn btn-mag" href="#workbench">Thử trình chỉnh sáng/tối</a>
-        <a class="btn btn-mag" href="#guide">Xem hướng dẫn trực quan</a>
+        <a class="btn btn-mag" href="#app-previews">Xem mẫu Discord &amp; Zalo</a>
       </div>
-      <div class="glass-card hero-banner-card tilt-card">
+      <div class="glass-card hero-banner-card tilt-card reveal-item visible" id="heroParallax">
         <img src="images/hero-banner.png" alt="Minh họa tổng quan AetherGlass" data-zoom="images/hero-banner.png" />
       </div>
     </section>
 
-    <section id="workbench" class="reveal">
-      <div class="sec-head">
+    <section id="workbench">
+      <div class="sec-head reveal-item" data-reveal="up">
         <div>
           <h2>Mô phỏng đổi nền &amp; chỉnh sáng tối trực tiếp</h2>
-          <p>Thử đổi ứng dụng, ảnh nền mẫu và kéo thanh trượt độ sáng/trong suốt để xem trước cảm giác hiển thị thực tế.</p>
+          <p>Thử đổi ứng dụng (Discord, Zalo PC, IDE, Boot), ảnh nền mẫu và kéo thanh trượt độ sáng/trong suốt để xem trước cảm giác hiển thị thực tế.</p>
         </div>
       </div>
 
       <div class="glass-card wb-shell">
-        <div class="wb-stage-wrap">
+        <div class="wb-stage-wrap reveal-item" data-reveal="left">
           <div class="wb-app-tabs" id="wbAppTabs">
-            <button class="wb-tab active" type="button" data-app="discord">App Chat Nhóm</button>
-            <button class="wb-tab" type="button" data-app="zalo">App Nhắn Tin (Quote)</button>
-            <button class="wb-tab" type="button" data-app="antigravity">Workspace Làm Việc</button>
+            <button class="wb-tab active" type="button" data-app="discord">Discord (Nền động)</button>
+            <button class="wb-tab" type="button" data-app="zalo">Zalo PC (Nền động)</button>
+            <button class="wb-tab" type="button" data-app="antigravity">Antigravity IDE</button>
             <button class="wb-tab" type="button" data-app="boot">Màn Hình Khởi Động</button>
           </div>
 
@@ -1080,7 +1196,7 @@
           </div>
         </div>
 
-        <div class="wb-controls">
+        <div class="wb-controls reveal-item" data-reveal="right" style="--rd:110ms;">
           <div class="wb-ctrl-title">
             <span>Bảng tinh chỉnh nhanh</span>
             <span class="pill cyan" id="wbPresetLabel">Sáng trong</span>
@@ -1132,33 +1248,150 @@
       </div>
     </section>
 
-    <section id="highlights" class="reveal">
-      <div class="sec-head">
+    <section id="app-previews">
+      <div class="sec-head reveal-item" data-reveal="up">
+        <div>
+          <h2>Ví dụ nền riêng: Discord &amp; Zalo PC</h2>
+          <p>Minh hoạ tin nhắn giả lập (Nguyễn Văn A, Nguyễn Văn B, Nguyễn Thị C) cho thấy mỗi app chạy 1 hình nền riêng mà vẫn giữ chữ trắng rõ nét trên lớp kính sáng.</p>
+        </div>
+      </div>
+
+      <div class="pair-grid">
+        <div class="glass-card tilt-card mini-app-card reveal-item" data-reveal="left">
+          <div class="mini-app-head">
+            <h3>Discord · Nền riêng Gemini-chan</h3>
+            <button class="btn btn-sm btn-primary btn-jump-wb" type="button" data-jump-app="discord" data-jump-img="images/poster-gemini-chan.webp" data-jump-name="Gemini-chan" data-jump-rgb="38, 16, 36" data-jump-tname="Sakura Pink">Thử tinh chỉnh Discord</button>
+          </div>
+          <div class="wb-viewport mini-vp">
+            <img class="wb-wp-img" src="images/poster-gemini-chan.webp" alt="Minh hoạ nền Discord" style="filter:brightness(1.14) saturate(1.06);" />
+            <div class="wb-scrim" style="background:radial-gradient(circle at 50% 35%, rgba(38,16,36,0.12) 0%, rgba(38,16,36,0.20) 100%);"></div>
+            <div class="wb-chrome">
+              <div class="wb-titlebar" style="background:rgba(38,16,36,0.40);backdrop-filter:blur(10px);">
+                <div class="wb-dots"><span style="background:#ef4444"></span><span style="background:#f59e0b"></span><span style="background:#10b981"></span></div>
+                <span>Discord · # chia-se-theme</span>
+                <span>Sáng 114%</span>
+              </div>
+              <div class="wb-body has-rail">
+                <div class="wb-rail" style="background:rgba(38,16,36,0.44);">
+                  <div class="wb-rail-ico active">AG</div>
+                  <div class="wb-rail-ico">VN</div>
+                  <div class="wb-rail-ico">GG</div>
+                </div>
+                <aside class="wb-sidebar" style="background:rgba(38,16,36,0.32);backdrop-filter:blur(10px);">
+                  <div class="wb-nav-item"># chung</div>
+                  <div class="wb-nav-item hot"># chia-se-theme</div>
+                  <div class="wb-nav-item"># anime-live</div>
+                  <div class="wb-nav-item">Voice Phòng 1</div>
+                </aside>
+                <div class="wb-main" style="background:rgba(38,16,36,0.14);">
+                  <div class="wb-chat-stream">
+                    <div class="wb-msg" style="background:rgba(38,16,36,0.52);backdrop-filter:blur(10px);">
+                      <div class="wb-msg-head"><span class="wb-av" style="background:#ec4899;">A</span><strong>Nguyễn Văn A</strong><span class="wb-time">18:02</span></div>
+                      <div>Nền mới bật chế độ Sáng trong nhìn thấy rõ hình nhân vật hẳn!</div>
+                    </div>
+                    <div class="wb-msg" style="background:rgba(38,16,36,0.52);backdrop-filter:blur(10px);">
+                      <div class="wb-quote" style="background:rgba(38,16,36,0.68);"><strong>Trả lời Nguyễn Văn A:</strong> Nền mới bật chế độ Sáng trong...</div>
+                      <div class="wb-msg-head"><span class="wb-av" style="background:#0ea5e9;">B</span><strong>Nguyễn Văn B</strong><span class="wb-time">18:03</span></div>
+                      <div>Chuẩn luôn, kéo thêm độ sáng 115% bên góc phải là đẹp hết ý.</div>
+                    </div>
+                    <div class="wb-msg" style="background:rgba(38,16,36,0.52);backdrop-filter:blur(10px);">
+                      <div class="wb-msg-head"><span class="wb-av" style="background:#8b5cf6;">C</span><strong>Nguyễn Thị C</strong><span class="wb-time">18:04</span></div>
+                      <div>Chữ trắng vẫn dễ đọc dù nền phía sau khá sáng.</div>
+                    </div>
+                  </div>
+                  <div class="wb-dock-pill">✦ Nền Discord</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card tilt-card mini-app-card reveal-item" data-reveal="right" style="--rd:120ms;">
+          <div class="mini-app-head">
+            <h3>Zalo PC · Nền riêng Furina</h3>
+            <button class="btn btn-sm btn-primary btn-jump-wb" type="button" data-jump-app="zalo" data-jump-img="images/poster-furina.webp" data-jump-name="Furina" data-jump-rgb="12, 24, 52" data-jump-tname="Deep Azure">Thử tinh chỉnh Zalo</button>
+          </div>
+          <div class="wb-viewport mini-vp">
+            <img class="wb-wp-img" src="images/poster-furina.webp" alt="Minh hoạ nền Zalo PC" style="filter:brightness(1.12) saturate(1.06);" />
+            <div class="wb-scrim" style="background:radial-gradient(circle at 50% 35%, rgba(12,24,52,0.13) 0%, rgba(12,24,52,0.22) 100%);"></div>
+            <div class="wb-chrome">
+              <div class="wb-titlebar" style="background:rgba(12,24,52,0.42);backdrop-filter:blur(10px);">
+                <div class="wb-dots"><span style="background:#ef4444"></span><span style="background:#f59e0b"></span><span style="background:#10b981"></span></div>
+                <span>Zalo PC · Nhóm Thiết Kế UI</span>
+                <span>Sáng 112%</span>
+              </div>
+              <div class="wb-body has-rail">
+                <div class="wb-rail" style="background:rgba(12,24,52,0.46);">
+                  <div class="wb-rail-ico active">Chat</div>
+                  <div class="wb-rail-ico">DB</div>
+                  <div class="wb-rail-ico">HD</div>
+                </div>
+                <aside class="wb-sidebar" style="background:rgba(12,24,52,0.34);backdrop-filter:blur(10px);">
+                  <div class="wb-conv-item hot">
+                    <span class="wb-av" style="background:#0284c7;">UI</span>
+                    <div class="wb-conv-meta"><div class="wb-conv-name">Nhóm Thiết Kế</div><div class="wb-conv-sub">Nguyễn Thị C: Khung quote...</div></div>
+                  </div>
+                  <div class="wb-conv-item">
+                    <span class="wb-av" style="background:#ec4899;">A</span>
+                    <div class="wb-conv-meta"><div class="wb-conv-name">Nguyễn Văn A</div><div class="wb-conv-sub">Đã gửi 1 video nền 4K</div></div>
+                  </div>
+                  <div class="wb-conv-item">
+                    <span class="wb-av" style="background:#0ea5e9;">B</span>
+                    <div class="wb-conv-meta"><div class="wb-conv-name">Nguyễn Văn B</div><div class="wb-conv-sub">Ok để mình thử preset...</div></div>
+                    <span class="wb-badge">2</span>
+                  </div>
+                  <div class="wb-conv-item">
+                    <span class="wb-av" style="background:#8b5cf6;">C</span>
+                    <div class="wb-conv-meta"><div class="wb-conv-name">Nguyễn Thị C</div><div class="wb-conv-sub">Nhìn dịu mắt hẳn!</div></div>
+                  </div>
+                </aside>
+                <div class="wb-main" style="background:rgba(12,24,52,0.14);">
+                  <div class="wb-chat-stream">
+                    <div class="wb-msg" style="background:rgba(12,24,52,0.54);backdrop-filter:blur(10px);">
+                      <div class="wb-msg-head"><span class="wb-av" style="background:#8b5cf6;">C</span><strong>Nguyễn Thị C</strong><span class="wb-time">18:05</span></div>
+                      <div class="wb-quote" style="background:rgba(12,24,52,0.72);"><strong>Nguyễn Văn A:</strong> Gửi mọi người ảnh nền Furina nè</div>
+                      <div>Khung trích dẫn trong Zalo giờ nhìn nét căng luôn!</div>
+                    </div>
+                    <div class="wb-msg me" style="background:rgba(18,44,82,0.62);backdrop-filter:blur(10px);">
+                      <div>Mình đặt riêng video Furina cho Zalo, còn Discord giữ Gemini-chan.</div>
+                    </div>
+                  </div>
+                  <div class="wb-dock-pill">✦ Nền Zalo</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="highlights">
+      <div class="sec-head reveal-item" data-reveal="up">
         <div>
           <h2>Tại sao nên dùng AetherGlass?</h2>
           <p>Tối ưu trải nghiệm hình ảnh cho desktop nhưng giữ RAM ở mức thấp nhất trên Windows 11.</p>
         </div>
       </div>
       <div class="features">
-        <div class="glass-card tilt-card fcard">
+        <div class="glass-card tilt-card fcard reveal-item" data-reveal="left" style="--rd:0ms;">
           <div class="k">Đa ứng dụng độc lập</div>
           <h3>Đổi nền riêng cho từng App</h3>
           <p>Chọn ảnh hoặc video 4K khác nhau cho mỗi ứng dụng (IDE, Discord, Zalo, màn hình khởi động) hoặc bấm đồng bộ toàn hệ thống chỉ với 1 nút.</p>
           <div class="ram-meter"><span data-fill="88%"></span></div>
         </div>
-        <div class="glass-card tilt-card fcard">
+        <div class="glass-card tilt-card fcard reveal-item" data-reveal="up" style="--rd:80ms;">
           <div class="k">Dễ đọc &amp; Sáng trong</div>
           <h3>Kính mờ tự cân bằng chữ</h3>
           <p>Nền kính ăn theo tông màu ảnh nền nhưng giữ chữ trắng/kem sắc nét kể cả trong khung trả lời tin nhắn, đi kèm 3 preset Sáng trong / Cân bằng / Tối.</p>
           <div class="ram-meter"><span data-fill="94%"></span></div>
         </div>
-        <div class="glass-card tilt-card fcard">
+        <div class="glass-card tilt-card fcard reveal-item" data-reveal="up" style="--rd:160ms;">
           <div class="k">Shell ~25.9 MB · Boot về 0 MB</div>
           <h3>Siêu nhẹ, không giật lag</h3>
           <p>Taskbar &amp; Start Menu kính mờ phong cách macOS dùng tổng cộng ~<span class="count-up" data-target="25.9" data-dec="1">25.9</span> MB RAM; màn hình chào 24fps tự giải phóng sạch về 0 MB khi vào Desktop.</p>
           <div class="ram-meter"><span data-fill="26%"></span></div>
         </div>
-        <div class="glass-card tilt-card fcard">
+        <div class="glass-card tilt-card fcard reveal-item" data-reveal="right" style="--rd:240ms;">
           <div class="k">An toàn hệ thống</div>
           <h3>Không sửa file gốc · Gỡ 1 chạm</h3>
           <p>Giữ nguyên Secure Boot ON, không chỉnh sửa tệp cài đặt gốc của Discord hay Zalo. Kèm sẵn chế độ [2] Chơi game tăng FPS chạy ngầm và nút hoàn tác về mặc định.</p>
@@ -1167,8 +1400,8 @@
       </div>
     </section>
 
-    <section id="guide" class="reveal">
-      <div class="sec-head">
+    <section id="guide">
+      <div class="sec-head reveal-item" data-reveal="up">
         <div>
           <h2>Hướng dẫn sử dụng kèm hình ảnh thực tế</h2>
           <p>Chỉ cần 4 bước đơn giản; bấm từng tab minh hoạ bên dưới hoặc bấm vào ảnh để phóng to xem chi tiết.</p>
@@ -1176,29 +1409,29 @@
       </div>
 
       <div class="steps-grid">
-        <div class="glass-card tilt-card step-card">
+        <div class="glass-card tilt-card step-card reveal-item" data-reveal="left" style="--rd:0ms;">
           <div class="step-num">1</div>
           <h3>Cài đặt tự động</h3>
           <p>Tải thư mục dự án về máy, chuột phải file <code>SETUP_ALL_IN_ONE.bat</code> và chọn <strong>Run as administrator</strong> để tự cấu hình toàn bộ.</p>
         </div>
-        <div class="glass-card tilt-card step-card">
+        <div class="glass-card tilt-card step-card reveal-item" data-reveal="up" style="--rd:80ms;">
           <div class="step-num">2</div>
           <h3>Chọn chế độ khi bật máy</h3>
           <p>Trên màn chào Sonoma, bấm phím <strong>1</strong> để vào chế độ Làm việc, bấm <strong>2</strong> để bật Game Boost mượt FPS, hoặc <strong>ESC</strong> vào thẳng Desktop.</p>
         </div>
-        <div class="glass-card tilt-card step-card">
+        <div class="glass-card tilt-card step-card reveal-item" data-reveal="up" style="--rd:160ms;">
           <div class="step-num">3</div>
           <h3>Quản lý nền trong Studio</h3>
           <p>Mở Theme Studio để kéo thả video/ảnh mới, đặt nền riêng cho Boot/IDE/Discord/Zalo, cắt avatar tròn và bật khoá PIN tuỳ chọn.</p>
         </div>
-        <div class="glass-card tilt-card step-card">
+        <div class="glass-card tilt-card step-card reveal-item" data-reveal="right" style="--rd:240ms;">
           <div class="step-num">4</div>
           <h3>Chỉnh nhanh ngay trong App</h3>
           <p>Trong Discord hoặc Zalo, bấm nút <strong>✦ Nền</strong> ở góc dưới phải để đổi video, chỉnh độ sáng ảnh nền và độ trong suốt ngay lập tức.</p>
         </div>
       </div>
 
-      <div class="tabs" role="tablist">
+      <div class="tabs reveal-item" data-reveal="up" role="tablist">
         <button class="tab active" type="button" data-img="images/sonoma-welcome-live.png" data-title="Bước 2: Màn hình Chào Sonoma Live (24fps)" data-desc="Chọn nhanh [1] Làm việc, [2] Chơi game tối ưu FPS hoặc ESC vào Desktop; tự phát câu chào anime nhẹ nhàng.">Màn hình Chào Boot</button>
         <button class="tab" type="button" data-img="images/sonoma-lock-pin.png" data-title="Tuỳ chọn: Khoá PIN &amp; Avatar tròn" data-desc="Có thể bật/tắt khoá PIN bảo mật trong Studio; hỗ trợ tổ hợp phím Shift+F12 để thoát khẩn cấp.">Khoá PIN &amp; Avatar</button>
         <button class="tab" type="button" data-img="images/theme-studio-ui.png" data-title="Bước 3: Giao diện Theme Studio" data-desc="Kéo thả ảnh/video/MP3, gắn nền riêng cho từng ứng dụng, chỉnh độ sáng, lớp phủ và xem trước trực tiếp.">Theme Studio UI</button>
@@ -1206,7 +1439,7 @@
         <button class="tab" type="button" data-img="images/windhawk-architecture.png" data-title="Bước 1: Tổng quan bộ Dock Windhawk &amp; Setup" data-desc="Taskbar bo tròn kiểu Dock Sonoma, Start Menu kính mờ và quy trình cài đặt tự động chỉ trong 1 file.">Dock &amp; Quy trình Setup</button>
       </div>
 
-      <div class="glass-card stage">
+      <div class="glass-card stage reveal-item" data-reveal="zoom">
         <img id="stageImg" src="images/sonoma-welcome-live.png" alt="Ảnh minh hoạ hướng dẫn" title="Bấm để phóng to" />
         <div class="stage-bar">
           <div>
@@ -1218,8 +1451,8 @@
       </div>
     </section>
 
-    <section id="presets" class="reveal">
-      <div class="sec-head">
+    <section id="presets">
+      <div class="sec-head reveal-item" data-reveal="up">
         <div>
           <h2>Bộ hình nền &amp; Âm thanh đi kèm</h2>
           <p>Có sẵn video 4K, ảnh nền 2K sắc nét và 5 giọng thoại thông báo để dùng ngay sau khi cài đặt.</p>
@@ -1227,7 +1460,7 @@
       </div>
 
       <div class="presets">
-        <div class="glass-card tilt-card preset">
+        <div class="glass-card tilt-card preset reveal-item" data-reveal="left" style="--rd:0ms;">
           <img src="images/poster-gemini-chan.webp" alt="Gemini-chan Live" data-zoom="images/poster-gemini-chan.webp" />
           <div class="preset-body">
             <div>
@@ -1240,7 +1473,7 @@
             </div>
           </div>
         </div>
-        <div class="glass-card tilt-card preset">
+        <div class="glass-card tilt-card preset reveal-item" data-reveal="up" style="--rd:100ms;">
           <img src="images/poster-furina.webp" alt="Furina Live" data-zoom="images/poster-furina.webp" />
           <div class="preset-body">
             <div>
@@ -1253,7 +1486,7 @@
             </div>
           </div>
         </div>
-        <div class="glass-card tilt-card preset">
+        <div class="glass-card tilt-card preset reveal-item" data-reveal="right" style="--rd:200ms;">
           <img src="images/poster-wlop-cosmic.webp" alt="WLOP Cosmic" data-zoom="images/poster-wlop-cosmic.webp" />
           <div class="preset-body">
             <div>
@@ -1269,7 +1502,7 @@
       </div>
 
       <div id="voices" style="margin-top:34px;">
-        <div class="sec-head" style="margin-bottom:16px;">
+        <div class="sec-head reveal-item" data-reveal="up" style="margin-bottom:16px;">
           <div>
             <h2>Nghe thử &amp; Tải Bộ Voice Anime</h2>
             <p>5 tệp MP3 dùng cho lời chào khi mở máy và thông báo khi AI hoàn thành tác vụ.</p>
@@ -1277,7 +1510,7 @@
           <button class="btn btn-primary btn-mag" id="btnRandomVoice" type="button">Phát ngẫu nhiên 1 Voice</button>
         </div>
 
-        <div class="glass-card voice-viz-wrap">
+        <div class="glass-card voice-viz-wrap reveal-item" data-reveal="zoom">
           <div>
             <strong style="display:block;font-size:14px;color:var(--text);">Dải sóng âm thanh</strong>
             <span id="voiceNowLabel" style="font-size:13px;color:var(--text-muted);">Bấm nút Play trên bất kỳ thẻ nào để nghe thử</span>
@@ -1286,7 +1519,7 @@
         </div>
 
         <div class="voices-grid">
-          <div class="glass-card tilt-card voice-card">
+          <div class="glass-card tilt-card voice-card reveal-item" data-reveal="left" style="--rd:0ms;">
             <div class="voice-top">
               <span class="voice-title">Voice Chào Mừng #1</span>
               <span class="voice-meta">62 KB</span>
@@ -1294,7 +1527,7 @@
             <audio controls preload="metadata" src="media/voice/tawa_voice1.mp3"></audio>
             <div><a class="btn btn-sm" href="media/voice/tawa_voice1.mp3" download="tawa_voice1.mp3">Tải MP3</a></div>
           </div>
-          <div class="glass-card tilt-card voice-card">
+          <div class="glass-card tilt-card voice-card reveal-item" data-reveal="up" style="--rd:70ms;">
             <div class="voice-top">
               <span class="voice-title">Voice Chào Mừng #2</span>
               <span class="voice-meta">43 KB</span>
@@ -1302,7 +1535,7 @@
             <audio controls preload="metadata" src="media/voice/tawa_voice2.mp3"></audio>
             <div><a class="btn btn-sm" href="media/voice/tawa_voice2.mp3" download="tawa_voice2.mp3">Tải MP3</a></div>
           </div>
-          <div class="glass-card tilt-card voice-card">
+          <div class="glass-card tilt-card voice-card reveal-item" data-reveal="right" style="--rd:140ms;">
             <div class="voice-top">
               <span class="voice-title">Voice Chào Mừng #3</span>
               <span class="voice-meta">26 KB</span>
@@ -1310,7 +1543,7 @@
             <audio controls preload="metadata" src="media/voice/tawa_voice3.mp3"></audio>
             <div><a class="btn btn-sm" href="media/voice/tawa_voice3.mp3" download="tawa_voice3.mp3">Tải MP3</a></div>
           </div>
-          <div class="glass-card tilt-card voice-card">
+          <div class="glass-card tilt-card voice-card reveal-item" data-reveal="left" style="--rd:80ms;">
             <div class="voice-top">
               <span class="voice-title">Voice Chào Mừng #4</span>
               <span class="voice-meta">69 KB</span>
@@ -1318,7 +1551,7 @@
             <audio controls preload="metadata" src="media/voice/tawa_voice4.mp3"></audio>
             <div><a class="btn btn-sm" href="media/voice/tawa_voice4.mp3" download="tawa_voice4.mp3">Tải MP3</a></div>
           </div>
-          <div class="glass-card tilt-card voice-card">
+          <div class="glass-card tilt-card voice-card reveal-item" data-reveal="right" style="--rd:160ms;">
             <div class="voice-top">
               <span class="voice-title">Voice Báo Xong Việc</span>
               <span class="voice-meta">69 KB</span>
@@ -1330,15 +1563,15 @@
       </div>
     </section>
 
-    <section id="setup" class="reveal">
-      <div class="sec-head">
+    <section id="setup">
+      <div class="sec-head reveal-item" data-reveal="up">
         <div>
           <h2>Cài đặt &amp; Khôi phục gốc nhanh</h2>
           <p>Toàn bộ mã nguồn chi tiết nằm trên GitHub; người dùng phổ thông chỉ cần chạy 1 tệp cài đặt duy nhất.</p>
         </div>
       </div>
       <div class="two-col">
-        <div class="glass-card box">
+        <div class="glass-card box reveal-item" data-reveal="left" style="--rd:0ms;">
           <h3>Tải về &amp; Cài đặt</h3>
           <div class="code-row">
             <span id="cmdClone">git clone https://github.com/GanZnosuy/win11-anime-sonoma-setup.git</span>
@@ -1350,7 +1583,7 @@
             <li>• <strong>Bước 3:</strong> Mở <strong>Theme Studio</strong> hoặc bấm nút <strong>✦ Nền</strong> ngay trong Discord/Zalo để tinh chỉnh theo ý thích.</li>
           </ul>
         </div>
-        <div class="glass-card box" id="rollback">
+        <div class="glass-card box reveal-item" id="rollback" data-reveal="right" style="--rd:120ms;">
           <h3>Phím tắt &amp; Gỡ cài đặt</h3>
           <ul class="clean">
             <li>• Phím <code>1</code> khi bật máy: <strong>Chế độ Làm việc</strong> (đầy đủ hiệu ứng nền đa app).</li>
@@ -1496,14 +1729,19 @@
         });
       }
 
-      // 2. Scroll Progress Beam
+      // 2. Scroll Progress Beam & Hero Subtle Parallax
       const scrollBeam = document.getElementById("scrollBeam");
+      const heroParallax = document.getElementById("heroParallax");
       let scrollTicking = false;
       function updateScrollBeam() {
         scrollTicking = false;
+        const y = window.scrollY || 0;
         const max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        const pct = Math.max(0, Math.min(1, window.scrollY / max));
+        const pct = Math.max(0, Math.min(1, y / max));
         if (scrollBeam) scrollBeam.style.transform = `scaleX(${pct.toFixed(4)})`;
+        if (heroParallax && !document.body.classList.contains("tilt-off") && y < 700) {
+          heroParallax.style.transform = `translate3d(0, ${(y * 0.03).toFixed(1)}px, 0)`;
+        }
       }
       window.addEventListener("scroll", () => {
         if (!scrollTicking) {
@@ -1598,7 +1836,7 @@
             const y = e.clientY - rect.top;
             card.style.setProperty("--mx", x + "px");
             card.style.setProperty("--my", y + "px");
-            if (card.classList.contains("tilt-card") && !document.body.classList.contains("tilt-off")) {
+            if (card.classList.contains("tilt-card") && !document.body.classList.contains("tilt-off") && (!card.classList.contains("reveal-item") || card.classList.contains("visible"))) {
               const rx = (((y / rect.height) - 0.5) * -5.0).toFixed(2);
               const ry = (((x / rect.width) - 0.5) * 5.0).toFixed(2);
               card.style.transform = `perspective(900px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-2px)`;
@@ -1640,19 +1878,21 @@
         requestAnimationFrame(tick);
       }
 
-      const reveals = document.querySelectorAll(".reveal");
+      const reveals = document.querySelectorAll(".reveal-item");
       if ("IntersectionObserver" in window && !reducedMotion) {
         const io = new IntersectionObserver((entries) => {
           for (const ent of entries) {
-            if (!ent.isIntersecting) continue;
-            ent.target.classList.add("visible");
-            ent.target.querySelectorAll(".count-up").forEach(animateCounter);
-            ent.target.querySelectorAll(".ram-meter span").forEach((bar) => {
-              bar.style.width = bar.dataset.fill || "40%";
-            });
-            io.unobserve(ent.target);
+            if (ent.isIntersecting) {
+              ent.target.classList.add("visible");
+              ent.target.querySelectorAll(".count-up").forEach(animateCounter);
+              ent.target.querySelectorAll(".ram-meter span").forEach((bar) => {
+                bar.style.width = bar.dataset.fill || "40%";
+              });
+            } else if (ent.boundingClientRect.top > window.innerHeight * 0.95) {
+              ent.target.classList.remove("visible");
+            }
           }
-        }, { threshold: 0.08 });
+        }, { threshold: 0.08, rootMargin: "0px 0px -24px 0px" });
         reveals.forEach((el) => io.observe(el));
       } else {
         reveals.forEach((el) => el.classList.add("visible"));
@@ -1732,38 +1972,118 @@
           return;
         }
 
+        if (wbState.app === "discord") {
+          wbChrome.innerHTML = `
+            <div class="wb-titlebar" style="${barStyle}">
+              <div class="wb-dots"><span style="background:#ef4444"></span><span style="background:#f59e0b"></span><span style="background:#10b981"></span></div>
+              <span>Discord · # chia-se-theme</span>
+              <span>Sáng ${wbState.bright}% · Đục ${wbState.glass}%</span>
+            </div>
+            <div class="wb-body has-rail">
+              <div class="wb-rail" style="background:rgba(${rgb},${headA});">
+                <div class="wb-rail-ico active">AG</div>
+                <div class="wb-rail-ico">VN</div>
+                <div class="wb-rail-ico">GG</div>
+              </div>
+              <aside class="wb-sidebar" style="${sideStyle}">
+                <div class="wb-nav-item"># chung</div>
+                <div class="wb-nav-item hot"># chia-se-theme</div>
+                <div class="wb-nav-item"># anime-live</div>
+                <div class="wb-nav-item">Voice Phòng 1</div>
+              </aside>
+              <div class="wb-main" style="background:rgba(${rgb},${listA});">
+                <div class="wb-chat-stream">
+                  <div class="wb-msg" style="${msgStyle}">
+                    <div class="wb-msg-head"><span class="wb-av" style="background:#ec4899;">A</span><strong>Nguyễn Văn A</strong><span class="wb-time">18:02</span></div>
+                    <div>Thử chế độ Sáng trong nhìn nền thấy rõ cả nhân vật mà vẫn cực dễ đọc!</div>
+                  </div>
+                  <div class="wb-msg" style="${msgStyle}">
+                    <div class="wb-quote" style="${quoteStyle}"><strong>Trả lời Nguyễn Văn A:</strong> Thử chế độ Sáng trong nhìn nền...</div>
+                    <div class="wb-msg-head"><span class="wb-av" style="background:#0ea5e9;">B</span><strong>Nguyễn Văn B</strong><span class="wb-time">18:03</span></div>
+                    <div>Bấm nút ✦ Nền Discord để đặt video riêng tách biệt với Zalo luôn.</div>
+                  </div>
+                  <div class="wb-msg" style="${msgStyle}">
+                    <div class="wb-msg-head"><span class="wb-av" style="background:#8b5cf6;">C</span><strong>Nguyễn Thị C</strong><span class="wb-time">18:04</span></div>
+                    <div>Màu chữ trắng sắc nét, không bị mờ lẫn vào nền sáng.</div>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <div class="wb-dock-pill">✦ Nền Discord</div>
+                  <div class="wb-inputbar" style="${inStyle}">
+                    <span>Nhắn tới #chia-se-theme...</span>
+                    <span style="font-family:var(--mono);font-size:11px;color:#bae6fd;">LIVE</span>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+          return;
+        }
+
+        if (wbState.app === "zalo") {
+          wbChrome.innerHTML = `
+            <div class="wb-titlebar" style="${barStyle}">
+              <div class="wb-dots"><span style="background:#ef4444"></span><span style="background:#f59e0b"></span><span style="background:#10b981"></span></div>
+              <span>Zalo PC · Nhóm Thiết Kế UI</span>
+              <span>Sáng ${wbState.bright}% · Đục ${wbState.glass}%</span>
+            </div>
+            <div class="wb-body has-rail">
+              <div class="wb-rail" style="background:rgba(${rgb},${headA});">
+                <div class="wb-rail-ico active">Chat</div>
+                <div class="wb-rail-ico">DB</div>
+                <div class="wb-rail-ico">HD</div>
+              </div>
+              <aside class="wb-sidebar" style="${sideStyle}">
+                <div class="wb-conv-item hot">
+                  <span class="wb-av" style="background:#0284c7;">UI</span>
+                  <div class="wb-conv-meta"><div class="wb-conv-name">Nhóm Thiết Kế</div><div class="wb-conv-sub">Nguyễn Thị C: Rất dễ nhìn</div></div>
+                </div>
+                <div class="wb-conv-item">
+                  <span class="wb-av" style="background:#ec4899;">A</span>
+                  <div class="wb-conv-meta"><div class="wb-conv-name">Nguyễn Văn A</div><div class="wb-conv-sub">Vừa gửi 1 ảnh nền mới</div></div>
+                </div>
+                <div class="wb-conv-item">
+                  <span class="wb-av" style="background:#0ea5e9;">B</span>
+                  <div class="wb-conv-meta"><div class="wb-conv-name">Nguyễn Văn B</div><div class="wb-conv-sub">Chỉnh sáng 115% ổn áp</div></div>
+                  <span class="wb-badge">2</span>
+                </div>
+                <div class="wb-conv-item">
+                  <span class="wb-av" style="background:#8b5cf6;">C</span>
+                  <div class="wb-conv-meta"><div class="wb-conv-name">Nguyễn Thị C</div><div class="wb-conv-sub">Khung quote nét căng!</div></div>
+                </div>
+              </aside>
+              <div class="wb-main" style="background:rgba(${rgb},${listA});">
+                <div class="wb-chat-stream">
+                  <div class="wb-msg" style="${msgStyle}">
+                    <div class="wb-msg-head"><span class="wb-av" style="background:#8b5cf6;">C</span><strong>Nguyễn Thị C</strong><span class="wb-time">18:05</span></div>
+                    <div class="wb-quote" style="${quoteStyle}"><strong>Nguyễn Văn A:</strong> Gửi mọi người ảnh nền Furina cho Zalo nhé</div>
+                    <div>Mở khung trả lời trên Zalo giờ dễ nhìn hơn hẳn!</div>
+                  </div>
+                  <div class="wb-msg me" style="background:rgba(${rgb},${quoteA});backdrop-filter:blur(${wbState.blur}px);">
+                    <div>Mình để Zalo dùng nền riêng khác với Discord, nhìn rất dịu mắt.</div>
+                  </div>
+                </div>
+                <div style="display:flex;flex-direction:column;gap:8px;">
+                  <div class="wb-dock-pill">✦ Nền Zalo</div>
+                  <div class="wb-inputbar" style="${inStyle}">
+                    <span>Nhập @, tin nhắn tới Nhóm Thiết Kế...</span>
+                    <span style="font-family:var(--mono);font-size:11px;color:#bae6fd;">LIVE</span>
+                  </div>
+                </div>
+              </div>
+            </div>`;
+          return;
+        }
+
         const appMeta = {
-          discord: {
-            title: "App Chat Nhóm · Nền riêng & Kính mờ",
-            nav: ["# creative-lounge", "# setup-showcase", "# chill-music", "Voice Room"],
-            qAuthor: "Alex",
-            qBody: "Thử preset Sáng trong nhìn nền rõ mà chữ vẫn cực kỳ nổi.",
-            m1: "Hình nền động 4K phát trực tiếp phía sau, có thể kéo sáng tối từng app.",
-            m2: "Hỗ trợ chọn video hoặc ảnh tĩnh riêng biệt cho từng ứng dụng.",
-            dock: "✦ Nền App",
-            hint: "Nhập tin nhắn ví dụ..."
-          },
-          zalo: {
-            title: "App Nhắn Tin · Tương phản khung trả lời",
-            nav: ["Studio Design", "Project Alpha", "Media Hub", "Ghi chú nhanh"],
-            qAuthor: "Mina",
-            qBody: "Tin nhắn mẫu: Đổi sang kính mờ sáng trong nhìn dịu mắt hơn hẳn!",
-            m1: "Khung trích dẫn (Quote) tự tăng độ đậm vừa đủ để chữ trắng luôn dễ đọc.",
-            m2: "Không làm tối đen màn hình như overlay truyền thống.",
-            dock: "✦ Nền App",
-            hint: "Nhập tin nhắn thử nghiệm..."
-          },
-          antigravity: {
-            title: "Workspace Làm Việc · Hiệu ứng Đồng bộ",
-            nav: ["Workspace UI", "Media Gallery", "Glass Controls", "Audio Voice"],
-            qAuthor: "Trạng thái mẫu",
-            qBody: "Nền video 4K và font chữ bo tròn đang đồng bộ toàn hệ thống.",
-            m1: "Kính mờ giữ nguyên màu chủ đạo của hình nền bạn vừa chọn.",
-            m2: "Mọi thay đổi áp dụng ngay mà không cần khởi động lại ứng dụng.",
-            dock: "✦ Theme Studio",
-            hint: "Khung nhập liệu kính mờ..."
-          }
-        }[wbState.app];
+          title: "Antigravity IDE · Hiệu ứng Đồng bộ",
+          nav: ["Workspace UI", "Media Gallery", "Glass Controls", "Audio Voice"],
+          qAuthor: "Nguyễn Văn A",
+          qBody: "Nền video 4K và font bo tròn Tiếng Việt đang hoạt động mượt mà.",
+          m1: "Kính mờ giữ nguyên màu chủ đạo theo ảnh/video bạn vừa chọn.",
+          m2: "Mọi thay đổi từ Theme Studio áp dụng ngay lập tức không cần khởi động lại.",
+          dock: "✦ Theme Studio",
+          hint: "Nhập lệnh hoặc mô tả thiết kế..."
+        };
 
         wbChrome.innerHTML = `
           <div class="wb-titlebar" style="${barStyle}">
@@ -1813,6 +2133,44 @@
           btn.classList.add("active");
           wbState.app = btn.dataset.app;
           renderWorkbench();
+        });
+      });
+      document.querySelectorAll(".btn-jump-wb").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const app = btn.dataset.jumpApp;
+          const img = btn.dataset.jumpImg;
+          const nm = btn.dataset.jumpName;
+          const rgb = btn.dataset.jumpRgb;
+          const tname = btn.dataset.jumpTname;
+          if (app) {
+            wbState.app = app;
+            document.querySelectorAll("#wbAppTabs .wb-tab").forEach((t) => {
+              t.classList.toggle("active", t.dataset.app === app);
+            });
+          }
+          if (img && wbWpImg) {
+            wbWpImg.src = img;
+            document.querySelectorAll("#wbWpThumbs .wb-thumb").forEach((t) => {
+              t.classList.toggle("active", t.dataset.img === img);
+            });
+          }
+          if (nm) {
+            const wEl = document.getElementById("wbWpName");
+            if (wEl) wEl.textContent = nm;
+          }
+          if (rgb) {
+            wbState.rgb = rgb;
+            document.querySelectorAll("#wbSwatches .wb-swatch").forEach((s) => {
+              s.classList.toggle("active", s.dataset.rgb === rgb);
+            });
+          }
+          if (tname) {
+            const tEl = document.getElementById("wbTintName");
+            if (tEl) tEl.textContent = tname;
+          }
+          renderWorkbench();
+          const target = document.getElementById("workbench");
+          if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       });
       document.querySelectorAll("#wbWpThumbs .wb-thumb").forEach((btn) => {
