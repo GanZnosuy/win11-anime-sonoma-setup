@@ -827,7 +827,16 @@ async function scanPages() {
             chatSessions.discord,
             (t) => {
                 const url = String(t.url || '').toLowerCase();
-                if (url.startsWith('devtools://') || url.includes('splash/index.html')) return false;
+                const title = String(t.title || '').toLowerCase();
+                if (
+                    url.startsWith('devtools://') ||
+                    url.includes('splash/index.html') ||
+                    url.includes('/popout') ||
+                    url.includes('/overlay') ||
+                    title.includes('discord overlay')
+                ) {
+                    return false;
+                }
                 return url.includes('discord.com');
             },
             () => buildChatInjectedSource('discord'),

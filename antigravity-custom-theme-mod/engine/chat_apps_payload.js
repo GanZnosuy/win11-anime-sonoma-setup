@@ -47,7 +47,12 @@
     }
   }
 
-  if (!enabledForApp) {
+  const isDiscordOverlay =
+    appName === 'discord' &&
+    (/\/(?:popout|overlay)(?:\/|\?|$)/i.test(String(location.pathname || '')) ||
+      /discord overlay/i.test(String(document.title || '')));
+
+  if (!enabledForApp || isDiscordOverlay) {
     cleanupInjected();
     return;
   }
